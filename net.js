@@ -144,9 +144,33 @@
     [1, 3].forEach(b => tick(t + b * B, 1900, .3, .05));
     for (let k = 0; k < 8; k++) tick(t + k * B / 2, 7000, k % 2 ? .07 : .035, .035);
   }
-  let ac = null, r = null, next = 0, i = 0;
+  let ac = null, r = null, next = 0, i = 0, wait = !!document.getElementById('splash'), intro = null; // wait:起動画面の間は曲を流さない
   const mem = { get: () => { try { return localStorage.getItem('sanma-bgm') !== '0'; } catch { return true; } }, set: v => { try { localStorage.setItem('sanma-bgm', v ? '1' : '0'); } catch { } } };
   let on = mem.get(); const btn = () => document.getElementById('bgm');
+  // 起動画面の音。KING GAMES のほかのゲームと同じもの
+  function introOn(a) { if (intro || !wait) return; const N=n=>440*Math.pow(2,(n-69)/12),g=a.createGain();g.gain.value=1;g.connect(a.destination);intro=g;
+  const T=(t,d,f,ty,v,to)=>{const o=a.createOscillator(),e=a.createGain(),n=a.currentTime+t;o.type=ty;o.frequency.setValueAtTime(f,n);if(to)o.frequency.exponentialRampToValueAtTime(to,n+d);e.gain.setValueAtTime(.0001,n);e.gain.exponentialRampToValueAtTime(v,n+Math.min(.4,d*.3));e.gain.exponentialRampToValueAtTime(.0001,n+d);o.connect(e).connect(g);o.start(n);o.stop(n+d+.05)};
+  [[48,55,60,64],[45,52,57,64],[41,48,53,60],[43,50,55,62]].forEach((ch,i)=>ch.forEach(n=>T(i*1.6,2.2,N(n),'triangle',.035)));
+  T(0,6.4,N(36),'sine',.12);
+  for(let i=0;i<26;i++){const n=[72,76,79,84,88,91,96][i%7]+(i>13?12:0);T(.25+i*.22,.5,N(n),'sine',.02+.012*(i/26))}
+  T(4.6,2.2,N(84),'sine',.03,N(96)); }
+  function fanfare(a) { const ctx = () => a; function tone(t,dur,freq,type,gain,to){const a=ctx();if(!a)return;const o=a.createOscillator(),g=a.createGain(),n=a.currentTime+t;o.type=type;o.frequency.setValueAtTime(freq,n);if(to)o.frequency.exponentialRampToValueAtTime(to,n+dur);g.gain.setValueAtTime(0.0001,n);g.gain.exponentialRampToValueAtTime(gain,n+0.01);g.gain.exponentialRampToValueAtTime(0.0001,n+dur);o.connect(g).connect(a.destination);o.start(n);o.stop(n+dur+0.02)}
+    if (intro) { try { intro.gain.setTargetAtTime(0, a.currentTime, .08); } catch { } }
+    const N=n=>440*Math.pow(2,(n-69)/12);
+  [[0,67],[.11,67],[.22,67],[.36,72]].forEach(([t,n])=>{tone(t,.16,N(n),'square',.07);tone(t,.16,N(n-12),'sawtooth',.04)});
+  tone(.52,1.6,N(72),'sawtooth',.06);tone(.52,1.6,N(76),'square',.045);tone(.52,1.6,N(79),'square',.045);tone(.52,1.8,N(84),'triangle',.08);tone(.52,1.8,N(48),'triangle',.16);
+  [0,1,2,3,4,5,6,7].forEach(k=>tone(.6+k*.07,.35,N(84+[0,4,7,12,16,19,24,28][k]),'sine',.05));
+  try{const len=Math.floor(a.sampleRate*1.4),bf=a.createBuffer(1,len,a.sampleRate),d=bf.getChannelData(0);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.2);
+    const src=a.createBufferSource();src.buffer=bf;const f=a.createBiquadFilter();f.type='highpass';f.frequency.value=4500;const g=a.createGain();g.gain.value=.12;src.connect(f).connect(g).connect(a.destination);src.start(a.currentTime+.52)}catch(e){}
+  tone(.52,.5,110,'sine',.35,40) }
+  function jingle() {
+    if (!on) { wait = false; return; }
+    wake(); if (!ac) { wait = false; return; }
+    const a = ac, go = () => { if (!wait) return; fanfare(a); wait = false; next = a.currentTime + 4.1; };
+    a.state === 'running' ? go() : a.resume().then(go).catch(() => { wait = false; });
+  }
+  // 端末が許せば、押す前から前奏を流す
+  addEventListener('load', () => { if (!on || !wait) return; wake(); if (ac?.state === 'running') introOn(ac); });
   function wake() {
     if (!on || document.hidden) return;
     try {
@@ -154,7 +178,7 @@
         const A = window.AudioContext || window.webkitAudioContext; if (!A) return;
         try { if (navigator.audioSession) navigator.audioSession.type = 'ambient'; } catch { }
         ac = new A(); r = rig(ac); r.out.gain.value = 0; next = ac.currentTime + .15;
-        setInterval(() => { if (ac.state !== 'running' || !on) return; if (next < ac.currentTime) next = ac.currentTime + .05; while (next < ac.currentTime + 1.2) { bar(ac, r, i++, next); next += BAR; } }, 200);
+        setInterval(() => { if (ac.state !== 'running' || !on || wait) return; if (next < ac.currentTime) next = ac.currentTime + .05; while (next < ac.currentTime + 1.2) { bar(ac, r, i++, next); next += BAR; } }, 200);
       }
       if (ac.state !== 'running') ac.resume().catch(() => 0);
       r.out.gain.cancelScheduledValues(ac.currentTime); r.out.gain.setTargetAtTime(.95, ac.currentTime, .4);
@@ -165,11 +189,11 @@
   addEventListener('DOMContentLoaded', () => {
     const b = document.createElement('button'); b.id = 'bgm'; b.type = 'button';
     b.style.cssText = 'width:44px;padding:0;display:grid;place-items:center;background:none;border:0;color:#fff;flex:none';
-    b.addEventListener('click', e => { e.stopPropagation(); on = !on; mem.set(on); draw(); on ? wake() : hush(); });
+    b.addEventListener('click', e => { e.stopPropagation(); on = !on; mem.set(on); draw(); wait = false; on ? wake() : hush(); });
     document.getElementById('lob').before(b); draw();
   });
   // 音は、最初に画面を押したときから鳴る(スマホの決まり)
   for (const k of ['pointerup', 'keydown']) addEventListener(k, e => { if (!e.target.closest?.('#bgm') && ac?.state !== 'running') wake(); }, true);
   document.addEventListener('visibilitychange', () => document.hidden ? hush() : ac && wake());
-  window.sanmaBgm = { rig, bar, BAR, state: () => ac?.state };
+  window.sanmaBgm = { jingle, fanfare, introOn, rig, bar, BAR, state: () => ac?.state };
 })();

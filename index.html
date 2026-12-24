@@ -40,7 +40,7 @@ th:first-child,td:first-child{text-align:left}.sc th,.sc td{text-align:center!im
 <rect x="20" y="130" width="160" height="20" rx="6"/></g>
 <g clip-path="url(#cClip)"><rect class="spSheen" x="-70" y="0" width="54" height="160" fill="url(#cS)" transform="skewX(-20)"/></g>
 </svg>
-<i class="spk s1">✦</i><i class="spk s2">✦</i><i class="spk s3">✦</i><i class="spk s4">✧</i><i class="spk s5">✦</i></div><div class="spT">KING GAMES</div><div class="spL"></div><div class="spP">PRESENTS</div></div><i class="spDust"></i></div>
+<i class="spk s1">✦</i><i class="spk s2">✦</i><i class="spk s3">✦</i><i class="spk s4">✧</i><i class="spk s5">✦</i></div><div class="spT">KING GAMES</div><div class="spL"></div><div class="spP">PRESENTS</div><div class="spTap"><svg class="spArr" viewBox="0 0 40 24" aria-hidden="true"><path d="M4 3 L15 12 L4 21 Z" fill="#F5C542" opacity=".35"/><path d="M16 3 L27 12 L16 21 Z" fill="#F5C542" opacity=".65"/><path d="M28 3 L39 12 L28 21 Z" fill="#FFE9A0"/></svg><span>TAP TO START</span><svg class="spArr r" viewBox="0 0 40 24" aria-hidden="true"><path d="M4 3 L15 12 L4 21 Z" fill="#F5C542" opacity=".35"/><path d="M16 3 L27 12 L16 21 Z" fill="#F5C542" opacity=".65"/><path d="M28 3 L39 12 L28 21 Z" fill="#FFE9A0"/></svg></div></div><i class="spDust"></i></div>
 <style>
 #splash{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 45%,#12594a 0%,#07291f 55%,#02100c 100%);transition:opacity .6s ease;cursor:pointer}
 #splash.out{opacity:0;pointer-events:none}
@@ -80,12 +80,18 @@ th:first-child,td:first-child{text-align:left}.sc th,.sc td{text-align:center!im
 @keyframes spDu{0%{transform:translateY(0);opacity:0}15%{opacity:1}100%{transform:translateY(-70vh);opacity:0}}
 #splash.out{transition:opacity .4s ease}
 @media(prefers-reduced-motion:reduce){#splash *,#splash::before{animation-duration:.01s!important;animation-delay:0s!important;animation-iteration-count:1!important}.spk,.spDust{display:none}}
+.spTap{margin-top:26px;font:900 15px 'M PLUS 1p',sans-serif;letter-spacing:.3em;color:#FFE7A0;text-shadow:0 0 12px rgba(255,200,80,.9);opacity:0;transition:opacity .5s}#splash.ready .spTap{opacity:1;animation:spBl 1.2s ease-in-out infinite}.spTap{display:flex;align-items:center;gap:10px}.spArr{width:30px;height:18px;filter:drop-shadow(0 0 6px rgba(255,190,60,.9));animation:spAr 1.2s ease-in-out infinite}.spArr.r{transform:scaleX(-1);animation-name:spArR}@keyframes spBl{0%,100%{opacity:1}50%{opacity:.25}}@keyframes spAr{0%,100%{transform:translateX(0)}50%{transform:translateX(5px)}}@keyframes spArR{0%,100%{transform:scaleX(-1) translateX(0)}50%{transform:scaleX(-1) translateX(5px)}}
+#splash.quiet .spTap{display:none}
 </style>
-<script>(() => { // 読み込みが終わるまで(短くても1.9秒)ロゴを見せる。押せばすぐ閉じる
-  const sp = document.getElementById('splash'), t0 = Date.now(); let done = false;
-  const hide = () => { if (done) return; done = true; clearInterval(t); sp.classList.add('out'); setTimeout(() => sp.remove(), 450); };
-  const t = setInterval(() => { const d = Date.now() - t0; if (d > 6000 || (d > 1900 && window.sanmaReady)) hide(); }, 80);
-  sp.addEventListener('click', hide);
+<script>(() => { // 今のゲームと同じ:押すとファンファーレが鳴って始まる。音を止めている人は、待たずに自動で始まる
+  const sp = document.getElementById('splash'), t0 = Date.now(); let done = false, armed = false;
+  const quiet = (() => { try { return localStorage.getItem('sanma-bgm') === '0'; } catch { return false; } })();
+  if (quiet) sp.classList.add('quiet');
+  const hide = () => { if (done) return; done = true; clearInterval(t); if (!quiet) sp.classList.add('flash'); setTimeout(() => sp.classList.add('out'), quiet ? 0 : 350); setTimeout(() => sp.remove(), quiet ? 450 : 800); };
+  const start = () => { if (done || !(armed || quiet)) return; if (!quiet) window.sanmaBgm?.jingle(); hide(); };
+  const t = setInterval(() => { const d = Date.now() - t0; if (d > 6000 || (d > (quiet ? 1900 : 900) && window.sanmaReady)) { armed = true; sp.classList.add('ready'); clearInterval(t); if (quiet) hide(); } }, 80);
+  sp.addEventListener('click', start);
+  addEventListener('keydown', e => { if (!done && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); start(); } });
 })();</script>
 
 <style>
