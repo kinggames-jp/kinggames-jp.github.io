@@ -13,7 +13,7 @@
 <meta name="theme-color" content="#0a1a33">
 <meta name="claude:search" content="医師国家試験の過去問をクイズ形式で解ける学習サイト。ロビーでブロックや問題番号、一般・臨床、画像ありなどの範囲を選んで出題し、選択肢を押すとすぐ正誤が出る。間違えた問題やブックマークの復習、参加者の進捗表もある。国試過去問演習、問題集アプリのような画面。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Noto+Serif+JP:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Noto+Serif+JP:wght@400;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Noto+Serif+JP:wght@400;700&display=swap" rel="stylesheet"></noscript>
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f4f5f7,#121417);--card:light-dark(#fff,#1b1e23);--ink:light-dark(#14171c,#e9ebee);--mute:light-dark(#5d6470,#9aa1ad);--line:light-dark(#dde0e5,#2e333b);--acc:light-dark(#0b5cad,#6fb1ff);--accink:light-dark(#fff,#0b1a2c);--ok:light-dark(#137a3f,#4cc983);--okbg:light-dark(#e4f5ea,#173426);--ng:light-dark(#b3261e,#ff7b72);--ngbg:light-dark(#fbe7e5,#3a1d1b);--sel:light-dark(#e6effa,#1d2d42);--star:light-dark(#c98a00,#ffc94a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -141,8 +141,10 @@ dialog img{max-width:96vw;max-height:94vh;display:block;background:#fff}
 [hidden]{display:none!important}
 @media(max-width:600px){article{padding:16px 14px}.q{font-size:16px}.hero{grid-template-columns:1fr}.hero .big{font-size:34px}}
 @media(max-width:600px){.bar{padding:6px 10px;gap:6px}.bar h1{font-size:15px;flex-basis:100%}.mode button{padding:0 10px;font-size:13px;min-height:36px}#snd{min-height:36px;padding:0 10px;font-size:13px}main{padding:10px 10px 90px}section.card{padding:14px;border-radius:10px}section.card h2{font-size:16px}.exopt button{padding:10px 12px}.exopt button .big2{font-size:22px}.hero .big{font-size:30px}}
+
+.ldmsg{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);z-index:90;background:#0a1a33;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;box-shadow:0 4px 16px rgba(0,0,0,.25)}
 </style>
-<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=M+PLUS+1p:wght@800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=M+PLUS+1p:wght@800;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=M+PLUS+1p:wght@800;900&display=swap" rel="stylesheet"></noscript>
 <style>
 .spk{transform-box:fill-box;transform-origin:50% 50%;animation:spk 2s ease-out infinite}
 @keyframes spk{0%{transform:translate(0,0) scale(.4);opacity:0}20%{opacity:1}100%{transform:translate(0,-14px) scale(1.1);opacity:0}}
@@ -172,7 +174,7 @@ dialog img{max-width:96vw;max-height:94vh;display:block;background:#fff}
 @keyframes spTG{0%,100%{filter:drop-shadow(0 4px 0 #06234a) drop-shadow(0 0 12px rgba(80,160,255,.45))}50%{filter:drop-shadow(0 4px 0 #06234a) drop-shadow(0 0 30px rgba(150,205,255,1)) drop-shadow(0 0 60px rgba(30,120,240,.7))}}
 .spCr{width:min(62vw,280px)}
 .spTap{margin-top:26px;font:900 15px 'M PLUS 1p',sans-serif;letter-spacing:.3em;color:#BFE0FF;text-shadow:0 0 12px rgba(100,170,255,.9);opacity:0;transition:opacity .5s}
-#splash.ready .spTap{opacity:1;animation:spBl 1.2s ease-in-out infinite}
+#splash .spTap{display:none!important}
 @keyframes spBl{0%,100%{opacity:1}50%{opacity:.25}}
 .spDust{position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(2px 2px at 20% 80%,#BFE0FF,transparent),radial-gradient(1.5px 1.5px at 70% 90%,#5AA8FF,transparent),radial-gradient(2px 2px at 40% 95%,#fff,transparent),radial-gradient(1.5px 1.5px at 85% 85%,#BFE0FF,transparent),radial-gradient(2px 2px at 10% 92%,#5AA8FF,transparent),radial-gradient(1.5px 1.5px at 55% 88%,#fff,transparent);background-size:100% 100%;animation:spDu 4s linear infinite;opacity:.9}
 @keyframes spDu{0%{transform:translateY(0);opacity:0}15%{opacity:1}100%{transform:translateY(-70vh);opacity:0}}
@@ -205,17 +207,16 @@ const N=n=>440*Math.pow(2,(n-69)/12),T=(t,d,f,ty,v)=>{const o=a.createOscillator
 @keyframes spCr{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
 .spT{margin-top:14px;font-family:'Dela Gothic One','Hiragino Sans',sans-serif;font-size:min(9.6vw,50px);letter-spacing:.04em;line-height:1;white-space:nowrap;background:linear-gradient(100deg,#0B5CAD 0%,#4A9BFF 35%,#F2F8FF 50%,#4A9BFF 65%,#0B5CAD 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:1px rgba(0,30,70,.6);animation:spSh 2.2s ease-in-out .3s infinite;filter:drop-shadow(0 4px 0 #06234a) drop-shadow(0 0 16px rgba(80,160,255,.45))}
 @keyframes spSh{0%{background-position:100% 0}60%,100%{background-position:0 0}}
-.spL{width:0;height:2px;margin:12px 0 8px;background:linear-gradient(90deg,transparent,#4A9BFF,transparent);animation:spL .9s ease-out .5s forwards}
+.spL{width:0;height:2px;margin:12px 0 8px;background:linear-gradient(90deg,transparent,#4A9BFF,transparent);animation:spL .6s ease-out .3s forwards}
 @keyframes spL{to{width:min(70vw,320px)}}
-.spP{font:900 12px 'M PLUS 1p',sans-serif;letter-spacing:.6em;color:#7fa8d8;opacity:0;animation:spP .6s ease .9s forwards}
+.spP{font:900 12px 'M PLUS 1p',sans-serif;letter-spacing:.6em;color:#7fa8d8;opacity:0;animation:spP .4s ease .6s forwards}
 @keyframes spP{to{opacity:1}}
 </style>
 <script>(function(){var t0=Date.now(),done=false,ready=false,sp=document.getElementById('splash');
-function hide(){if(done)return;done=true;sp.classList.add('flash');setTimeout(function(){sp.classList.add('out')},350);setTimeout(function(){sp.remove()},1100)}
+function hide(){if(done)return;done=true;sp.classList.add('flash');setTimeout(function(){sp.classList.add('out')},200);setTimeout(function(){sp.remove()},800)}
 function arm(){ready=true;sp.classList.add('ready')}
-function go(){setTimeout(arm,Math.max(0,3200-(Date.now()-t0)))}
-sp.addEventListener('click',function(){if(!ready)return;try{window.kingJingle&&window.kingJingle()}catch(e){}hide()});
-if(document.readyState==='complete')go();else window.addEventListener('load',go);setTimeout(arm,7000)})();</script>
+// タップは待たず、ロゴを少し見せたら自動でホームへ（タップするとすぐ飛ばせる）
+sp.addEventListener('click',hide);setTimeout(hide,1400)})();</script>
 
 <div id="gate" hidden><form class="gbox" id="g-form"><h2 style="margin:0 0 6px">合言葉を入力してください</h2><p class="src" style="margin:0">一度入力すると、このブラウザでは次から入力しなくてよくなります。</p><input id="g-in" type="password" inputmode="numeric" autocomplete="off" aria-label="合言葉"><button class="btn pri" style="width:100%">入る</button><p class="src" id="g-msg" role="alert"></p></form></div>
 <header><div class="bar">
@@ -359,7 +360,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const YEARS=['120','119','118','117'];
 const SRC={'120':['tp260424-01','第１２０回'],'119':['tp250428-01','第１１９回'],'118':['tp240424-01','第１１８回'],'117':['tp230502-01','第１１７回']};
-let ALL=[],Q=[],QI={},list=[],idx=0,sel=new Set(),done=false,session=[];
+let ALL=[],ALLREADY=false,ALLP=null,Q=[],QI={},list=[],idx=0,sel=new Set(),done=false,session=[];
 let year='120';try{const y=localStorage.getItem('kokushi-year');if(YEARS.includes(y))year=y}catch(e){}
 const KEY='kokushi120-v1',BMK='kokushi120-bm';
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||'null')??d}catch(e){return d}};
@@ -395,7 +396,7 @@ function startSet(arr){if(!arr.length)return;list=arr;idx=0;session=[];view('qui
 // ---- lobby ----
 const F={sec:new Set('ABCDEF'),kind:'all',tgt:'all'};
 const chips=(el,items,isOn,onClick)=>{el.innerHTML=items.map(([v,l])=>`<button class="chip" data-v="${v}" aria-pressed="${isOn(v)}">${l}</button>`).join('');el.onclick=e=>{const b=e.target.closest('button');if(b){onClick(b.dataset.v);renderFilters()}}};
-function renderYears(){chips($('f-year'),YEARS.map(y=>[y,'第'+y+'回']),v=>v===year,v=>{year=v;try{localStorage.setItem('kokushi-year',v)}catch(e){}Q=ALL.filter(q=>q.year===year);lobby()})}
+function renderYears(){chips($('f-year'),YEARS.map(y=>[y,'第'+y+'回']),v=>v===year,whenAll(v=>{year=v;try{localStorage.setItem('kokushi-year',v)}catch(e){}Q=ALL.filter(q=>q.year===year);lobby()}))}
 function renderFilters(){
   chips($('f-sec'),[['ALL','全部'],...'ABCDEF'.split('').map(k=>[k,k+(k==='B'||k==='E'?'<small>必修</small>':'')])],v=>v==='ALL'?F.sec.size===6:F.sec.has(v),v=>{if(v==='ALL'){F.sec=F.sec.size===6?new Set():new Set('ABCDEF')}else{F.sec.has(v)?F.sec.delete(v):F.sec.add(v)}});
   chips($('f-kind'),[['all','すべて'],['gen','一般'],['clin','臨床'],['img','画像あり'],['calc','計算']],v=>F.kind===v,v=>F.kind=v);
@@ -412,7 +413,9 @@ function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor
 let TAB=(()=>{try{return localStorage.getItem('kokushi-tab')||'home'}catch(e){return 'home'}})();
 function setTab(t){TAB=t;setTimeout(modeVis,0);try{localStorage.setItem('kokushi-tab',t)}catch(e){}document.querySelectorAll('#lobby [data-tab]').forEach(el=>el.hidden=el.dataset.tab!==t);document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));window.scrollTo({top:0})}
 $('tabs').onclick=e=>{const b=e.target.closest('button');if(b)setTab(b.dataset.t)};
-function lobby(){setTab(TAB);chLobby();if(TAB==='home')setTimeout(kqLoad,0);else kqUi();
+// 全回のデータがまだのときは、読み込み終わってから実行する
+function whenAll(fn){return function(...a){if(ALLREADY)return fn.apply(this,a);const m=document.createElement('div');m.className='ldmsg';m.textContent='ほかの回の問題を読み込んでいます…';document.body.appendChild(m);ALLP.then(()=>{m.remove();fn.apply(this,a)},()=>m.remove())}}
+function lobby(){setTab(TAB);setTimeout(()=>{if(!ALLREADY){for(const id of ['me-n','me-tot','me-r','me-w'])if($(id))$(id).textContent='…'}},0);chLobby();if(TAB==='home')setTimeout(kqLoad,0);else kqUi();
   renderYears();$('h-y').textContent='第'+year+'回';$('h-y2').textContent='第'+year+'回';
   const did=Q.filter(q=>rec[q.key]&&counted(q)),ok=did.filter(q=>rec[q.key].ok),wr=Q.filter(q=>needRev(q.key)),st=Q.filter(q=>bm[q.key]);
   const wa=ALL.filter(q=>needRev(q.key)),sa=ALL.filter(q=>bm[q.key]);$('r-wa').textContent=wa.length;$('r-sa').textContent=sa.length;$('b-wall').disabled=!wa.length;$('b-sall').disabled=!sa.length;
@@ -434,8 +437,8 @@ $('b-cont').onclick=()=>{const i=Q.findIndex(q=>!rec[q.key]&&counted(q));startSe
 $('b-rand').onclick=()=>startSet(shuffle(Q).slice(0,10));
 $('b-wrong').onclick=()=>startSet(Q.filter(q=>needRev(q.key)));
 $('b-star').onclick=()=>startSet(Q.filter(q=>bm[q.key]));
-$('b-wall').onclick=()=>startSet(ALL.filter(q=>needRev(q.key)));
-$('b-sall').onclick=()=>startSet(ALL.filter(q=>bm[q.key]));
+$('b-wall').onclick=whenAll(()=>startSet(ALL.filter(q=>needRev(q.key))));
+$('b-sall').onclick=whenAll(()=>startSet(ALL.filter(q=>bm[q.key])));
 
 // ---- quiz ----
 function show(){
@@ -616,7 +619,7 @@ let kqT=null,kqLast=0,kqBusy=false,kqRetry=false;const KQ_GAP=180000;
 async function kqPost(body,msg){const r=await fetch(KQ,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),keepalive:true});const d=await r.json().catch(()=>({}));return{r,d}}
 const kqGuest=()=>'ゲスト'+String(parseInt(kqTok().slice(0,6),16)%10000).padStart(4,'0');
 const kqHasBest=()=>{const b=chBest();return (b.s||0)>0||(b.t||0)>0};
-async function kqSend(manual){const named=!!kqGet('kq-name');const nm=kqGet('kq-name')||(kqHasBest()?kqGuest():'');if(!nm||kqBusy)return;kqBusy=true;kqLast=Date.now();
+async function kqSend(manual){if(!ALLREADY){kqSync();return}const named=!!kqGet('kq-name');const nm=kqGet('kq-name')||(kqHasBest()?kqGuest():'');if(!nm||kqBusy)return;kqBusy=true;kqLast=Date.now();
   try{const cb=chBest();const body=Object.assign({name:nm,token:kqTok(),s:cb.s||0,ta:cb.t||0},named?kqSum():{n:0,ok:0,by:{}});const{r,d}=await kqPost(body);
     if(r.ok){const pm=kqJ('kq-mine');if(pm&&pm.name!==nm)kqGone(pm.name);const g=kqJ('kq-gone');if(g&&g.names.includes(nm)){g.names=g.names.filter(x=>x!==nm);try{localStorage.setItem('kq-gone',JSON.stringify(g))}catch(e){}}
       const sv=d.row||(d.list||[]).find(x=>x.name===nm);try{localStorage.setItem('kq-mine',JSON.stringify({name:nm,n:body.n,ok:body.ok,by:body.by,s:sv?sv.s:body.s,ta:sv?sv.ta:body.ta,t:Date.now()}))}catch(e){}
@@ -692,7 +695,7 @@ async function qImages(q){
   const srcs=[...(q.case||[]),...q.stem].filter(p=>p.t==='img').map(p=>p.src).concat(q.case_images||[],q.images||[]).slice(0,5);
   const out=[];for(const s of srcs){try{out.push(await (await fetch(s)).blob())}catch(e){}}return out;
 }
-const EXW={};Promise.all(YEARS.map(y=>fetch('data/expl-'+y+'.json').then(r=>r.ok?r.json():{}).then(d=>{for(const k in d)EXW[y==='120'?k:y+'-'+k]=d[k]}).catch(()=>{})));
+const EXW={};const exwLoad=()=>Promise.all(YEARS.map(y=>fetch('data/expl-'+y+'.json').then(r=>r.ok?r.json():{}).then(d=>{for(const k in d)EXW[y==='120'?k:y+'-'+k]=d[k]}).catch(()=>{})));
 function explBox(q){const el=$('expl');if(!el)return null;const w=EXW[q.key];el.innerHTML='<div class="expl">'+(w?'<h3>正解の解説</h3><div class="tx" id="ex-w"></div>':'')+(mode==='adv'?'<h3 style="margin-top:14px">発展：解き方とくわしい解説 <small>AIが作成します。誤りを含むことがあります。</small></h3>':'')+'<div class="tx" id="ex-tx"></div><div class="row" id="ex-bt" style="margin-top:10px"></div></div>';if(w)$('ex-w').textContent=w;return el}
 function axRender(tx,t,final){const i=t.indexOf('<svg');tx.textContent='';const p=document.createElement('div');p.textContent=(i<0?t:t.slice(0,i)).trim();tx.appendChild(p);if(i<0)return;const j=t.indexOf('</svg>',i);if(j<0){const w=document.createElement('p');w.className='src';w.textContent='図を描いています…';tx.appendChild(w);return}
   try{const d=new DOMParser().parseFromString(t.slice(i,j+6),'image/svg+xml');const sv=d.documentElement;if(sv.nodeName!=='svg'||d.querySelector('parsererror'))throw 0;sv.querySelectorAll('script,foreignObject,image,use,a,iframe,style').forEach(n=>n.remove());sv.querySelectorAll('*').forEach(n=>[...n.attributes].forEach(a=>{if(/^on|href/i.test(a.name))n.removeAttribute(a.name)}));[...sv.attributes].forEach(a=>{if(/^on|href/i.test(a.name))sv.removeAttribute(a.name)});if(!sv.getAttribute('xmlns'))sv.setAttribute('xmlns','http://www.w3.org/2000/svg');
@@ -733,7 +736,7 @@ async function explShow(q){if(CH){if($('expl'))$('expl').textContent='';return}
 const CHK='kokushi-chal',TA_SEC=180;let CH=null,chT=null;
 const chBest=()=>{try{return JSON.parse(localStorage.getItem(CHK))||{s:0,t:0}}catch(e){return{s:0,t:0}}};
 function chLobby(){if($('ch-gn')){const nm=kqGet('kq-name');$('ch-gn').textContent=nm?'あなたは「'+nm+'」の名前で載ります。':'あなたは「'+kqGuest()+'」の名前で載ります。ホームで名前を入れると変わります。'}const b=chBest();$('ch-bs').textContent=b.s||0;$('ch-bt').textContent=b.t||0}
-function chStart(type){const pool=shuffle(ALL.filter(q=>counted(q)));CH={type,items:[],n:0,ok:0,end:type==='t'?Date.now()+TA_SEC*1000:0};$('chres').hidden=true;$('chbar').hidden=false;$('actbtns').hidden=true;clearInterval(chT);if(type==='t')chT=setInterval(chTick,250);chBar();startSet(pool)}
+const chStart=whenAll(chStart0);function chStart0(type){const pool=shuffle(ALL.filter(q=>counted(q)));CH={type,items:[],n:0,ok:0,end:type==='t'?Date.now()+TA_SEC*1000:0};$('chres').hidden=true;$('chbar').hidden=false;$('actbtns').hidden=true;clearInterval(chT);if(type==='t')chT=setInterval(chTick,250);chBar();startSet(pool)}
 function chBar(){if(!CH)return;if(CH.type==='s'){$('ch-t').textContent=CH.ok+'問';$('ch-s').textContent='連続正解中'}else{const r=Math.max(0,CH.end-Date.now());$('ch-t').textContent=Math.floor(r/60000)+':'+String(Math.floor(r/1000)%60).padStart(2,'0');$('ch-s').textContent='正解 '+CH.ok+'問 ／ '+CH.n+'問'}}
 function chTick(){if(!CH)return;chBar();if(Date.now()>=CH.end)chEnd()}
 function chAfter(ok){if(!CH)return;CH.items.push({key:list[idx].key,ok});CH.n++;if(ok)CH.ok++;chBar();const at=idx;
@@ -760,7 +763,7 @@ const exSave=()=>{try{EX?localStorage.setItem(EXK,JSON.stringify(EX)):localStora
 const isH=q=>q.sec==='B'||q.sec==='E';
 const wH=q=>q.num>=26?3:1;
 const pStart=p=>PT().slice(0,p).reduce((a,x)=>a+x.c,0);
-function exNew(sc){sc=sc===0.1?0.1:1;
+const exNew=whenAll(exNew0);function exNew0(sc){sc=sc===0.1?0.1:1;
   const pool=ALL.filter(counted);
   const h=shuffle(pool.filter(isH)).slice(0,60*sc),g=shuffle(pool.filter(q=>!isH(q))).slice(0,180*sc);
   const all=shuffle(h.concat(g));
@@ -881,8 +884,14 @@ $('ex-go10').onclick=()=>exNew(0.1);
 
 // ---- boot ----
 const H0=location.hash.slice(1).toUpperCase();
-Promise.all(YEARS.map(y=>fetch('data/'+y+'.json').then(r=>r.json()).then(d=>d.map(q=>{q.year=y;q.key=y==='120'?q.id:y+'-'+q.id;return q})))).then(arrs=>{
-  ALL=arrs.flat();ALL.forEach(q=>{classify(q);QI[q.key]=q});
+// 開いた回（前回選んだ回、またはリンクの回）を先に読んで画面を出し、ほかの回はあとから読む
+const ldY=y=>fetch('data/'+y+'.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>d.map(q=>{q.year=y;q.key=y==='120'?q.id:y+'-'+q.id;classify(q);QI[q.key]=q;return q}));
+const Y0=(H0.match(/^(\d{3})-[A-F]\d{3}$/)||[])[1]||(/^[A-F]\d{3}$/.test(H0)?'120':(H0==='EXAM'?null:year));
+const ldP={};if(Y0&&YEARS.includes(Y0))ldP[Y0]=ldY(Y0);
+const first=Y0&&ldP[Y0]?ldP[Y0]:null;
+ALLP=(first||Promise.resolve()).catch(()=>{}).then(()=>Promise.all(YEARS.map(y=>ldP[y]||(ldP[y]=ldY(y))))).then(arrs=>{ALL=arrs.flat();ALLREADY=true;Q=ALL.filter(q=>q.year===year);if(!$('lobby').hidden)lobby()});
+(first?first.then(a=>{ALL=a}):ALLP).then(()=>{
+  setTimeout(exwLoad,0);
   for(const k in rec)if(rec[k].m==null)rec[k].m=rec[k].ok?0:1;
   let m=H0.match(/^(?:(\d{3})-)?([A-F]\d{3})$/);
   if(m){const y=m[1]||'120';const key=y==='120'?m[2]:y+'-'+m[2];if(QI[key]){year=y;Q=ALL.filter(q=>q.year===year);const s=Q.filter(q=>q.sec===m[2][0]);startSet(s);idx=s.findIndex(q=>q.key===key);show();return}}
