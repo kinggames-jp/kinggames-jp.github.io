@@ -223,7 +223,7 @@ if(document.readyState==='complete')go();else window.addEventListener('load',go)
 </div><nav class="act" id="actbar" hidden><div class="chbar" id="chbar" hidden><b id="ch-t"></b><span id="ch-s"></span><button class="btn" id="ch-quit">やめる</button></div><div id="actbtns"><button class="btn" id="prev" aria-label="前の問題">←</button><button id="go" class="btn pri">次の問題へ</button><button class="btn" id="next" aria-label="次の問題">→</button></div></nav></header>
 
 <nav class="tabs" id="tabs" aria-label="メニュー"><button data-t="home"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg><span>ホーム</span></button><button data-t="exam"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg><span>模試</span></button><button data-t="range"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16l-6 7.5V19l-4 2v-8.5z"/></svg><span>範囲</span></button><button data-t="rev"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/></svg><span>復習</span></button><button data-t="prog"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16"/><path d="M7 16v-5M12 16V6M17 16v-8"/></svg><span>進捗</span></button></nav>
-<div id="chres" hidden><div class="chbox"><div class="lab" style="margin-top:0" id="chr-k"></div><div class="big" id="chr-n"></div><p id="chr-d" class="src"></p><div class="row" style="justify-content:center"><button class="btn pri" id="chr-again">もう一度</button><button class="btn" id="chr-home">戻る</button></div></div></div>
+<div id="chres" hidden><div class="chbox"><div class="lab" style="margin-top:0" id="chr-k"></div><div class="big" id="chr-n"></div><p id="chr-d" class="src"></p><div class="row" style="justify-content:center;flex-direction:column;align-items:stretch;gap:8px"><button class="btn pri" id="chr-again">もう一度</button><button class="btn" id="chr-rvw">間違えた問題を復習（<span id="chr-nw">0</span>問）</button><button class="btn" id="chr-rva">今回の問題をすべて見直す（<span id="chr-na">0</span>問）</button><button class="btn" id="chr-home">戻る</button></div><p class="src" style="margin:8px 0 0">見直しでは解き直すと正解と解説が出ます。間違えた問題は「復習」タブの要復習にも入っています。</p></div></div>
 <main id="lobby">
 <section class="card" data-tab="home" id="me-card">
 <div class="mehd"><div><div class="lab" style="margin-top:0">名前</div><b id="me-name">未設定</b></div><button class="btn" id="me-edit">名前を入れる</button></div>
@@ -262,7 +262,7 @@ if(document.readyState==='complete')go();else window.addEventListener('load',go)
 
 <section class="card" data-tab="exam">
 <h2>チャレンジ</h2>
-<div class="exopt"><button class="main" id="ch-go-s"><b>連続正解</b><span class="big2">何問つづく？</span><small>間違えたら終わり　ベスト <span id="ch-bs">0</span>問</small></button><button id="ch-go-t"><b>タイムアタック</b><span class="big2">3分間</span><small>何問正解できるか　ベスト <span id="ch-bt">0</span>問</small></button></div>
+<div class="exopt"><button class="main" id="ch-go-s"><b>連続正解</b><span class="big2">1ミスで終了</span><small>何問連続で正解できるか　ベスト <span id="ch-bs">0</span>問</small></button><button id="ch-go-t"><b>タイムアタック</b><span class="big2">3分間</span><small>何問正解できるか　ベスト <span id="ch-bt">0</span>問</small></button></div>
 <p class="src" style="margin:0">第117〜120回の全問から、ランダムに出題します。解説は出ません。<br>終わると最高記録が自動でランキング（ホームの「みんなの進捗」、誰でも見られます）に載ります。<span id="ch-gn"></span></p>
 </section>
 <section class="card" id="ex-card" data-tab="exam">
@@ -690,15 +690,18 @@ async function explShow(q){if(CH){if($('expl'))$('expl').textContent='';return}
 const CHK='kokushi-chal',TA_SEC=180;let CH=null,chT=null;
 const chBest=()=>{try{return JSON.parse(localStorage.getItem(CHK))||{s:0,t:0}}catch(e){return{s:0,t:0}}};
 function chLobby(){if($('ch-gn')){const nm=kqGet('kq-name');$('ch-gn').textContent=nm?'あなたは「'+nm+'」の名前で載ります。':'あなたは「'+kqGuest()+'」の名前で載ります。ホームで名前を入れると変わります。'}const b=chBest();$('ch-bs').textContent=b.s||0;$('ch-bt').textContent=b.t||0}
-function chStart(type){const pool=shuffle(ALL.filter(q=>counted(q)));CH={type,n:0,ok:0,end:type==='t'?Date.now()+TA_SEC*1000:0};$('chres').hidden=true;$('chbar').hidden=false;$('actbtns').hidden=true;clearInterval(chT);if(type==='t')chT=setInterval(chTick,250);chBar();startSet(pool)}
+function chStart(type){const pool=shuffle(ALL.filter(q=>counted(q)));CH={type,items:[],n:0,ok:0,end:type==='t'?Date.now()+TA_SEC*1000:0};$('chres').hidden=true;$('chbar').hidden=false;$('actbtns').hidden=true;clearInterval(chT);if(type==='t')chT=setInterval(chTick,250);chBar();startSet(pool)}
 function chBar(){if(!CH)return;if(CH.type==='s'){$('ch-t').textContent=CH.ok+'問';$('ch-s').textContent='連続正解中'}else{const r=Math.max(0,CH.end-Date.now());$('ch-t').textContent=Math.floor(r/60000)+':'+String(Math.floor(r/1000)%60).padStart(2,'0');$('ch-s').textContent='正解 '+CH.ok+'問 ／ '+CH.n+'問'}}
 function chTick(){if(!CH)return;chBar();if(Date.now()>=CH.end)chEnd()}
-function chAfter(ok){if(!CH)return;CH.n++;if(ok)CH.ok++;chBar();const at=idx;
+function chAfter(ok){if(!CH)return;CH.items.push({key:list[idx].key,ok});CH.n++;if(ok)CH.ok++;chBar();const at=idx;
   if(CH.type==='s'&&!ok){setTimeout(()=>{if(CH)chEnd()},1300);return}
   setTimeout(()=>{if(CH&&idx===at&&!$('quiz').hidden)next()},ok?700:1300)}
 function chEnd(){if(!CH)return;clearInterval(chT);const c=CH;CH=null;const b=chBest();const k=c.type==='s'?'s':'t';const nb=c.ok>(b[k]||0);if(nb){b[k]=c.ok;try{localStorage.setItem(CHK,JSON.stringify(b))}catch(e){}if(typeof kqSync==='function')kqSync()}
   $('chr-k').textContent=c.type==='s'?'連続正解':'タイムアタック（3分）';$('chr-n').textContent=c.ok+'問';
   $('chr-d').textContent=(c.type==='s'?'':'解いた問題 '+c.n+'問・正答率 '+(c.n?Math.round(c.ok/c.n*100):0)+'%　')+(nb&&c.ok?'ベスト記録を更新しました！':'ベスト記録 '+(b[k]||0)+'問');
+  const its=c.items||[],wr=its.filter(x=>!x.ok).map(x=>QI[x.key]),al=its.map(x=>QI[x.key]);$('chr-nw').textContent=wr.length;$('chr-na').textContent=al.length;$('chr-rvw').disabled=!wr.length;$('chr-rva').disabled=!al.length;
+  const rv=arr=>{$('chres').hidden=true;chOff();if(mode==='loop'){mode='study';try{localStorage.setItem('kokushi-mode',mode)}catch(e){}modeUI()}startSet(arr)};
+  $('chr-rvw').onclick=()=>rv(wr);$('chr-rva').onclick=()=>rv(al);
   $('chr-again').onclick=()=>chStart(c.type);$('chres').hidden=false;play(nb&&c.ok>0)}
 function chOff(){CH=null;clearInterval(chT);$('chbar').hidden=true;$('actbtns').hidden=false}
 $('ch-go-s').onclick=()=>chStart('s');$('ch-go-t').onclick=()=>chStart('t');
