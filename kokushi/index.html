@@ -122,8 +122,81 @@ dialog img{max-width:96vw;max-height:94vh;display:block;background:#fff}
 @media(max-width:600px){article{padding:16px 14px}.q{font-size:16px}.hero{grid-template-columns:1fr}.hero .big{font-size:34px}}
 @media(max-width:600px){.bar{padding:6px 10px;gap:6px}.bar h1{font-size:15px;flex-basis:100%}.mode button{padding:0 10px;font-size:13px;min-height:36px}#snd{min-height:36px;padding:0 10px;font-size:13px}main{padding:10px 10px 90px}section.card{padding:14px;border-radius:10px}section.card h2{font-size:16px}.exopt button{padding:10px 12px}.exopt button .big2{font-size:22px}.hero .big{font-size:30px}}
 </style>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=M+PLUS+1p:wght@800;900&display=swap" rel="stylesheet">
+<style>
+.spk{transform-box:fill-box;transform-origin:50% 50%;animation:spk 2s ease-out infinite}
+@keyframes spk{0%{transform:translate(0,0) scale(.4);opacity:0}20%{opacity:1}100%{transform:translate(0,-14px) scale(1.1);opacity:0}}
+.spWrap{position:relative;display:flex;justify-content:center}
+.spCr{width:min(56vw,250px);filter:drop-shadow(0 0 18px rgba(255,200,80,.85)) drop-shadow(0 0 40px rgba(255,160,0,.5));animation:spDrop 1s cubic-bezier(.3,1.6,.5,1) both,spCr 2.6s ease-in-out 1s infinite;position:relative;z-index:1}
+@keyframes spDrop{0%{transform:translateY(-120px) scale(.5) rotate(-12deg);opacity:0}60%{opacity:1}100%{transform:none;opacity:1}}
+.spRays{position:absolute;left:50%;top:50%;width:min(130vw,600px);height:min(130vw,600px);margin:calc(min(130vw,600px)/-2) 0 0 calc(min(130vw,600px)/-2);background:repeating-conic-gradient(rgba(255,210,90,.22) 0 6deg,rgba(255,210,90,0) 6deg 18deg);-webkit-mask-image:radial-gradient(circle,#000 20%,transparent 65%);mask-image:radial-gradient(circle,#000 20%,transparent 65%);animation:spRot 14s linear infinite,spFade 1.2s ease .4s both;pointer-events:none}
+@keyframes spRot{to{transform:rotate(360deg)}}
+@keyframes spFade{from{opacity:0}to{opacity:1}}
+.spSheen{animation:spShn 2.4s ease-in-out 1s infinite}
+@keyframes spShn{0%{transform:translateX(0) skewX(-20deg)}55%,100%{transform:translateX(320px) skewX(-20deg)}}
+.spk{position:absolute;z-index:2;color:#FFF6C8;font-style:normal;text-shadow:0 0 10px #FFD24A,0 0 20px #FFB020;animation:spTw 1.6s ease-in-out infinite;opacity:0}
+.spk.s1{left:-6%;top:12%;font-size:22px;animation-delay:1s}
+.spk.s2{right:-4%;top:4%;font-size:28px;animation-delay:1.4s}
+.spk.s3{left:12%;bottom:-6%;font-size:16px;animation-delay:1.9s}
+.spk.s4{right:10%;bottom:8%;font-size:20px;animation-delay:1.2s}
+.spk.s5{left:46%;top:-14%;font-size:18px;animation-delay:1.7s}
+@keyframes spTw{0%,100%{opacity:0;transform:scale(.3) rotate(0)}50%{opacity:1;transform:scale(1.15) rotate(90deg)}}
+#splash{transition:opacity .7s ease}
+#splash::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 42%,rgba(255,200,80,.35),rgba(255,140,0,0) 45%);animation:spGlow 2.4s ease-in-out infinite;pointer-events:none}
+@keyframes spGlow{0%,100%{opacity:.55}50%{opacity:1}}
+#splash::after{content:"";position:absolute;inset:0;background:#fff7d6;opacity:0;pointer-events:none}
+#splash.flash::after{animation:spFl .5s ease-out}
+@keyframes spFl{0%{opacity:0}25%{opacity:.95}100%{opacity:0}}
+.spIn{position:relative;z-index:1}
+.spT{animation:spSh 2.2s ease-in-out .3s infinite,spTG 2.4s ease-in-out 1s infinite}
+@keyframes spTG{0%,100%{filter:drop-shadow(0 4px 0 #3a2200) drop-shadow(0 0 12px rgba(255,190,60,.45))}50%{filter:drop-shadow(0 4px 0 #3a2200) drop-shadow(0 0 30px rgba(255,220,120,1)) drop-shadow(0 0 60px rgba(255,160,0,.7))}}
+.spCr{width:min(62vw,280px)}
+.spTap{margin-top:26px;font:900 15px 'M PLUS 1p',sans-serif;letter-spacing:.3em;color:#FFE7A0;text-shadow:0 0 12px rgba(255,200,80,.9);opacity:0;transition:opacity .5s}
+#splash.ready .spTap{opacity:1;animation:spBl 1.2s ease-in-out infinite}
+@keyframes spBl{0%,100%{opacity:1}50%{opacity:.25}}
+.spDust{position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(2px 2px at 20% 80%,#FFE7A0,transparent),radial-gradient(1.5px 1.5px at 70% 90%,#FFD24A,transparent),radial-gradient(2px 2px at 40% 95%,#fff,transparent),radial-gradient(1.5px 1.5px at 85% 85%,#FFE7A0,transparent),radial-gradient(2px 2px at 10% 92%,#FFD24A,transparent),radial-gradient(1.5px 1.5px at 55% 88%,#fff,transparent);background-size:100% 100%;animation:spDu 4s linear infinite;opacity:.9}
+@keyframes spDu{0%{transform:translateY(0);opacity:0}15%{opacity:1}100%{transform:translateY(-70vh);opacity:0}}
+.spTap{display:flex;align-items:center;gap:10px}
+.spArr{width:30px;height:18px;filter:drop-shadow(0 0 6px rgba(255,190,60,.9));animation:spAr 1.2s ease-in-out infinite}
+.spArr.r{transform:scaleX(-1);animation-name:spArR}
+@keyframes spAr{0%,100%{transform:translateX(0)}50%{transform:translateX(5px)}}
+@keyframes spArR{0%,100%{transform:scaleX(-1) translateX(0)}50%{transform:scaleX(-1) translateX(5px)}}
+</style>
 </head>
 <body>
+<script>window.kingJingle=function(){try{let on=true;try{on=localStorage.getItem('kokushi120-snd')!=='0'}catch(e){}if(!on)return;const a=window.__kac||(window.__kac=new (window.AudioContext||window.webkitAudioContext)());if(a.state==='suspended')a.resume();
+const N=n=>440*Math.pow(2,(n-69)/12),T=(t,d,f,ty,v)=>{const o=a.createOscillator(),g=a.createGain();o.type=ty;o.frequency.value=f;const s0=a.currentTime+t;g.gain.setValueAtTime(0.0001,s0);g.gain.exponentialRampToValueAtTime(v,s0+.01);g.gain.exponentialRampToValueAtTime(0.0001,s0+d);o.connect(g).connect(a.destination);o.start(s0);o.stop(s0+d+.02)};
+[[0,67],[.11,67],[.22,67],[.36,72]].forEach(([t,n])=>{T(t,.16,N(n),'square',.07);T(t,.16,N(n-12),'sawtooth',.04)});T(.52,1.6,N(72),'sawtooth',.06);T(.52,1.6,N(76),'square',.045);T(.52,1.6,N(79),'square',.045);T(.52,1.8,N(84),'triangle',.08);T(.52,1.8,N(48),'triangle',.16);[0,1,2,3,4,5,6,7].forEach(k=>T(.6+k*.07,.35,N(84+[0,4,7,12,16,19,24,28][k]),'sine',.05))}catch(e){}};</script><div id="splash" aria-label="KING GAMES"><div class="spIn"><div class="spWrap"><div class="spRays"></div><svg class="spCr" viewBox="-14 -8 228 168" aria-hidden="true"><defs>
+<mask id="cM"><rect x="-14" y="-8" width="228" height="168" fill="#fff"/><circle cx="100" cy="96" r="9" fill="#000"/><circle cx="58" cy="102" r="6" fill="#000"/><circle cx="142" cy="102" r="6" fill="#000"/></mask>
+<linearGradient id="cS" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<clipPath id="cClip"><path d="M24 120 L12 40 L62 82 L100 20 L138 82 L188 40 L176 120 Z"/><rect x="20" y="130" width="160" height="20" rx="6"/><circle cx="12" cy="34" r="13"/><circle cx="100" cy="15" r="13"/><circle cx="188" cy="34" r="13"/></clipPath></defs>
+<g fill="#F5C542" mask="url(#cM)"><path d="M24 120 L12 40 L62 82 L100 20 L138 82 L188 40 L176 120 Z" stroke="#F5C542" stroke-width="10" stroke-linejoin="round"/>
+<circle cx="12" cy="34" r="13"/><circle cx="100" cy="15" r="13"/><circle cx="188" cy="34" r="13"/>
+<rect x="20" y="130" width="160" height="20" rx="6"/></g>
+<g clip-path="url(#cClip)"><rect class="spSheen" x="-70" y="0" width="54" height="160" fill="url(#cS)" transform="skewX(-20)"/></g>
+</svg>
+<i class="spk s1">✦</i><i class="spk s2">✦</i><i class="spk s3">✦</i><i class="spk s4">✧</i><i class="spk s5">✦</i></div><div class="spT">KING GAMES</div><div class="spL"></div><div class="spP">PRESENTS</div><div class="spTap"><svg class="spArr" viewBox="0 0 40 24" aria-hidden="true"><path d="M4 3 L15 12 L4 21 Z" fill="#F5C542" opacity=".35"/><path d="M16 3 L27 12 L16 21 Z" fill="#F5C542" opacity=".65"/><path d="M28 3 L39 12 L28 21 Z" fill="#FFE9A0"/></svg><span>TAP TO START</span><svg class="spArr r" viewBox="0 0 40 24" aria-hidden="true"><path d="M4 3 L15 12 L4 21 Z" fill="#F5C542" opacity=".35"/><path d="M16 3 L27 12 L16 21 Z" fill="#F5C542" opacity=".65"/><path d="M28 3 L39 12 L28 21 Z" fill="#FFE9A0"/></svg></div></div><i class="spDust"></i></div>
+<style>
+#splash{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 45%,#2a1a08 0%,#0a0604 55%,#000 100%);transition:opacity .6s ease;cursor:pointer}
+#splash.out{opacity:0;pointer-events:none}
+.spIn{display:flex;flex-direction:column;align-items:center;animation:spIn 1s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes spIn{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}}
+.spCr{width:min(34vw,150px);filter:drop-shadow(0 0 18px rgba(255,200,80,.55));animation:spCr 2.4s ease-in-out infinite}
+@keyframes spCr{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.spT{margin-top:14px;font-family:'Dela Gothic One','Hiragino Sans',sans-serif;font-size:min(9.6vw,50px);letter-spacing:.04em;line-height:1;white-space:nowrap;background:linear-gradient(100deg,#A8700E 0%,#F2C94C 35%,#FFFBE6 50%,#F2C94C 65%,#A8700E 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:1px rgba(60,34,0,.6);animation:spSh 2.2s ease-in-out .3s infinite;filter:drop-shadow(0 4px 0 #3a2200) drop-shadow(0 0 16px rgba(255,190,60,.45))}
+@keyframes spSh{0%{background-position:100% 0}60%,100%{background-position:0 0}}
+.spL{width:0;height:2px;margin:12px 0 8px;background:linear-gradient(90deg,transparent,#F2C94C,transparent);animation:spL .9s ease-out .5s forwards}
+@keyframes spL{to{width:min(70vw,320px)}}
+.spP{font:900 12px 'M PLUS 1p',sans-serif;letter-spacing:.6em;color:#c9a45a;opacity:0;animation:spP .6s ease .9s forwards}
+@keyframes spP{to{opacity:1}}
+</style>
+<script>(function(){var t0=Date.now(),done=false,ready=false,sp=document.getElementById('splash');
+function hide(){if(done)return;done=true;sp.classList.add('flash');setTimeout(function(){sp.classList.add('out')},350);setTimeout(function(){sp.remove()},1100)}
+function arm(){ready=true;sp.classList.add('ready')}
+function go(){setTimeout(arm,Math.max(0,3200-(Date.now()-t0)))}
+sp.addEventListener('click',function(){if(!ready)return;try{window.kingJingle&&window.kingJingle()}catch(e){}hide()});
+if(document.readyState==='complete')go();else window.addEventListener('load',go);setTimeout(arm,7000)})();</script>
+
 <div id="gate" hidden><form class="gbox" id="g-form"><h2 style="margin:0 0 6px">合言葉を入力してください</h2><p class="src" style="margin:0">一度入力すると、このブラウザでは次から入力しなくてよくなります。</p><input id="g-in" type="password" inputmode="numeric" autocomplete="off" aria-label="合言葉"><button class="btn pri" style="width:100%">入る</button><p class="src" id="g-msg" role="alert"></p></form></div>
 <header><div class="bar">
 <h1 id="home-link" style="cursor:pointer">医師国家試験 過去問クイズ</h1>
