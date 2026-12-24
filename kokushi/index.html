@@ -56,6 +56,10 @@ nav.tabs button span{font-size:11px;font-weight:700}
 nav.tabs button[aria-pressed=true]{color:var(--acc);background:var(--sel)}
 #lobby [data-tab][hidden]{display:none}
 #f-sec{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}#f-sec .chip{padding:0;min-height:48px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;font-weight:700}#f-sec .chip small{margin:0;font-size:10px;font-weight:400}
+.lobt{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}.lobt[hidden]{display:none}
+.lobt button{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:start;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;cursor:pointer;min-height:104px}
+.lobt button svg{color:var(--acc)}.lobt button b{font-size:16px}.lobt button small{color:var(--mute);font-size:12px}
+.lobt button:hover{border-color:var(--acc)}
 .chip{min-height:40px;border:1px solid var(--line);border-radius:20px;background:var(--card);padding:0 14px;font-size:15px}
 .chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--accink)}
 .chip small{opacity:.8;font-size:11px;margin-left:4px}
@@ -218,12 +222,24 @@ if(document.readyState==='complete')go();else window.addEventListener('load',go)
 <div class="lab" style="margin-top:0">回を選ぶ</div><div class="row" id="f-year" style="margin-bottom:10px"></div>
 <div class="lab">あなたの進捗（<span id="h-y"></span>）</div>
 <div class="big" id="h-n">0<small> / 400問</small></div>
+<p class="src" id="h-x" hidden style="margin:2px 0 0">第117回は、厚生労働省が5問（C15・C60・D38・D53・F42）を採点から除外したため、395問で数えています。除外の問題も解けますが、正誤は出ません。</p>
 <div class="row" style="margin-top:6px;color:var(--mute);font-size:14px"><span>正答率 <b id="h-r" style="color:var(--ink)">—</b></span><span>要復習 <b id="h-w" style="color:var(--ng)">0</b>問</span><span>★ <b id="h-s" style="color:var(--star)">0</b>問</span></div>
 </div>
 <div class="row" style="flex-direction:column;align-items:stretch">
 <button class="btn pri" id="b-cont">続きから解く</button>
 <button class="btn" id="b-rand">ランダム10問</button>
 </div>
+</section>
+
+<section class="card" data-tab="home">
+<h2>みんなの進捗</h2>
+<p class="src" id="rk-note" style="margin:0 0 6px">ニックネームを入れて参加した人の進捗が、解答数の多い順に並びます。</p>
+<div class="scroll"><table class="bt"><thead><tr><th>名前</th><th>解答数</th><th>正答率</th><th>最終</th></tr></thead><tbody id="rk-list"><tr><td colspan="4">読み込み中…</td></tr></tbody></table></div>
+<div id="rk-join"><div class="lab">参加する</div>
+<div class="row"><input id="rk-name" maxlength="10" placeholder="ニックネーム（10文字まで）" aria-label="ニックネーム" style="min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:10px;font:inherit;flex:1;min-width:0"><button class="btn pri" id="rk-send">参加する</button></div></div>
+<div id="rk-in" hidden class="row" style="margin-top:8px"><span>参加中：<b id="rk-me"></b>（解くたびに自動で反映されます）</span><button class="btn" id="rk-leave">参加をやめる</button></div>
+<p class="src" id="rk-msg" style="margin:6px 0 0">参加すると、このページを見た誰でも、ニックネームと解答数・正答率を見られます。</p>
+<p id="bstat" hidden></p><table hidden><tbody id="btb"></tbody></table>
 </section>
 
 <section class="card" id="ex-card" data-tab="exam">
@@ -266,23 +282,14 @@ if(document.readyState==='complete')go();else window.addEventListener('load',go)
 <div class="tags" id="r-list"></div>
 </section>
 
-<section class="card" data-tab="prog">
-<h2>みんなの進捗</h2>
-<p class="src" id="rk-note" style="margin:0 0 6px">ニックネームを入れて参加した人の進捗が、解答数の多い順に並びます。</p>
-<div class="scroll"><table class="bt"><thead><tr><th>名前</th><th>解答（1600問中）</th><th>正答率</th><th>最終</th></tr></thead><tbody id="rk-list"><tr><td colspan="4">読み込み中…</td></tr></tbody></table></div>
-<div id="rk-join"><div class="lab">参加する</div>
-<div class="row"><input id="rk-name" maxlength="10" placeholder="ニックネーム（10文字まで）" aria-label="ニックネーム" style="min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:10px;font:inherit;flex:1;min-width:0"><button class="btn pri" id="rk-send">参加する</button></div></div>
-<div id="rk-in" hidden class="row" style="margin-top:8px"><span>参加中：<b id="rk-me"></b>（解くたびに自動で反映されます）</span><button class="btn" id="rk-leave">参加をやめる</button></div>
-<p class="src" id="rk-msg" style="margin:6px 0 0">参加すると、このページを見た誰でも、ニックネームと解答数・正答率を見られます。</p>
-<p id="bstat" hidden></p><table hidden><tbody id="btb"></tbody></table>
-</section>
+
 <section class="card" data-tab="prog">
 <h2>あなたの進捗（全回）</h2>
 <div class="lab" style="margin-top:0">ブロック別（<span id="h-y2"></span>）</div>
 <div class="blks" id="myblk"></div>
 <div class="lab">回別</div>
 <div class="scroll"><table class="bt"><thead><tr><th>回</th><th>解答</th><th>正答率</th><th>要復習</th><th>★</th></tr></thead><tbody id="mytb"></tbody></table></div>
-<p class="src" style="margin:6px 0 0">記録はこのブラウザに保存されます。別の端末やブラウザとは共有されません。</p>
+<p class="src" style="margin:6px 0 0">第117回が395問なのは、厚生労働省が5問（C15・C60・D38・D53・F42）を採点から除外したためです。<br>記録はこのブラウザに保存されます。別の端末やブラウザとは共有されません。</p>
 
 </section>
 
@@ -378,11 +385,11 @@ function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor
 let TAB=(()=>{try{return localStorage.getItem('kokushi-tab')||'home'}catch(e){return 'home'}})();
 function setTab(t){TAB=t;try{localStorage.setItem('kokushi-tab',t)}catch(e){}document.querySelectorAll('#lobby [data-tab]').forEach(el=>el.hidden=el.dataset.tab!==t);document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));window.scrollTo({top:0})}
 $('tabs').onclick=e=>{const b=e.target.closest('button');if(b)setTab(b.dataset.t)};
-function lobby(){setTab(TAB);if(TAB==='prog')setTimeout(kqLoad,0);
+function lobby(){setTab(TAB);if(TAB==='home')setTimeout(kqLoad,0);
   renderYears();$('h-y').textContent='第'+year+'回';$('h-y2').textContent='第'+year+'回';
   const did=Q.filter(q=>rec[q.key]&&counted(q)),ok=did.filter(q=>rec[q.key].ok),wr=Q.filter(q=>needRev(q.key)),st=Q.filter(q=>bm[q.key]);
   const wa=ALL.filter(q=>needRev(q.key)),sa=ALL.filter(q=>bm[q.key]);$('r-wa').textContent=wa.length;$('r-sa').textContent=sa.length;$('b-wall').disabled=!wa.length;$('b-sall').disabled=!sa.length;
-  $('h-n').innerHTML=`${did.length}<small> / 400問</small>`;
+  {const tot=Q.filter(counted).length;$('h-n').innerHTML=`${did.length}<small> / ${tot}問</small>`;$('h-x').hidden=tot>=400;}
   $('h-r').textContent=did.length?Math.round(ok.length/did.length*100)+'%':'—';
   $('h-w').textContent=wr.length;$('h-s').textContent=st.length;$('r-w').textContent=wr.length;$('r-s').textContent=st.length;
   $('b-wrong').disabled=!wr.length;$('b-star').disabled=!st.length;
@@ -555,7 +562,7 @@ function kqSync(){if(!kqGet('kq-name'))return;clearTimeout(kqT);const wait=Math.
 $('rk-send').onclick=()=>{const v=($('rk-name').value||'').trim();if(!v){$('rk-msg').textContent='ニックネームを入れてください。';$('rk-name').focus();return}kqSet('kq-name',v);kqUi();$('rk-msg').textContent='参加しています…';kqSend(true)};
 $('rk-leave').onclick=async()=>{const nm=kqGet('kq-name');if(!nm)return;try{const{r,d}=await kqPost({name:nm,token:kqTok(),leave:true});if(r.ok){kqSet('kq-name','');kqUi();kqDraw(d.list||[]);$('rk-msg').textContent='参加をやめました。一覧から消えています。'}else $('rk-msg').textContent='やめられませんでした。もう一度押してください。'}catch(e){$('rk-msg').textContent='通信できませんでした。'}};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&kqT){clearTimeout(kqT);kqT=null;kqSend(false)}});
-$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.t==='prog')kqLoad()});
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.t==='home')kqLoad()});
 // ---- 入口の合言葉 ----
 const GK='kokushi-gate';let gateH=null;
 async function gHash(p){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('kokushi-gate:'+p));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
