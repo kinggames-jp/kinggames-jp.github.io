@@ -67,6 +67,8 @@ nav.tabs button[aria-pressed=true]{color:var(--acc);background:var(--sel)}
 #actbtns{max-width:880px;margin:auto;padding:8px 16px;display:flex;gap:10px}#actbtns[hidden]{display:none}
 #chres{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:20px}#chres[hidden]{display:none}
 .chbox{background:var(--card);border-radius:16px;padding:22px;max-width:360px;width:100%;text-align:center}.chbox .big{font-size:44px;font-weight:800;color:var(--acc)}
+#kb-plot svg{display:block;width:100%;height:auto}#kb-plot text{font:12px "Noto Sans JP",system-ui,sans-serif;fill:var(--mute)}#kb-plot .nm{fill:var(--ink);font-weight:500}#kb-plot .me .nm{fill:var(--acc);font-weight:700}
+#kb-plot .dot{fill:var(--mute);stroke:var(--card);stroke-width:2}#kb-plot .me .dot{fill:var(--acc)}#kb-plot .gl{stroke:var(--line);stroke-width:1}
 .chip{min-height:40px;border:1px solid var(--line);border-radius:20px;background:var(--card);padding:0 14px;font-size:15px}
 .chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--accink)}
 .chip small{opacity:.8;font-size:11px;margin-left:4px}
@@ -250,6 +252,7 @@ if(document.readyState==='complete')go();else window.addEventListener('load',go)
 
 <section class="card" data-tab="home">
 <h2>みんなの進捗</h2>
+<div id="kb-plot" style="margin:0 0 12px"></div>
 <div class="seg" id="kb-f" style="margin-bottom:8px"><button data-v="n" aria-pressed="true">解答数</button><button data-v="s" aria-pressed="false">連続正解</button><button data-v="ta" aria-pressed="false">タイムアタック</button></div>
 <p class="src" id="rk-note" style="margin:0 0 6px">名前を入れた人が、解答数の多い順に並びます。</p>
 <div class="scroll"><table class="bt"><thead><tr><th>順位</th><th>名前</th><th id="kb-h1">解答数</th><th id="kb-h2">正答率</th></tr></thead><tbody id="rk-list"><tr><td colspan="4">読み込み中…</td></tr></tbody></table></div>
@@ -567,7 +570,24 @@ const kqGet=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}},kqSe
 const kqTok=()=>{let t=kqGet('kq-token');if(!t){t=[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join('');kqSet('kq-token',t)}return t};
 function kqSum(){const by={};let n=0,ok=0;for(const q of ALL){if(!counted(q)||!rec[q.key])continue;n++;if(rec[q.key].ok)ok++;by[q.year]=(by[q.year]||0)+1}return{n,ok,by}}
 let KB='n',kqList=[];
-function kqDraw(list){if(list)kqList=list;const tb=$('rk-list');tb.textContent='';const me=kqGet('kq-name');
+function kqPlot(){const el=$('kb-plot');const me=kqGet('kq-name');const P=kqList.filter(x=>x.n>0);el.textContent='';
+  if(!P.length)return;const W=Math.max(300,Math.min(640,el.clientWidth||360)),H=Math.round(W*.62),L=44,R=12,T=14,B=40,pw=W-L-R,ph=H-T-B;
+  let mx=Math.max(...P.map(x=>x.n));const step=[10,20,50,100,200,250,500].find(st=>mx/st<=5)||500;mx=Math.max(step,Math.ceil(mx/step)*step);
+  const X=v=>L+v/mx*pw,Y=r=>T+(1-r)*ph,NS='http://www.w3.org/2000/svg',mk=(t,a,par)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);(par||svg).appendChild(e);return e};
+  const svg=document.createElementNS(NS,'svg');svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.setAttribute('role','img');svg.setAttribute('aria-label','みんなの解答数と正答率の散布図');
+  for(let r=0;r<=1.001;r+=.25){mk('line',{x1:L,x2:W-R,y1:Y(r),y2:Y(r),class:'gl'});mk('text',{x:L-6,y:Y(r)+4,'text-anchor':'end'}).textContent=Math.round(r*100)+'%'}
+  for(let v=0;v<=mx;v+=step){mk('text',{x:X(v),y:H-B+18,'text-anchor':'middle'}).textContent=v}
+  mk('text',{x:L+pw/2,y:H-6,'text-anchor':'middle'}).textContent='解答数（問）';
+  const pts=P.map(x=>({x,cx:X(x.n),cy:Y(x.n?x.ok/x.n:0),me:x.name===me})).sort((a,b)=>a.me-b.me);
+  const placed=[];
+  pts.forEach(p=>{const g=mk('g',{class:p.me?'me':''});const ti=mk('title',{},g);ti.textContent=`${p.x.name}：${p.x.n}問・正答率${Math.round(p.x.ok/p.x.n*100)}%`;
+    mk('circle',{cx:p.cx,cy:p.cy,r:14,fill:'transparent'},g);mk('circle',{cx:p.cx,cy:p.cy,r:p.me?7:5,class:'dot'},g);
+    const right=p.cx<W-R-80;let ly=p.cy+4;const lx=right?p.cx+10:p.cx-10;
+    for(let k=0;k<12;k++){if(!placed.some(q=>Math.abs(q.y-ly)<14&&Math.abs(q.x-lx)<80))break;ly+=(k%2?-1:1)*14*(k+1)}
+    ly=Math.max(T+10,Math.min(T+ph-2,ly));placed.push({x:lx,y:ly});
+    mk('text',{x:lx,y:ly,'text-anchor':right?'start':'end',class:'nm'},g).textContent=p.x.name});
+  el.appendChild(svg);const c=document.createElement('p');c.className='src';c.style.margin='2px 0 0';c.textContent='1人が1つの点です（名前を入れた人だけ）。'+(me&&P.some(x=>x.name===me)?'青い点があなたです。':'');el.appendChild(c)}
+function kqDraw(list){if(list)kqList=list;kqPlot();const tb=$('rk-list');tb.textContent='';const me=kqGet('kq-name');
   const L=KB==='n'?kqList.filter(x=>x.n>0).sort((a,b)=>b.n-a.n||b.ok-a.ok):kqList.filter(x=>(x[KB]||0)>0).sort((a,b)=>b[KB]-a[KB]||b.n-a.n);
   $('kb-h1').textContent=KB==='n'?'解答数':'ベスト';$('kb-h2').textContent=KB==='n'?'正答率':'解答数';
   $('rk-note').textContent=KB==='n'?'名前を入れた人が、解答数の多い順に並びます。':KB==='s'?'連続正解（間違えるまで何問つづいたか）のベスト記録の順位です。':'タイムアタック（3分で何問正解できたか）のベスト記録の順位です。';
