@@ -569,8 +569,8 @@ const KQ='https://kokushi-progress.shindanjon-game.workers.dev/';
 const kqGet=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}},kqSet=(k,v)=>{try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}};
 const kqTok=()=>{let t=kqGet('kq-token');if(!t){t=[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join('');kqSet('kq-token',t)}return t};
 function kqSum(){const by={};let n=0,ok=0;for(const q of ALL){if(!counted(q)||!rec[q.key])continue;n++;if(rec[q.key].ok)ok++;by[q.year]=(by[q.year]||0)+1}return{n,ok,by}}
-let KB='n',kqList=[];
-function kqPlot(){const el=$('kb-plot');const me=kqGet('kq-name');const P=kqList.filter(x=>x.n>0);el.textContent='';
+let KB='n',kqList=[];const KQD={};
+function kqPlot(){const el=$('kb-plot');const me=kqGet('kq-name');const src=KQD.n&&KQD.n.plot;const P=src?kqFix(src,true).filter(x=>x.n>0):[];el.textContent='';const many=P.length>15;const lab=new Set(P.slice().sort((a,b)=>b.n-a.n).slice(0,10).map(x=>x.name));
   if(!P.length)return;const W=Math.max(300,Math.min(640,el.clientWidth||360)),H=Math.round(W*.62),L=44,R=12,T=14,B=40,pw=W-L-R,ph=H-T-B;
   let mx=Math.max(...P.map(x=>x.n));const step=[10,20,50,100,200,250,500].find(st=>mx/st<=5)||500;mx=Math.max(step,Math.ceil(mx/step)*step);
   const X=v=>L+v/mx*pw,Y=r=>T+(1-r)*ph,NS='http://www.w3.org/2000/svg',mk=(t,a,par)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);(par||svg).appendChild(e);return e};
@@ -585,47 +585,56 @@ function kqPlot(){const el=$('kb-plot');const me=kqGet('kq-name');const P=kqList
     const right=p.cx<W-R-80;let ly=p.cy+4;const lx=right?p.cx+10:p.cx-10;
     for(let k=0;k<12;k++){if(!placed.some(q=>Math.abs(q.y-ly)<14&&Math.abs(q.x-lx)<80))break;ly+=(k%2?-1:1)*14*(k+1)}
     ly=Math.max(T+10,Math.min(T+ph-2,ly));placed.push({x:lx,y:ly});
-    mk('text',{x:lx,y:ly,'text-anchor':right?'start':'end',class:'nm'},g).textContent=p.x.name});
-  el.appendChild(svg);const c=document.createElement('p');c.className='src';c.style.margin='2px 0 0';c.textContent='1人が1つの点です（名前を入れた人だけ）。'+(me&&P.some(x=>x.name===me)?'青い点があなたです。':'');el.appendChild(c)}
+    if(!many||p.me||lab.has(p.x.name))mk('text',{x:lx,y:ly,'text-anchor':right?'start':'end',class:'nm'},g).textContent=p.x.name});
+  el.appendChild(svg);const c=document.createElement('p');c.className='src';c.style.margin='2px 0 0';c.textContent='1人が1つの点です（名前を入れた人だけ）。'+(many?'名前は解答数の上位10人とあなただけ出しています。点を押すと名前が出ます。'+(P.length>=300?'解答数の上位300人までを表示しています。':''):'')+(me&&P.some(x=>x.name===me)?'青い点があなたです。':'');el.appendChild(c)}
 // 一覧の読み込みは少し古いことがあるので、自分の行は最後に保存した内容で上書きして見せる
 const kqJ=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
-function kqFix(list){const now=Date.now(),mine=kqJ('kq-mine'),gone=kqJ('kq-gone');let L=list.slice();
+function kqFix(list,add){const now=Date.now(),mine=kqJ('kq-mine'),gone=kqJ('kq-gone');let L=(list||[]).slice();
   if(gone&&now-gone.t<180000)L=L.filter(r=>!gone.names.includes(r.name));
-  if(mine){const i=L.findIndex(r=>r.name===mine.name);if(i<0){if(now-mine.t<180000)L.push(mine)}else if((L[i].t||0)<mine.t)L[i]=mine}
+  if(mine&&mine.name===kqGet('kq-name')||mine&&!kqGet('kq-name')&&mine.name===kqGuest()){const i=L.findIndex(r=>r.name===mine.name);if(i<0){if(add)L.push(mine)}else if((L[i].t||0)<mine.t)L[i]=Object.assign({},L[i],mine,{s:Math.max(L[i].s||0,mine.s||0),ta:Math.max(L[i].ta||0,mine.ta||0)})}
   return L}
 function kqGone(name){if(!name)return;const g=kqJ('kq-gone');const names=g&&Date.now()-g.t<180000?g.names:[];if(!names.includes(name))names.push(name);try{localStorage.setItem('kq-gone',JSON.stringify({names,t:Date.now()}))}catch(e){}}
-function kqDraw(list){if(list)kqList=kqFix(list);kqPlot();const tb=$('rk-list');tb.textContent='';const me=kqGet('kq-name');
+function kqDraw(){const cur=KQD[KB];kqList=kqFix(cur?cur.top:[]);kqPlot();const tb=$('rk-list');tb.textContent='';const me=kqGet('kq-name')||kqGuest();
   const L=KB==='n'?kqList.filter(x=>x.n>0).sort((a,b)=>b.n-a.n||b.ok-a.ok):kqList.filter(x=>(x[KB]||0)>0).sort((a,b)=>b[KB]-a[KB]||b.n-a.n);
   $('kb-h1').textContent=KB==='n'?'解答数':'ベスト';$('kb-h2').textContent=KB==='n'?'正答率':'解答数';
   $('rk-note').textContent=KB==='n'?'名前を入れた人が、解答数の多い順に並びます。':KB==='s'?'連続正解（間違えるまで何問つづいたか）のベスト記録の順位です。':'タイムアタック（3分で何問正解できたか）のベスト記録の順位です。';
   if(!L.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=4;td.textContent='まだ記録がありません。';tr.appendChild(td);tb.appendChild(tr);return}
   let rk=0,prev=null;L.forEach((x,i)=>{const v=KB==='n'?x.n:x[KB];if(v!==prev){rk=i+1;prev=v}const tr=document.createElement('tr');if(x.name===me)tr.className='me';
-    [rk+'位',x.name,KB==='n'?String(x.n):x[KB]+'問',KB==='n'?(x.n?Math.round(x.ok/x.n*100)+'%':'—'):String(x.n)].forEach(t=>{const td=document.createElement('td');td.textContent=t;tr.appendChild(td)});tb.appendChild(tr)})}
-$('kb-f').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('kb-f').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));KB=b.dataset.v;kqDraw()};
+    [rk+'位',x.name,KB==='n'?String(x.n):x[KB]+'問',KB==='n'?(x.n?Math.round(x.ok/x.n*100)+'%':'—'):String(x.n)].forEach(t=>{const td=document.createElement('td');td.textContent=t;tr.appendChild(td)});tb.appendChild(tr)});
+  // 自分が上位に入っていないときは、自分の順位を最後に1行出す
+  const mine=kqJ('kq-mine');const v=mine?(KB==='n'?(kqGet('kq-name')===mine.name?mine.n:0):(mine[KB]||0)):0;
+  if(mine&&mine.name===me&&v>0&&!L.some(x=>x.name===me)){let rkt;const pl=KB==='n'&&KQD.n&&KQD.n.plot;if(pl&&pl.length<300)rkt=(pl.filter(x=>x.name!==me&&(x.n>v||x.n===v&&x.ok>mine.ok)).length+1)+'位';else if(pl&&v>=pl[pl.length-1].n)rkt=(pl.filter(x=>x.name!==me&&x.n>v).length+1)+'位';else rkt=(KB==='n'?(pl?pl.length:L.length):L.length)+'位より下';
+    const tr=document.createElement('tr');tr.className='me';[rkt,mine.name,KB==='n'?String(v):v+'問',KB==='n'?(v?Math.round(mine.ok/v*100)+'%':'—'):String(mine.n)].forEach(t=>{const td=document.createElement('td');td.textContent=t;tr.appendChild(td)});tb.appendChild(tr)}}
+$('kb-f').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('kb-f').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));KB=b.dataset.v;kqDraw();kqLoad()};
 function kqUi(){const nm=kqGet('kq-name');try{chLobby()}catch(e){}$('me-name').textContent=nm||'未設定';$('me-edit').textContent=nm?'名前を変える':'名前を入れる';$('me-off').hidden=!nm;$('rk-msg').textContent=nm?'あなたは「'+nm+'」として載っています。解くたびに自動で反映されます。':'ホームの上で名前を入れると、この一覧に載ります。'}
-async function kqLoad(){kqUi();try{const r=await fetch(KQ);const d=await r.json();if(!r.ok)throw 0;kqDraw(d.list||[])}catch(e){$('rk-list').innerHTML='<tr><td colspan="4">読み込めませんでした（準備中か、電波が弱いかもしれません）。</td></tr>'}}
-let kqT=null,kqLast=0,kqBusy=false;
+async function kqLoad(){kqUi();const v=KB;if(KQD[v]&&Date.now()-KQD[v].at<60000){kqDraw();return}
+  try{const r=await fetch(KQ+'?view='+v);const d=await r.json();if(!r.ok)throw 0;
+    if(d.top)KQD[v]={top:d.top,plot:d.plot||null,at:Date.now()};else{for(const k of ['n','s','ta'])KQD[k]={top:d.list||[],plot:d.list||[],at:Date.now()}}
+    kqDraw();if(v!=='n'&&!KQD.n){const r2=await fetch(KQ+'?view=n').catch(()=>null);if(r2&&r2.ok){const d2=await r2.json();KQD.n={top:d2.top||d2.list||[],plot:d2.plot||d2.list||[],at:Date.now()};kqDraw()}}
+  }catch(e){if(KQD[v]){kqDraw();return}$('rk-list').innerHTML='<tr><td colspan="4">読み込めませんでした（準備中か、電波が弱いかもしれません）。</td></tr>'}}
+let kqT=null,kqLast=0,kqBusy=false,kqRetry=false;const KQ_GAP=180000;
 async function kqPost(body,msg){const r=await fetch(KQ,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),keepalive:true});const d=await r.json().catch(()=>({}));return{r,d}}
 const kqGuest=()=>'ゲスト'+String(parseInt(kqTok().slice(0,6),16)%10000).padStart(4,'0');
 const kqHasBest=()=>{const b=chBest();return (b.s||0)>0||(b.t||0)>0};
 async function kqSend(manual){const named=!!kqGet('kq-name');const nm=kqGet('kq-name')||(kqHasBest()?kqGuest():'');if(!nm||kqBusy)return;kqBusy=true;kqLast=Date.now();
   try{const cb=chBest();const body=Object.assign({name:nm,token:kqTok(),s:cb.s||0,ta:cb.t||0},named?kqSum():{n:0,ok:0,by:{}});const{r,d}=await kqPost(body);
     if(r.ok){const pm=kqJ('kq-mine');if(pm&&pm.name!==nm)kqGone(pm.name);const g=kqJ('kq-gone');if(g&&g.names.includes(nm)){g.names=g.names.filter(x=>x!==nm);try{localStorage.setItem('kq-gone',JSON.stringify(g))}catch(e){}}
-      const sv=(d.list||[]).find(x=>x.name===nm);try{localStorage.setItem('kq-mine',JSON.stringify({name:nm,n:body.n,ok:body.ok,by:body.by,s:sv?sv.s:body.s,ta:sv?sv.ta:body.ta,t:Date.now()}))}catch(e){}
-      kqDraw(d.list||[]);if(manual){$('me-msg').textContent='保存しました。みんなの進捗に反映されています。';kqUi()}}
-    else if(r.status===429){kqSync()}
+      const sv=d.row||(d.list||[]).find(x=>x.name===nm);try{localStorage.setItem('kq-mine',JSON.stringify({name:nm,n:body.n,ok:body.ok,by:body.by,s:sv?sv.s:body.s,ta:sv?sv.ta:body.ta,t:Date.now()}))}catch(e){}
+      kqDraw();if(manual){$('me-msg').textContent='保存しました。みんなの進捗に反映されています。';kqUi()}}
+    else if(r.status===429||r.status>=500){kqSync()}
     else if(r.status===409&&named){kqSet('kq-name','');kqUi();$('me-form').hidden=false;$('me-msg').textContent='その名前は別の人が使っています。別の名前にしてください。'}
     else if(manual)$('me-msg').textContent='一覧に反映できませんでした（準備中かもしれません）。名前はこの端末に保存しました。'}
-  catch(e){if(manual)$('me-msg').textContent='通信できませんでした。名前はこの端末に保存しました。'}
+  catch(e){kqRetry=true;if(manual)$('me-msg').textContent='通信できませんでした。電波が戻ったら自動で送ります。'}
   kqBusy=false}
-function kqSync(){if(!kqGet('kq-name')&&!kqHasBest())return;clearTimeout(kqT);const wait=Math.max(3000,60000-(Date.now()-kqLast));kqT=setTimeout(()=>kqSend(false),wait)}
+function kqSync(){if(!kqGet('kq-name')&&!kqHasBest())return;clearTimeout(kqT);const wait=Math.max(3000,KQ_GAP-(Date.now()-kqLast));kqT=setTimeout(()=>kqSend(false),wait)}
 $('rk-send').onclick=()=>{const v=($('rk-name').value||'').trim();if(!v){$('rk-msg').textContent='ニックネームを入れてください。';$('rk-name').focus();return}kqSet('kq-name',v);kqUi();$('rk-msg').textContent='参加しています…';kqSend(true)};
-$('rk-leave').onclick=async()=>{const nm=kqGet('kq-name');if(!nm)return;try{const{r,d}=await kqPost({name:nm,token:kqTok(),leave:true});if(r.ok){kqGone(nm);try{localStorage.removeItem('kq-mine')}catch(e){}kqSet('kq-name','');kqUi();kqDraw(d.list||[]);$('rk-msg').textContent='参加をやめました。一覧から消えています。'}else $('rk-msg').textContent='やめられませんでした。もう一度押してください。'}catch(e){$('rk-msg').textContent='通信できませんでした。'}};
+$('rk-leave').onclick=async()=>{const nm=kqGet('kq-name');if(!nm)return;try{const{r,d}=await kqPost({name:nm,token:kqTok(),leave:true});if(r.ok){kqGone(nm);try{localStorage.removeItem('kq-mine')}catch(e){}kqSet('kq-name','');kqUi();kqDraw();$('rk-msg').textContent='参加をやめました。一覧から消えています。'}else $('rk-msg').textContent='やめられませんでした。もう一度押してください。'}catch(e){$('rk-msg').textContent='通信できませんでした。'}};
 
 $('me-edit').onclick=()=>{const f=$('me-form');f.hidden=!f.hidden;if(!f.hidden){$('me-in').value=kqGet('kq-name');$('me-in').focus()}};
 $('me-save').onclick=()=>{const v=($('me-in').value||'').trim();if(!v){$('me-msg').textContent='名前を入れてください。';return}if(v===kqGet('kq-name')){$('me-form').hidden=true;return}kqSet('kq-name',v);kqUi();$('me-form').hidden=true;$('me-msg').textContent='保存しています…';kqLast=0;kqSend(true)};
 $('me-in').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('me-save').click()}});
-$('me-off').onclick=async()=>{const nm=kqGet('kq-name');if(!nm)return;try{const{r,d}=await kqPost({name:nm,token:kqTok(),leave:true});if(r.ok){kqGone(nm);try{localStorage.removeItem('kq-mine')}catch(e){}kqSet('kq-name','');kqUi();kqDraw(d.list||[]);$('me-form').hidden=true;$('me-msg').textContent='名前を消して、一覧から外しました。'}else $('me-msg').textContent='外せませんでした。もう一度押してください。'}catch(e){$('me-msg').textContent='通信できませんでした。'}};
+$('me-off').onclick=async()=>{const nm=kqGet('kq-name');if(!nm)return;try{const{r,d}=await kqPost({name:nm,token:kqTok(),leave:true});if(r.ok){kqGone(nm);try{localStorage.removeItem('kq-mine')}catch(e){}kqSet('kq-name','');kqUi();kqDraw();$('me-form').hidden=true;$('me-msg').textContent='名前を消して、一覧から外しました。'}else $('me-msg').textContent='外せませんでした。もう一度押してください。'}catch(e){$('me-msg').textContent='通信できませんでした。'}};
+window.addEventListener('online',()=>{if(kqRetry){kqRetry=false;kqLast=0;kqSync()}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&kqT){clearTimeout(kqT);kqT=null;kqSend(false)}});
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.t==='home')kqLoad()});
 // ---- 入口の合言葉 ----
