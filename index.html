@@ -566,7 +566,10 @@ main{gap:4px !important;padding-top:4px !important}
 function hide(){if(done)return;done=true;sp.classList.add('flash');setTimeout(function(){sp.classList.add('out')},350);setTimeout(function(){sp.remove()},1100)}
 function arm(){ready=true;sp.classList.add('ready')}
 function go(){setTimeout(arm,Math.max(0,3200-(Date.now()-t0)))}
-sp.addEventListener('click',function(){if(!ready)return;try{window.kingJingle&&window.kingJingle()}catch(e){}hide()});
+var intro=false;function playIntro(){if(intro||done)return;try{if(window.kingIntro&&window.kingIntro())intro=true}catch(e){}}
+window.addEventListener('load',function(){setTimeout(playIntro,150)});
+sp.addEventListener('pointerdown',playIntro);sp.addEventListener('touchstart',playIntro,{passive:true});
+sp.addEventListener('click',function(){if(!ready)return;window.__bgmHold=Date.now()+4100;try{window.kingIntroStop&&window.kingIntroStop();window.kingJingle&&window.kingJingle()}catch(e){}hide();setTimeout(function(){try{window.bgmScene&&window.bgmScene()}catch(e){}},4200)});
 if(document.readyState==='complete')go();else window.addEventListener('load',go);setTimeout(arm,7000)})();</script>
 
 <style>
@@ -1014,7 +1017,7 @@ function bgmSched(){
 }
 function sceneName(){const lb=document.getElementById('lobby');if(lb&&!lb.hidden)return 'lobby';if(!st||!st.running)return 'lobby';if(st.mode==='study')return 'study';if(st.fever>0||st.bonus)return 'fever';try{if(BOSS(Y[yOf(st.m)]))return 'boss'}catch(e){}return st.mode==='ta'?'ta':'battle'}
 function bgmPlay(name){if(!soundOn)return;const a=ctx();if(!a)return;if(BGM.on&&BGM.name===name)return;if(BGM.on){bgmStop();setTimeout(()=>{BGM.name=name;bgmStart0()},420);return}BGM.name=name;bgmStart0()}
-function bgmScene(){if(soundOn&&ac&&!(st&&(st.paused||st.ngHold)))bgmPlay(sceneName())}
+function bgmScene(){if((window.__bgmHold||0)>Date.now())return;if(soundOn&&ac&&!(st&&(st.paused||st.ngHold)))bgmPlay(sceneName())}
 function bgmStart(){bgmPlay(sceneName())}
 function bgmStart0(){const a=ctx();if(!a||BGM.on||!soundOn)return;BGM.gain=a.createGain();BGM.gain.gain.value=0.0001;BGM.gain.connect(a.destination);BGM.gain.gain.exponentialRampToValueAtTime(0.55,a.currentTime+1.2);BGM.on=true;BGM.step=0;BGM.next=a.currentTime+0.1;BGM.timer=setInterval(bgmSched,60);bgmSched()}
 function bgmStop(){if(!BGM.on)return;BGM.on=false;clearInterval(BGM.timer);const g=BGM.gain;try{g.gain.cancelScheduledValues(ac.currentTime);g.gain.setValueAtTime(g.gain.value,ac.currentTime);g.gain.exponentialRampToValueAtTime(0.0001,ac.currentTime+0.6)}catch(e){}setTimeout(()=>{try{g.disconnect()}catch(e){}},800)}
@@ -3381,6 +3384,18 @@ if(onSite&&'serviceWorker' in navigator){window.addEventListener('load',()=>{nav
 insBtn();
 
 /* 起動ジングル（王の登場ファンファーレ） */
+let INTRO=null;
+window.kingIntro=function(){const a=ctx();if(!a||!soundOn)return false;const live=()=>{const sp=document.getElementById('splash');return sp&&!sp.classList.contains('flash')};
+  if(a.state!=='running'){a.resume().then(()=>{if(a.state==='running'&&!INTRO&&live())window.kingIntro()}).catch(()=>{});return false}
+  if(INTRO||!live())return true;
+  const N=n=>440*Math.pow(2,(n-69)/12),g=a.createGain();g.gain.value=1;g.connect(a.destination);INTRO=g;
+  const T=(t,d,f,ty,v,to)=>{const o=a.createOscillator(),e=a.createGain(),n=a.currentTime+t;o.type=ty;o.frequency.setValueAtTime(f,n);if(to)o.frequency.exponentialRampToValueAtTime(to,n+d);e.gain.setValueAtTime(.0001,n);e.gain.exponentialRampToValueAtTime(v,n+Math.min(.4,d*.3));e.gain.exponentialRampToValueAtTime(.0001,n+d);o.connect(e).connect(g);o.start(n);o.stop(n+d+.05)};
+  [[48,55,60,64],[45,52,57,64],[41,48,53,60],[43,50,55,62]].forEach((ch,i)=>ch.forEach(n=>T(i*1.6,2.2,N(n),'triangle',.035)));
+  T(0,6.4,N(36),'sine',.12);
+  for(let i=0;i<26;i++){const n=[72,76,79,84,88,91,96][i%7]+(i>13?12:0);T(.25+i*.22,.5,N(n),'sine',.02+.012*(i/26))}
+  T(4.6,2.2,N(84),'sine',.03,N(96));
+  return true};
+window.kingIntroStop=function(){const a=ctx();if(INTRO&&a){try{INTRO.gain.setTargetAtTime(0,a.currentTime,.08)}catch(e){}INTRO=null}};
 window.kingJingle=function(){const a=ctx();if(!a||!soundOn)return;
   const N=n=>440*Math.pow(2,(n-69)/12);
   [[0,67],[.11,67],[.22,67],[.36,72]].forEach(([t,n])=>{tone(t,.16,N(n),'square',.07);tone(t,.16,N(n-12),'sawtooth',.04)});
@@ -3429,7 +3444,7 @@ $('lNm').addEventListener('click',()=>{ctx();nameEdit()});
 $('lRank').addEventListener('click',()=>{ctx();showRanks()});
 $('lSnd').addEventListener('click',()=>{ctx();$('soundBtn').click();$('lSnd').textContent=soundOn?'♪ ON':'♪ OFF';bgmScene()});
 if($('backL'))$('backL').addEventListener('click',()=>showLobby());
-document.addEventListener('pointerdown',()=>{ctx();if(document.getElementById('splash'))setTimeout(bgmScene,2300);else bgmScene()},{once:true});
+window.bgmScene=bgmScene;document.addEventListener('pointerdown',()=>{ctx();if(!document.getElementById('splash'))bgmScene()},{once:true});
 lobbyFill(true);
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#ng')&&(!st||!st.ngHold||e.target.closest('#ngres,#ngx')))hideNG()});
 {const gi=M.findIndex(m=>m[1]==='胃癌');if(gi>=0)$('miniDev').innerHTML=monSVG(gi)}
