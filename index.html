@@ -2774,8 +2774,8 @@ ${[22,34,86,96].map(y2=>`<path d="M0.6 ${y2} L5.4 ${y2}" stroke="${WC}" stroke-w
 <path d="M34 62 L44 62 L42 74 L35 71 Z M66 62 L56 62 L58 74 L65 71 Z" fill="url(#am${u})" stroke="${dk}" stroke-width="1.8" stroke-linejoin="round"/>
 <path d="M36 64 L42 64 M64 64 L58 64" stroke="${TR}" stroke-width="1.1" opacity=".8"/>`;
   /* 胸の核：臓器そのものをはめ込む */
-  const S=.5,core=`<circle cx="50" cy="36" r="24" fill="#120c18" stroke="${dk}" stroke-width="2.4"/><circle cx="50" cy="36" r="22.5" fill="url(#cg${u})"/>
-<g transform="translate(50 36) scale(${S}) translate(-50 -47)">${o.d?`<defs>${o.d.replace(/id="(o[A-Za-z0-9]+)"/g,'id="$1'+u+'"')}</defs>`:''}<path d="${o.p}" fill="none" stroke="${dk}" stroke-width="5" stroke-linejoin="round" opacity=".7"/><path d="${o.p}" fill="${o.g?`url(#${o.g}${u})`:`url(#bd${u})`}" stroke="${o.sk||dk}" stroke-width="2.4" stroke-linejoin="round"/>${o.x.replace(/url\(#(o[A-Za-z0-9]+)\)/g,'url(#$1'+u+')')}</g>
+  const S=.44,core=`<circle cx="50" cy="36" r="24" fill="#120c18" stroke="${dk}" stroke-width="2.4"/><circle cx="50" cy="36" r="22.5" fill="url(#cg${u})"/>
+<clipPath id="cc${u}"><circle cx="50" cy="36" r="22.3"/></clipPath><g clip-path="url(#cc${u})"><g transform="translate(50 36) scale(${S}) translate(-50 -47)">${o.d?`<defs>${o.d.replace(/id="(o[A-Za-z0-9]+)"/g,'id="$1'+u+'"')}</defs>`:''}<path d="${o.p}" fill="none" stroke="${dk}" stroke-width="5" stroke-linejoin="round" opacity=".7"/><path d="${o.p}" fill="${o.g?`url(#${o.g}${u})`:`url(#bd${u})`}" stroke="${o.sk||dk}" stroke-width="2.4" stroke-linejoin="round"/>${o.x.replace(/url\(#(o[A-Za-z0-9]+)\)/g,'url(#$1'+u+')')}</g></g>
 <circle cx="50" cy="36" r="24" fill="none" stroke="url(#tr${u})" stroke-width="2.4"/>
 ${[0,90,180,270].map(a=>`<path d="M50 9 L52.4 13 L47.6 13 Z" transform="rotate(${a+45} 50 36)" fill="url(#tr${u})" stroke="${dk}" stroke-width=".9"/>`).join('')}`;
   /* 肩当て */
