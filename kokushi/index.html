@@ -187,13 +187,13 @@ dialog img{max-width:96vw;max-height:94vh;display:block;background:#fff}
 </section>
 
 <section class="card" data-tab="prog">
-<h2>ランキング</h2>
-<div class="seg" id="rk-f" style="margin-bottom:8px"><button data-v="total" aria-pressed="true">全回の正解数</button><button data-v="mini" aria-pressed="false">ミニ模試</button><button data-v="full" aria-pressed="false">本番模試</button></div>
-<p class="src" id="rk-note" style="margin:0 0 6px"></p>
-<div class="scroll"><table class="bt"><thead><tr><th>順位</th><th>名前</th><th id="rk-h">点数</th></tr></thead><tbody id="rk-list"><tr><td colspan="3">読み込み中…</td></tr></tbody></table></div>
-<div class="lab">自分の記録を登録</div>
-<div class="row"><input id="rk-name" maxlength="10" placeholder="ニックネーム（10文字まで）" aria-label="ニックネーム" style="min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:10px;font:inherit;flex:1;min-width:0"><button class="btn pri" id="rk-send">正解数 <span id="rk-my">0</span> を登録</button></div>
-<p class="src" id="rk-msg" style="margin:6px 0 0">同じニックネームで登録し直すと、高いほうの記録だけが残ります。登録は1分に1回までです。</p>
+<h2>みんなの進捗</h2>
+<p class="src" id="rk-note" style="margin:0 0 6px">ニックネームを入れて参加した人の進捗が、解答数の多い順に並びます。</p>
+<div class="scroll"><table class="bt"><thead><tr><th>名前</th><th>解答（1600問中）</th><th>正答率</th><th>最終</th></tr></thead><tbody id="rk-list"><tr><td colspan="4">読み込み中…</td></tr></tbody></table></div>
+<div id="rk-join"><div class="lab">参加する</div>
+<div class="row"><input id="rk-name" maxlength="10" placeholder="ニックネーム（10文字まで）" aria-label="ニックネーム" style="min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:10px;font:inherit;flex:1;min-width:0"><button class="btn pri" id="rk-send">参加する</button></div></div>
+<div id="rk-in" hidden class="row" style="margin-top:8px"><span>参加中：<b id="rk-me"></b>（解くたびに自動で反映されます）</span><button class="btn" id="rk-leave">参加をやめる</button></div>
+<p class="src" id="rk-msg" style="margin:6px 0 0">参加すると、このページを見た誰でも、ニックネームと解答数・正答率を見られます。</p>
 <p id="bstat" hidden></p><table hidden><tbody id="btb"></tbody></table>
 </section>
 <section class="card" data-tab="prog">
@@ -298,7 +298,7 @@ function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor
 let TAB=(()=>{try{return localStorage.getItem('kokushi-tab')||'home'}catch(e){return 'home'}})();
 function setTab(t){TAB=t;try{localStorage.setItem('kokushi-tab',t)}catch(e){}document.querySelectorAll('#lobby [data-tab]').forEach(el=>el.hidden=el.dataset.tab!==t);document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));window.scrollTo({top:0})}
 $('tabs').onclick=e=>{const b=e.target.closest('button');if(b)setTab(b.dataset.t)};
-function lobby(){setTab(TAB);if(TAB==='prog')setTimeout(()=>{$('rk-my').textContent=myTotal();rkLoad()},0);
+function lobby(){setTab(TAB);if(TAB==='prog')setTimeout(kqLoad,0);
   renderYears();$('h-y').textContent='第'+year+'回';$('h-y2').textContent='第'+year+'回';
   const did=Q.filter(q=>rec[q.key]&&counted(q)),ok=did.filter(q=>rec[q.key].ok),wr=Q.filter(q=>needRev(q.key)),st=Q.filter(q=>bm[q.key]);
   const wa=ALL.filter(q=>needRev(q.key)),sa=ALL.filter(q=>bm[q.key]);$('r-wa').textContent=wa.length;$('r-sa').textContent=sa.length;$('b-wall').disabled=!wa.length;$('b-sall').disabled=!sa.length;
@@ -417,7 +417,7 @@ addEventListener('keydown',e=>{
 let db=null,usr=null,uid=null,canW=null,pushT=null,writing=false,again=false,lastSent='',rows=[];
 const compact=()=>{const r={};for(const k in rec)r[k]=rec[k].ok?1:0;return r};
 function summary(r){const by={};let n=0,ok=0;for(const k in r){n++;ok+=r[k];const y=k.includes('-')?k.split('-')[0]:'120';by[y]=(by[y]||0)+1}return{n,ok,by}}
-function push(){if(!db||!uid||canW===false)return;clearTimeout(pushT);pushT=setTimeout(doPush,1200)}
+function push(){kqSync();if(!db||!uid||canW===false)return;clearTimeout(pushT);pushT=setTimeout(doPush,1200)}
 async function doPush(){
   if(writing){again=true;return}
   const r=compact(),body=JSON.stringify(r);if(body===lastSent)return;
@@ -450,26 +450,32 @@ async function drawBoard(){
   bstat();
 }
 
-// ---- オンラインランキング（クイズ専用の登録サーバー） ----
-const RK='https://kokushi-ranking.shindanjon-game.workers.dev/?mode=kq&field=';let rkF='total';
-const rkNick=()=>{try{return localStorage.getItem('kq-nick')||''}catch(e){return ''}};
-const myTotal=()=>ALL.filter(q=>rec[q.key]&&rec[q.key].ok&&counted(q)).length;
-function rkDraw(list){const tb=$('rk-list');tb.textContent='';if(!list.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=3;td.textContent='まだ誰も登録していません。';tr.appendChild(td);tb.appendChild(tr);return}
-  const me=rkNick();list.forEach((x,i)=>{const tr=document.createElement('tr');if(x.name===me)tr.className='me';[String(i+1),x.name,String(x.score)].forEach(t=>{const td=document.createElement('td');td.textContent=t;tr.appendChild(td)});tb.appendChild(tr)})}
-async function rkLoad(){const f=rkF;$('rk-h').textContent=f==='total'?'正解数':'得点';$('rk-note').textContent=f==='total'?'第117〜120回で正解した問題の数（1600問中）':f==='mini'?'ミニ模試（24題）の得点。必修の臨床問題は3点。':'本番サイズ模試（240題）の得点。必修の臨床問題は3点。';
-  try{const r=await fetch(RK+f);const d=await r.json();if(f!==rkF)return;if(!r.ok){$('rk-list').innerHTML='<tr><td colspan="3">ランキングは準備中です。</td></tr>';return}rkDraw(d.list||[])}catch(e){$('rk-list').innerHTML='<tr><td colspan="3">ランキングを読み込めませんでした（準備中か、電波が弱いかもしれません）。</td></tr>'}}
-async function rkSend(f,score,msg){const name=($('rk-name').value||rkNick()).trim();if(!name){msg.textContent='先に「進捗」画面でニックネームを入れてください。';if(f==='total')$('rk-name').focus();return}
-  if(!(score>0)){msg.textContent='0点は登録できません。';return}
-  try{localStorage.setItem('kq-nick',name)}catch(e){}msg.textContent='登録中…';
-  try{const r=await fetch(RK+f,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,score})});const d=await r.json().catch(()=>({}));
-    if(r.status===429){msg.textContent='登録は1分に1回までです。少し待ってからもう一度押してください。';return}
-    if(!r.ok){msg.textContent=d.error==='mode'||d.error==='field'?'ランキングは準備中です。':r.status===403?'このページからは登録できません。':'登録できませんでした。';return}
-    msg.textContent=d.kept?`前に登録した記録のほうが高いので、そちらを残しました（${d.rank}位）。`:d.rank?`${d.rank}位に入りました！`:'登録しました（100位圏外）。';
-    if(f===rkF)rkDraw(d.list||[])}catch(e){msg.textContent='通信できませんでした。'}}
-$('rk-f').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('rk-f').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));rkF=b.dataset.v;rkLoad()};
-$('rk-send').onclick=()=>rkSend('total',myTotal(),$('rk-msg'));
-$('rk-name').value=rkNick();
-$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.t==='prog'){$('rk-my').textContent=myTotal();rkLoad()}});
+// ---- みんなの進捗（クイズ専用の登録サーバー） ----
+const KQ='https://kokushi-progress.shindanjon-game.workers.dev/';
+const kqGet=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}},kqSet=(k,v)=>{try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}};
+const kqTok=()=>{let t=kqGet('kq-token');if(!t){t=[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join('');kqSet('kq-token',t)}return t};
+function kqSum(){const by={};let n=0,ok=0;for(const q of ALL){if(!counted(q)||!rec[q.key])continue;n++;if(rec[q.key].ok)ok++;by[q.year]=(by[q.year]||0)+1}return{n,ok,by}}
+function kqDraw(list){const tb=$('rk-list');tb.textContent='';const me=kqGet('kq-name');
+  if(!list.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=4;td.textContent='まだ誰も参加していません。';tr.appendChild(td);tb.appendChild(tr);return}
+  list.slice().sort((a,b)=>b.n-a.n||b.ok-a.ok).forEach(x=>{const tr=document.createElement('tr');if(x.name===me)tr.className='me';const d=new Date(x.t);
+    [x.name,String(x.n),x.n?Math.round(x.ok/x.n*100)+'%':'—',(d.getMonth()+1)+'/'+d.getDate()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')].forEach(t=>{const td=document.createElement('td');td.textContent=t;tr.appendChild(td)});tb.appendChild(tr)})}
+function kqUi(){const nm=kqGet('kq-name');$('rk-join').hidden=!!nm;$('rk-in').hidden=!nm;$('rk-me').textContent=nm}
+async function kqLoad(){kqUi();try{const r=await fetch(KQ);const d=await r.json();if(!r.ok)throw 0;kqDraw(d.list||[])}catch(e){$('rk-list').innerHTML='<tr><td colspan="4">読み込めませんでした（準備中か、電波が弱いかもしれません）。</td></tr>'}}
+let kqT=null,kqLast=0,kqBusy=false;
+async function kqPost(body,msg){const r=await fetch(KQ,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),keepalive:true});const d=await r.json().catch(()=>({}));return{r,d}}
+async function kqSend(manual){const nm=kqGet('kq-name');if(!nm||kqBusy)return;kqBusy=true;kqLast=Date.now();
+  try{const{r,d}=await kqPost(Object.assign({name:nm,token:kqTok()},kqSum()));
+    if(r.ok){kqDraw(d.list||[]);if(manual)$('rk-msg').textContent='参加しました。解くたびに自動で反映されます。'}
+    else if(r.status===429){kqSync()}
+    else if(r.status===409){kqSet('kq-name','');kqUi();$('rk-msg').textContent='そのニックネームは別の人が使っています。別の名前にしてください。'}
+    else if(manual)$('rk-msg').textContent='参加できませんでした（準備中かもしれません）。'}
+  catch(e){if(manual)$('rk-msg').textContent='通信できませんでした。'}
+  kqBusy=false}
+function kqSync(){if(!kqGet('kq-name'))return;clearTimeout(kqT);const wait=Math.max(3000,60000-(Date.now()-kqLast));kqT=setTimeout(()=>kqSend(false),wait)}
+$('rk-send').onclick=()=>{const v=($('rk-name').value||'').trim();if(!v){$('rk-msg').textContent='ニックネームを入れてください。';$('rk-name').focus();return}kqSet('kq-name',v);kqUi();$('rk-msg').textContent='参加しています…';kqSend(true)};
+$('rk-leave').onclick=async()=>{const nm=kqGet('kq-name');if(!nm)return;try{const{r,d}=await kqPost({name:nm,token:kqTok(),leave:true});if(r.ok){kqSet('kq-name','');kqUi();kqDraw(d.list||[]);$('rk-msg').textContent='参加をやめました。一覧から消えています。'}else $('rk-msg').textContent='やめられませんでした。もう一度押してください。'}catch(e){$('rk-msg').textContent='通信できませんでした。'}};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&kqT){clearTimeout(kqT);kqT=null;kqSend(false)}});
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.t==='prog')kqLoad()});
 // ---- 入口の合言葉 ----
 const GK='kokushi-gate';let gateH=null;
 async function gHash(p){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('kokushi-gate:'+p));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
@@ -666,11 +672,9 @@ function exResult(){
 <div>② 一般臨床（1問1点）　<b>${r.gs}</b> / ${r.gm}点（${pc(r.gs,r.gm)}%）　基準 ${(PASS_G*100).toFixed(1)}%　${okG?'<span style="color:var(--ok)">クリア</span>':'<span style="color:var(--ng)">未達</span>'}${bar(r.gs,r.gm,PASS_G)}</div>
 </div>
 <p class="src">${[0,1,2].map(by).join('　／　')}　（未解答は不正解として計算）<br>禁忌肢の判定は、選択肢ごとの禁忌情報が公表されていないため含めていません。</p>
-<div class="row" id="ex-rkrow" style="margin-bottom:8px"><button class="btn" id="ex-rk">この点数（${r.hs+r.gs}点）をランキングに登録</button><span class="src" id="ex-rkmsg"></span></div>
 <div class="row"><button class="btn pri" id="ex-rv">間違えた問題を復習（${r.items.filter(x=>!x.ok).length}題）</button><button class="btn" id="ex-home">ロビーへ</button></div>
 <div class="lab">問題ごとの結果（押すとその問題へ）</div>
 <div class="tags" id="ex-tags">${r.items.map((it,i)=>{const q=QI[it.key];return `<button class="${it.ok?'ok':'ng'}" data-id="${it.key}" title="第${q.year}回 ${q.sec}${q.num}">${i+1}</button>`}).join('')}</div>`;
-  $('ex-rk').onclick=()=>rkSend(EX&&EX.sc===0.1?'mini':'full',r.hs+r.gs,$('ex-rkmsg'));
   $('ex-rv').onclick=()=>{const w=r.items.filter(x=>!x.ok).map(x=>QI[x.key]);EX=null;exSave();startSet(w)};
   $('ex-home').onclick=()=>{EX=null;exSave();view('lobby')};
   $('ex-tags').onclick=e=>{const b=e.target.closest('button');if(!b)return;const arr=r.items.map(x=>QI[x.key]);EX=null;exSave();startSet(arr);idx=arr.findIndex(q=>q.key===b.dataset.id);show()};
