@@ -2,10 +2,10 @@
 (() => {
   const docs = new Map(), subs = [];
   let rev = 0, busy = null, timer = null, lost = 0;
-  const call = async (path, body) => {
+  const call = async (path, body, signal) => {
     let r;
-    try { r = await fetch('/api/' + path, body === undefined ? { cache: 'no-store' } : { method: 'POST', headers: { 'content-type': 'application/json', 'x-sanma': '1' }, body: JSON.stringify(body) }); }
-    catch { throw { code: 'unavailable' }; }
+    try { r = await fetch('/api/' + path, body === undefined ? { cache: 'no-store' } : { method: 'POST', headers: { 'content-type': 'application/json', 'x-sanma': '1' }, body: JSON.stringify(body), signal }); }
+    catch { throw signal?.aborted ? { code: 'cancelled' } :  { code: 'unavailable' }; }
     const j = await r.json().catch(() => ({}));
     if (!r.ok) throw { code: j.code || 'unavailable' };
     return j;
@@ -51,10 +51,27 @@
       const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = filename; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
     },
   };
+  // 写真を小さくしてから送る。横長なら、順位表のあたりを拡大したものも付ける
+  async function shrink(f) {
+    let b; try { b = await createImageBitmap(f); } catch { throw { code: 'image_rejected' }; }
+    const cut = (x, y, w, h) => { const k = Math.min(1, 1600 / Math.max(w, h)), c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(h * k); c.getContext('2d').drawImage(b, x, y, w, h, 0, 0, c.width, c.height); return c.toDataURL('image/jpeg', .85); };
+    const W = b.width, H = b.height, out = [cut(0, 0, W, H)];
+    if (W > H * 1.2) out.push(cut(W * .4, 0, W * .52, H * .8));
+    b.close?.(); return out;
+  }
+  const sample = {
+    limits: async () => ({ images: { maxCount: 1 } }),
+    async json(ask, { images, signal }) {
+      const pic = await shrink(images[0]);
+      if (signal.aborted) throw { code: 'cancelled' };
+      const j = await call('read', { images: pic }, signal);
+      return [{ image: 1, players: j.players }];
+    },
+  };
   window.sanma = {
     login: pass => call('login', { pass }).then(() => '', e => ({ wrong: '合言葉が違います', wait: '何度も間違えたので、10分ほど待ってください', setup: '準備がまだ終わっていません' }[e.code] || '通信できません。もう一度お試しください')),
     logout: () => call('logout', {}).catch(() => 0),
     open: () => call('docs?since=999999999').then(() => true, () => false),
   };
-  window.claude = { use: async n => n === 'db' ? db : n === 'downloads' ? downloads : null };
+  window.claude = { use: async n => n === 'db' ? db : n === 'downloads' ? downloads : n === 'sample' ? sample : null };
 })();

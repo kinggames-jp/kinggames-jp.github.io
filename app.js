@@ -156,10 +156,10 @@ const order = (s, S) => {
   S.games.forEach((g, i) => g.s.forEach(([p]) => t[p] = i + 1));
   return base.sort((x, y) => (t[y] || 0) - (t[x] || 0));
 };
-const jtBtn = (window.sanma ? '' : '<button class="main" style="flex:1 1 100%;min-height:54px;font-size:18px" data-a="jtPick">結果画面の写真を読み込む</button>') + `<button data-a="jtHand" class="${window.sanma ? 'main' : ''}" style="flex:1 1 100%;margin-top:0${window.sanma ? ';min-height:54px;font-size:18px' : ''}">最終点数を入力</button>`;
+const jtBtn = '<button class="main" style="flex:1 1 100%;min-height:54px;font-size:18px" data-a="jtPick">結果画面の写真を読み込む</button><button data-a="jtHand" style="flex:1 1 100%;margin-top:0">最終点数を入力</button>';
 function vJt() {
   const L = Calc.stats(sessions.filter(s => isJt(s) && counted(s))).list.sort((a, b) => b.pt - a.pt);
-  return `<div class="w empty" style="padding-bottom:10px"><h2>雀魂コーナー</h2><p class="sub">${window.sanma ? '終局画面の最終点数を入れると、ptを計算して集計します。' : '対局が終わったときの「終局」画面のスクリーンショットを選ぶと、名前と点数を読み取って集計します。何枚でもまとめて選べます。'}</p><p class="sub" style="margin-top:8px">${JTRULE}。1着は合計が0になるように決まります。</p><div class="row" style="margin-top:4px">${jtBtn}${window.sanma ? '' : '<button data-a="nicks" style="flex:1 1 100%;margin-top:0">ニックネームの照合</button>'}</div></div>
+  return `<div class="w empty" style="padding-bottom:10px"><h2>雀魂コーナー</h2><p class="sub">対局が終わったときの「終局」画面のスクリーンショットを選ぶと、名前と点数を読み取って集計します。何枚でもまとめて選べます。</p><p class="sub" style="margin-top:8px">${JTRULE}。1着は合計が0になるように決まります。</p><div class="row" style="margin-top:4px">${jtBtn}<button data-a="nicks" style="flex:1 1 100%;margin-top:0">ニックネームの照合</button></div></div>
   ${L.length ? `<div class="board" style="margin-top:14px"><div class="w"><h2>通算</h2>${L.slice(0, 9).map((x, i) => `<div class="pl" data-a="who" data-k="jt" data-v="${x.p}" tabindex="0" style="cursor:pointer">${tile(i)}<b>${esc(name(x.p))}</b><span class="v ${cls(x.pt)}">${pt(x.pt)}<small>${x.n}半荘　平均${rk2(x)}位</small></span></div>`).join('')}</div></div><div class="w"><button data-a="jtRank" style="margin-top:14px">くわしい成績とグラフ</button></div>` : ''}`;
 }
 let chartJobs = [];
@@ -408,7 +408,7 @@ async function jtRead(files) {
   const ctl = jtStop = new AbortController(), step = Math.min(4, lim.images.maxCount), rows = [];
   ui.dlg = { k: 'wait' };
   for (let i = 0; i < F.length; i += step) {
-    show(`<h2>写真を読み取っています</h2><p>${F.length}枚中 ${i + 1}〜${Math.min(i + step, F.length)}枚目</p><p class="sub" style="margin-top:8px">初回は、Claudeの利用を許可する確認が出ます。</p><div class="foot"><button data-a="jtCancel">やめる</button></div>`);
+    show(`<h2>写真を読み取っています</h2><p>${F.length}枚中 ${step > 1 ? `${i + 1}〜${Math.min(i + step, F.length)}` : i + 1}枚目</p>${window.sanma ? '' : '<p class="sub" style="margin-top:8px">初回は、Claudeの利用を許可する確認が出ます。</p>'}<div class="foot"><button data-a="jtCancel">やめる</button></div>`);
     const part = F.slice(i, i + step);
     try {
       const out = await sample.json(ASK, { images: part, signal: ctl.signal });
@@ -419,7 +419,7 @@ async function jtRead(files) {
       });
     } catch (e) {
       if (e?.code === 'cancelled') return;
-      const m = { not_granted: 'Claudeの利用が許可されませんでした。ページを開き直すと、もう一度選べます。', rate_limited: '利用の上限か、続けて使いすぎです。少し待ってからもう一度お試しください。', image_rejected: 'この形式の写真は読めません。スクリーンショットを選んでください。', session_expired: 'ログインし直してからお試しください。' }[e?.code] || '読み取りに失敗しました。もう一度お試しください。';
+      const m = { not_granted: 'Claudeの利用が許可されませんでした。ページを開き直すと、もう一度選べます。', rate_limited: window.sanma ? '今日の読み取りの上限に達しました。朝9時に戻ります。それまでは「最終点数を入力」で入れられます。' : '利用の上限か、続けて使いすぎです。少し待ってからもう一度お試しください。', locked: '合言葉の期限が切れました。ページを開き直してください。', image_rejected: 'この形式の写真は読めません。スクリーンショットを選んでください。', session_expired: 'ログインし直してからお試しください。' }[e?.code] || '読み取りに失敗しました。もう一度お試しください。';
       if (!rows.length) return fail(m);
       toast(m); break;
     }
