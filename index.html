@@ -526,6 +526,7 @@ main{gap:4px !important;padding-top:4px !important}
 @keyframes a2p{0%,100%{transform:translateY(0)}50%{transform:translateY(6px)}}
 .a2arrow{display:none}
 .ldisc{font-size:10px;line-height:1.3;color:rgba(255,230,190,.62);text-align:center;margin-top:5px;letter-spacing:.02em}
+.fcf{margin:8px 0 16px;padding:14px 12px;border-radius:14px;text-align:center;background:rgba(0,0,0,.06);border:2px solid rgba(160,120,40,.35)}.fcf small{display:block;font-size:12px;opacity:.7}.fcf b{display:block;font-size:22px;font-weight:900;margin:4px 0}.fcf span{font-size:13px;opacity:.75}
 </style>
 </head>
 <body>
@@ -3424,9 +3425,12 @@ document.addEventListener('pointerdown',()=>{ctx();if(document.getElementById('s
 lobbyFill(true);
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#ng')&&(!st||!st.ngHold||e.target.closest('#ngres,#ngx')))hideNG()});
 {const gi=M.findIndex(m=>m[1]==='胃癌');if(gi>=0)$('miniDev').innerHTML=monSVG(gi)}
-$('startBtn').addEventListener('click',()=>startGame('normal'));
-$('taBtn').addEventListener('click',()=>startGame('ta'));
-$('studyBtn').addEventListener('click',()=>startGame('study'));
+$('startBtn').addEventListener('click',()=>askField('normal'));
+$('taBtn').addEventListener('click',()=>askField('ta'));
+$('studyBtn').addEventListener('click',()=>askField('study'));
+let ASKM='normal',PEND=null;
+function fieldLabel(){const opts=[['all','全部まぜる'],['gi','消化器'],...FIELDS.map(f=>[f[0],f[2]])];if(FIELD==='all')return '全部まぜる';const sel=FIELD.split('+');const nm=sel.map(x=>(opts.find(o=>o[0]===x)||[0,x])[1]);return nm.length<=3?nm.join('・'):nm.slice(0,3).join('・')+' ほか'+(nm.length-3)+'分野'}
+function askField(m){ASKM=m;const mn={normal:'じっくりモード',ta:'タイムアタック',study:'勉強モード'}[m]||'';open(`<div class="mid">この範囲で遊ぶ？</div><div class="fcf"><small>${esc(mn)}・いまの分野</small><b>${esc(fieldLabel())}</b><span>${deckFor(FIELD).length}疾患</span></div><button class="cbtn" id="fcGo">この範囲で遊ぶ</button><button class="cbtn ghost" id="fcSel" style="margin-top:10px">範囲を選びなおす</button>`)}
 let FOPEN=false;
 function renderFsel(){const el=$('fsel');if(!el)return;const opts=[['all','全部まぜる','#F2C94C'],['gi','消化器','#C0392B'],...FIELDS.map(f=>[f[0],f[2],f[3]])].filter(o=>deckFor(o[0]).length);
   const sel=FIELD==='all'?['all']:FIELD.split('+').filter(x=>opts.some(o=>o[0]===x));
@@ -3439,9 +3443,9 @@ function renderFsel(){const el=$('fsel');if(!el)return;const opts=[['all','全�
   const save=v=>{FIELD=v;try{localStorage.setItem('sh-field',v)}catch(e){}};
   for(const [id,nm,c] of opts){const on=sel.includes(id);const b=document.createElement('button');b.type='button';b.className='fchip'+(on?' on':'');b.style.setProperty('--fc',c);b.setAttribute('role','checkbox');b.setAttribute('aria-checked',on);b.textContent=(on?'✓ ':'')+short(nm).replace('全部まぜる','全部');
     b.onclick=()=>{if(id==='all'){save('all')}else{let cur=sel.filter(x=>x!=='all');cur=cur.includes(id)?cur.filter(x=>x!==id):[...cur,id];save(cur.length?opts.map(o=>o[0]).filter(x=>cur.includes(x)).join('+'):'all')}renderFsel()};g.appendChild(b)}
-  const bk=document.createElement('div');bk.className='fbk';bk.onclick=()=>{FOPEN=false;renderFsel()};el.appendChild(bk);
+  const bk=document.createElement('div');bk.className='fbk';bk.onclick=()=>{FOPEN=false;PEND=null;renderFsel()};el.appendChild(bk);
   const h=document.createElement('div');h.className='fgh';h.textContent='分野をえらぶ（いくつでも選べます）';g.prepend(h);
-  const ok=document.createElement('button');ok.type='button';ok.className='fok';ok.textContent=`決定（${deckFor(FIELD).length}疾患）`;ok.onclick=()=>{FOPEN=false;renderFsel()};g.appendChild(ok);
+  const ok=document.createElement('button');ok.type='button';ok.className='fok';ok.textContent=`決定（${deckFor(FIELD).length}疾患）`;ok.textContent=PEND?`この範囲で始める（${deckFor(FIELD).length}疾患）`:ok.textContent;ok.onclick=()=>{FOPEN=false;renderFsel();if(PEND){const m=PEND;PEND=null;startGame(m)}};g.appendChild(ok);
   el.appendChild(g)}
 renderFsel();
 {const b=getBest();if(b)$('bestLine').textContent='タイムアタック自己ベスト '+b.toLocaleString()+'点'}
@@ -3464,7 +3468,9 @@ $('box').addEventListener('click',e=>{
   if(id==='close')close();
   if(id==='toQuiz'){if(rkNeedConfirm())return;showQuiz()}
   if(id==='nextQ'){rq++;rq<review.length?showQuiz():showFinal()}
-  if(id==='again'){close();startGame()}
+  if(id==='again'){askField(mode);return}
+  if(id==='fcGo'){const m=ASKM;$('ov').hidden=true;startGame(m);return}
+  if(id==='fcSel'){$('ov').hidden=true;const fin=()=>{PEND=ASKM;FOPEN=true;renderFsel();setTimeout(()=>{const f=$('fsel');f&&f.scrollIntoView({block:'center',behavior:'smooth'})},60)};if($('startBox').hidden){goMenu();setTimeout(()=>{hideLobby();fin()},40)}else fin();return}
   if(id==='zk2'){ZB.from='final';ZB.ch=-1;showZukan();return}
   if(id==='toLobby'){close();showLobby();return}
   if(id==='toMenu'){close();goMenu()}
