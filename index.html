@@ -3050,6 +3050,7 @@ function ballSprite(k){const key=R+'|'+DPR;if(key!==SPRK){SPR.clear();SPRK=key}l
   const lines=wrap(T[k][1]),longest=Math.max(...lines.map(l=>l.replace(/[A-Za-z0-9\-\/\.%]/g,'').length+l.replace(/[^A-Za-z0-9\-\/\.%]/g,'').length*0.55)),fs=Math.min(lines.length===1?R*0.46:lines.length===2?R*0.38:R*0.3,(R*1.72)/Math.max(1,longest));
   g.font=`900 ${Math.round(fs)}px "M PLUS 1p","Zen Kaku Gothic New",sans-serif`;g.lineJoin='round';g.lineWidth=Math.max(3,fs*0.28);g.strokeStyle='rgba(15,10,25,.92)';g.fillStyle='#fff';
   lines.forEach((l,i)=>{const yy=y+R*0.03+(i-(lines.length-1)/2)*fs*1.1;g.strokeText(l,x,yy);g.fillText(l,x,yy)});
+  if(document.fonts&&document.fonts.check){const ft='900 20px "M PLUS 1p"',tx=T[k][1];try{if(!document.fonts.check(ft,tx))document.fonts.load(ft,tx).then(()=>{SPR.delete(k)}).catch(()=>{})}catch(e){}}
   o={c,pad};SPR.set(k,o);return o}
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{SPR.clear()});
 function draw(){
