@@ -51,21 +51,32 @@
       const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = filename; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
     },
   };
-  // 写真を小さくしてから送る。横長なら、順位表のあたりを拡大したものも付ける
-  async function shrink(f) {
+  // 写真を小さくしてから送る。順位表のあたりを拡大したものも付ける。turn は回す向き(縦長のスクショは中身が横倒しのことがある)
+  async function shrink(f, turn) {
     let b; try { b = await createImageBitmap(f); } catch { throw { code: 'image_rejected' }; }
-    const cut = (x, y, w, h) => { const k = Math.min(1, 1600 / Math.max(w, h)), c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(h * k); c.getContext('2d').drawImage(b, x, y, w, h, 0, 0, c.width, c.height); return c.toDataURL('image/jpeg', .85); };
-    const W = b.width, H = b.height, out = [cut(0, 0, W, H)];
-    if (W > H * 1.2) out.push(cut(W * .4, 0, W * .52, H * .8));
+    const W = turn ? b.height : b.width, H = turn ? b.width : b.height;
+    const cut = (x, y, w, h) => {
+      const k = Math.min(1, 1600 / Math.max(w, h)), c = document.createElement('canvas'), g = c.getContext('2d'); c.width = Math.round(w * k); c.height = Math.round(h * k);
+      g.scale(k, k); g.translate(-x, -y); g.translate(W / 2, H / 2); g.rotate(turn * Math.PI / 2); g.drawImage(b, -b.width / 2, -b.height / 2); return c.toDataURL('image/jpeg', .85);
+    };
+    const out = [cut(0, 0, W, H)];
+    if (W > H * 1.2) out.push(cut(W * .34, 0, W * .58, H * .8));
     b.close?.(); return out;
   }
+  const tall = async f => { try { const b = await createImageBitmap(f), t = b.height > b.width * 1.2; b.close?.(); return t; } catch { throw { code: 'image_rejected' }; } };
+  const fits = ps => [3, 4].includes(ps.length) && ps.reduce((a, x) => a + x.score, 0) === (ps.length === 3 ? 105000 : 100000);
   const sample = {
     limits: async () => ({ images: { maxCount: 1 } }),
     async json(ask, { images, signal }) {
-      const pic = await shrink(images[0]);
-      if (signal.aborted) throw { code: 'cancelled' };
-      const j = await call('read', { images: pic }, signal);
-      return [{ image: 1, players: j.players }];
+      let best = null;
+      for (const turn of await tall(images[0]) ? [-1, 1, 0] : [0]) {
+        const pic = await shrink(images[0], turn);
+        if (signal.aborted) throw { code: 'cancelled' };
+        let ps; try { ps = (await call('read', { images: pic }, signal)).players; } catch (e) { if (best && e.code !== 'cancelled') break; throw e; }
+        if (!best || fits(ps) || ps.length > best.length) best = ps;
+        if (fits(ps)) break;
+      }
+      return [{ image: 1, players: best }];
     },
   };
   window.sanma = {
