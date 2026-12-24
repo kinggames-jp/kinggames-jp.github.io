@@ -1,0 +1,17 @@
+{
+  "id": "/kokushi/",
+  "name": "医師国家試験 過去問クイズ",
+  "short_name": "国試クイズ",
+  "description": "医師国家試験（第117〜120回）の過去問をクイズ形式で解ける学習サイト",
+  "start_url": "/kokushi/",
+  "scope": "/kokushi/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0a1a33",
+  "theme_color": "#0a1a33",
+  "lang": "ja",
+  "icons": [
+    {"src": "/kokushi/icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "/kokushi/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+  ]
+}
