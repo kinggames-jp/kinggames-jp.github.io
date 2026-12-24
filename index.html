@@ -3031,7 +3031,7 @@ function wrap(lab){
   if(best)return best.s;
   const h=Math.ceil(lab.length/2);return[lab.slice(0,h),lab.slice(h)];
 }
-const SPR=new Map();let SPRK='';
+const SPR=new Map(),FLD=new Set();let SPRK='';
 function ballSprite(k){const key=R+'|'+DPR;if(key!==SPRK){SPR.clear();SPRK=key}let o=SPR.get(k);if(o)return o;
   const pad=6,sz=Math.ceil((R+pad)*2*DPR),c=document.createElement('canvas');c.width=c.height=sz;const g=c.getContext('2d');g.setTransform(DPR,0,0,DPR,0,0);
   const x=R+pad,y=R+pad,r=R,gm=gemOf(k);let h=0;for(const ch of k)h=(h*31+ch.charCodeAt(0))>>>0;
@@ -3050,9 +3050,9 @@ function ballSprite(k){const key=R+'|'+DPR;if(key!==SPRK){SPR.clear();SPRK=key}l
   const lines=wrap(T[k][1]),longest=Math.max(...lines.map(l=>l.replace(/[A-Za-z0-9\-\/\.%]/g,'').length+l.replace(/[^A-Za-z0-9\-\/\.%]/g,'').length*0.55)),fs=Math.min(lines.length===1?R*0.46:lines.length===2?R*0.38:R*0.3,(R*1.72)/Math.max(1,longest));
   g.font=`900 ${Math.round(fs)}px "M PLUS 1p","Zen Kaku Gothic New",sans-serif`;g.lineJoin='round';g.lineWidth=Math.max(3,fs*0.28);g.strokeStyle='rgba(15,10,25,.92)';g.fillStyle='#fff';
   lines.forEach((l,i)=>{const yy=y+R*0.03+(i-(lines.length-1)/2)*fs*1.1;g.strokeText(l,x,yy);g.fillText(l,x,yy)});
-  if(document.fonts&&document.fonts.check){const ft='900 20px "M PLUS 1p"',tx=T[k][1];try{if(!document.fonts.check(ft,tx))document.fonts.load(ft,tx).then(()=>{SPR.delete(k)}).catch(()=>{})}catch(e){}}
+  if(document.fonts&&document.fonts.load&&!FLD.has(k)){FLD.add(k);const tx=T[k][1];Promise.all(['900 20px "M PLUS 1p"','900 20px "Zen Kaku Gothic New"'].map(f=>document.fonts.load(f,tx))).then(()=>{SPR.delete(k)}).catch(()=>{})}
   o={c,pad};SPR.set(k,o);return o}
-if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{SPR.clear()});
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{SPR.clear()});if(document.fonts&&document.fonts.addEventListener)document.fonts.addEventListener('loadingdone',()=>{SPR.clear()});
 function draw(){
   cx.clearRect(0,0,W,H);drawTorch(performance.now());drawFX(performance.now());if(st&&st.fever>0){cx.fillStyle='rgba(255,200,60,.12)';cx.fillRect(0,0,W,H)}
   const hs=new Set(glow||[]);
