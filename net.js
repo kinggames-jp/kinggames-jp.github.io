@@ -79,7 +79,19 @@
       return [{ image: 1, players: best }];
     },
   };
+  // ホーム画面に追加
+  let ask = null;
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); ask = e; });
+  const UA = navigator.userAgent, home = {
+    done: matchMedia('(display-mode: standalone)').matches || navigator.standalone === true,
+    inApp: /\bLine\/|FBAN|FBAV|Instagram|MicroMessenger/i.test(UA),
+    ios: /iPhone|iPad|iPod/.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1),
+    android: /Android/.test(UA),
+    ready: () => !!ask,
+    async add() { const a = ask; ask = null; if (!a) return false; await a.prompt(); return (await a.userChoice).outcome === 'accepted'; },
+  };
   window.sanma = {
+    home,
     login: pass => call('login', { pass }).then(() => '', e => ({ wrong: '合言葉が違います', wait: '何度も間違えたので、10分ほど待ってください', setup: '準備がまだ終わっていません' }[e.code] || '通信できません。もう一度お試しください')),
     logout: () => call('logout', {}).catch(() => 0),
     open: () => call('docs?since=999999999').then(() => true, () => false),

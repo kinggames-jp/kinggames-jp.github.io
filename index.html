@@ -1,17 +1,22 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="apple-mobile-web-app-title" content="三麻スコア帳">
+<meta name="theme-color" content="#0e5141">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/png" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/icon-180.png">
 <title>三麻スコア帳</title>
 <meta name="claude:search" content="三人麻雀(サンマ)の点数と成績を記録するアプリ。3つの卓を同時に開き、半荘ごとのウマ込みのptを入れるとチップとレートで精算し、平均着順やグラフ、個人評価を見て、結果を画像にでき、雀魂の終局画面の写真からも集計できる。緑の卓と牌の見た目。麻雀スコア表、成績管理、mahjong score tracker。">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&text=KINGAMES%20&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0b1f1a);--ink:light-dark(#12211c,#eef5f1);--sub:light-dark(#52635c,#a5b8b0);--line:light-dark(#d9e0dc,#28443b);--felt:light-dark(#0e5141,#0a3a2f);--soft:light-dark(#eff3f1,#143029);--red:light-dark(#c81e2c,#ff7a80);--btn:#c81e2c;
 --c0:light-dark(#1a62c4,#6fa8ff);--s0:#1a62c4;--c1:light-dark(#b06a00,#f0b040);--s1:#b06a00;--c2:light-dark(#0b7d6a,#3fcfb2);--s2:#0b7d6a;--c3:light-dark(#7a3fb5,#c194f2);--s3:#7a3fb5;--c4:light-dark(#b32f7c,#f585c0);--s4:#b32f7c;--c5:light-dark(#5f6b1a,#c3cf62);--s5:#5f6b1a;--c6:light-dark(#4d5a63,#a9b8c2);--s6:#4d5a63;--c7:light-dark(#c81e2c,#ff7a80);--s7:#c81e2c}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.5 "Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip;padding-bottom:84px}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.5 "Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 h1,h2,h3,p{margin:0}h2{font-size:21px;font-weight:900;line-height:1.3}h3{font-size:17px;font-weight:900}
 button,input,select{font:inherit;color:inherit}
 button{min-height:44px;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:8px 14px;font-weight:700;cursor:pointer}
@@ -19,13 +24,70 @@ button.main{background:var(--btn);border-color:var(--btn);color:#fff}button:disa
 textarea{font:inherit;color:inherit;width:100%;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:10px 12px;font-size:16px;margin-top:6px}[hidden]{display:none!important}
 input,select{height:46px;width:100%;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 12px;font-size:16px}
 :focus-visible{outline:3px solid var(--c0);outline-offset:2px}
-.w{max-width:960px;margin:auto;padding-inline:16px}.sub{color:var(--sub);font-size:14px}.neg{color:var(--red)}
+.w{max-width:960px;margin:auto;padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px))}.sub{color:var(--sub);font-size:14px}.neg{color:var(--red)}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.row.sp{justify-content:space-between}
 .scroll{overflow-x:auto}section{margin-top:28px}
 table{border-collapse:collapse;width:100%;font-size:15px}th{font-size:13px;color:var(--sub);font-weight:700}th,td{padding:10px 8px;text-align:center;border-bottom:1px solid var(--line);white-space:nowrap}
 th:first-child,td:first-child{text-align:left}.sc th,.sc td{text-align:center!important}tr[data-a]{cursor:pointer}tfoot td{font-weight:900}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
+<div id="splash" aria-label="KING GAMES"><div class="spIn"><div class="spWrap"><div class="spRays"></div><svg class="spCr" viewBox="-14 -8 228 168" aria-hidden="true"><defs>
+<mask id="cM"><rect x="-14" y="-8" width="228" height="168" fill="#fff"/><circle cx="100" cy="96" r="9" fill="#000"/><circle cx="58" cy="102" r="6" fill="#000"/><circle cx="142" cy="102" r="6" fill="#000"/></mask>
+<linearGradient id="cS" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<clipPath id="cClip"><path d="M24 120 L12 40 L62 82 L100 20 L138 82 L188 40 L176 120 Z"/><rect x="20" y="130" width="160" height="20" rx="6"/><circle cx="12" cy="34" r="13"/><circle cx="100" cy="15" r="13"/><circle cx="188" cy="34" r="13"/></clipPath></defs>
+<g fill="#F5C542" mask="url(#cM)"><path d="M24 120 L12 40 L62 82 L100 20 L138 82 L188 40 L176 120 Z" stroke="#F5C542" stroke-width="10" stroke-linejoin="round"/>
+<circle cx="12" cy="34" r="13"/><circle cx="100" cy="15" r="13"/><circle cx="188" cy="34" r="13"/>
+<rect x="20" y="130" width="160" height="20" rx="6"/></g>
+<g clip-path="url(#cClip)"><rect class="spSheen" x="-70" y="0" width="54" height="160" fill="url(#cS)" transform="skewX(-20)"/></g>
+</svg>
+<i class="spk s1">✦</i><i class="spk s2">✦</i><i class="spk s3">✦</i><i class="spk s4">✧</i><i class="spk s5">✦</i></div><div class="spT">KING GAMES</div><div class="spL"></div><div class="spP">PRESENTS</div></div><i class="spDust"></i></div>
+<style>
+#splash{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 45%,#12594a 0%,#07291f 55%,#02100c 100%);transition:opacity .6s ease;cursor:pointer}
+#splash.out{opacity:0;pointer-events:none}
+.spIn{display:flex;flex-direction:column;align-items:center;animation:spIn .6s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes spIn{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}}
+.spCr{width:min(34vw,150px);filter:drop-shadow(0 0 18px rgba(255,200,80,.55));animation:spCr 2.4s ease-in-out infinite}
+@keyframes spCr{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.spT{margin-top:14px;font-family:'Dela Gothic One','Hiragino Sans',sans-serif;font-size:min(9.6vw,50px);letter-spacing:.04em;line-height:1;white-space:nowrap;background:linear-gradient(100deg,#A8700E 0%,#F2C94C 35%,#FFFBE6 50%,#F2C94C 65%,#A8700E 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:1px rgba(60,34,0,.6);animation:spSh 2.2s ease-in-out .3s infinite;filter:drop-shadow(0 4px 0 #3a2200) drop-shadow(0 0 16px rgba(255,190,60,.45))}
+@keyframes spSh{0%{background-position:100% 0}60%,100%{background-position:0 0}}
+.spL{width:0;height:2px;margin:12px 0 8px;background:linear-gradient(90deg,transparent,#F2C94C,transparent);animation:spL .6s ease-out .3s forwards}
+@keyframes spL{to{width:min(70vw,320px)}}
+.spP{font:900 12px 'M PLUS 1p',sans-serif;letter-spacing:.6em;color:#c9a45a;opacity:0;animation:spP .4s ease .5s forwards}
+@keyframes spP{to{opacity:1}}
+.spWrap{position:relative;display:flex;justify-content:center}
+.spCr{width:min(56vw,250px);filter:drop-shadow(0 0 18px rgba(255,200,80,.85)) drop-shadow(0 0 40px rgba(255,160,0,.5));animation:spDrop .7s cubic-bezier(.3,1.6,.5,1) both,spCr 2.6s ease-in-out 1s infinite;position:relative;z-index:1}
+@keyframes spDrop{0%{transform:translateY(-120px) scale(.5) rotate(-12deg);opacity:0}60%{opacity:1}100%{transform:none;opacity:1}}
+.spRays{position:absolute;left:50%;top:50%;width:min(130vw,600px);height:min(130vw,600px);margin:calc(min(130vw,600px)/-2) 0 0 calc(min(130vw,600px)/-2);background:repeating-conic-gradient(rgba(255,210,90,.22) 0 6deg,rgba(255,210,90,0) 6deg 18deg);-webkit-mask-image:radial-gradient(circle,#000 20%,transparent 65%);mask-image:radial-gradient(circle,#000 20%,transparent 65%);animation:spRot 14s linear infinite,spFade 1.2s ease .4s both;pointer-events:none}
+@keyframes spRot{to{transform:rotate(360deg)}}@keyframes spFade{from{opacity:0}to{opacity:1}}
+.spSheen{animation:spShn 2.4s ease-in-out 1s infinite}
+@keyframes spShn{0%{transform:translateX(0) skewX(-20deg)}55%,100%{transform:translateX(320px) skewX(-20deg)}}
+.spk{position:absolute;z-index:2;color:#FFF6C8;font-style:normal;text-shadow:0 0 10px #FFD24A,0 0 20px #FFB020;animation:spTw 1.6s ease-in-out infinite;opacity:0}
+.spk.s1{left:-6%;top:12%;font-size:22px;animation-delay:1s}.spk.s2{right:-4%;top:4%;font-size:28px;animation-delay:1.4s}.spk.s3{left:12%;bottom:-6%;font-size:16px;animation-delay:1.9s}.spk.s4{right:10%;bottom:8%;font-size:20px;animation-delay:1.2s}.spk.s5{left:46%;top:-14%;font-size:18px;animation-delay:1.7s}
+@keyframes spTw{0%,100%{opacity:0;transform:scale(.3) rotate(0)}50%{opacity:1;transform:scale(1.15) rotate(90deg)}}
+
+/* 起動画面：もっと光らせる */
+#splash{transition:opacity .7s ease}
+#splash::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 42%,rgba(255,200,80,.35),rgba(255,140,0,0) 45%);animation:spGlow 2.4s ease-in-out infinite;pointer-events:none}
+@keyframes spGlow{0%,100%{opacity:.55}50%{opacity:1}}
+#splash::after{content:"";position:absolute;inset:0;background:#fff7d6;opacity:0;pointer-events:none}
+#splash.flash::after{animation:spFl .5s ease-out}
+@keyframes spFl{0%{opacity:0}25%{opacity:.95}100%{opacity:0}}
+.spIn{position:relative;z-index:1}
+.spT{animation:spSh 2.2s ease-in-out .3s infinite,spTG 2.4s ease-in-out 1s infinite}
+@keyframes spTG{0%,100%{filter:drop-shadow(0 4px 0 #3a2200) drop-shadow(0 0 12px rgba(255,190,60,.45))}50%{filter:drop-shadow(0 4px 0 #3a2200) drop-shadow(0 0 30px rgba(255,220,120,1)) drop-shadow(0 0 60px rgba(255,160,0,.7))}}
+.spCr{width:min(62vw,280px)}
+.spDust{position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(2px 2px at 20% 80%,#FFE7A0,transparent),radial-gradient(1.5px 1.5px at 70% 90%,#FFD24A,transparent),radial-gradient(2px 2px at 40% 95%,#fff,transparent),radial-gradient(1.5px 1.5px at 85% 85%,#FFE7A0,transparent),radial-gradient(2px 2px at 10% 92%,#FFD24A,transparent),radial-gradient(1.5px 1.5px at 55% 88%,#fff,transparent);background-size:100% 100%;animation:spDu 4s linear infinite;opacity:.9}
+@keyframes spDu{0%{transform:translateY(0);opacity:0}15%{opacity:1}100%{transform:translateY(-70vh);opacity:0}}
+#splash.out{transition:opacity .4s ease}
+@media(prefers-reduced-motion:reduce){#splash *,#splash::before{animation-duration:.01s!important;animation-delay:0s!important;animation-iteration-count:1!important}.spk,.spDust{display:none}}
+</style>
+<script>(() => { // 読み込みが終わるまで(短くても1.9秒)ロゴを見せる。押せばすぐ閉じる
+  const sp = document.getElementById('splash'), t0 = Date.now(); let done = false;
+  const hide = () => { if (done) return; done = true; clearInterval(t); sp.classList.add('out'); setTimeout(() => sp.remove(), 450); };
+  const t = setInterval(() => { const d = Date.now() - t0; if (d > 6000 || (d > 1900 && window.sanmaReady)) hide(); }, 80);
+  sp.addEventListener('click', hide);
+})();</script>
+
 <style>
 header{background:var(--felt);color:#fff}header .w{padding-block:16px 0}.locked header .w{padding-bottom:16px}header h1{font-size:19px;font-weight:900}
 #net{font-size:13px;opacity:.9}#lob{background:#fff;color:#12211c;border-color:#fff;padding:6px 14px;min-height:44px}header h1{white-space:nowrap}

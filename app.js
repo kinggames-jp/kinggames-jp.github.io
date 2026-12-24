@@ -92,7 +92,7 @@ const KEY = 6285765, mem = { get: () => { try { return sessionStorage.getItem('s
 const passOk = t => { let x = 5381; for (const c of String(t).normalize('NFKC').replace(/\s/g, '').replace(/[ぁ-ゖ]/g, c => String.fromCharCode(c.charCodeAt(0) + 0x60))) x = (x * 33 + c.charCodeAt(0)) >>> 0; return x === KEY; };
 function lockScreen() {
   document.body.classList.add('locked');
-  $('#view').innerHTML = `<form id="lockf" class="w empty"><div class="tiles">${[0, 1, 2].map(tile).join('')}</div><h2>合言葉を入れてください</h2><input id="pass" autocomplete="off" autocapitalize="off" maxlength="20" aria-label="合言葉" placeholder="合言葉" style="max-width:260px;margin:18px auto 0;display:block;text-align:center;font-size:20px"><p class="neg" id="passe" role="alert" style="min-height:1.6em;margin-top:8px"></p><button class="main" style="margin-top:0">開く</button></form>`;
+  $('#view').innerHTML = `<form id="lockf" class="w empty"><div class="tiles">${[0, 1, 2].map(tile).join('')}</div><h2>合言葉を入れてください</h2><input id="pass" autocomplete="off" autocapitalize="off" maxlength="20" aria-label="合言葉" placeholder="合言葉" style="max-width:260px;margin:18px auto 0;display:block;text-align:center;font-size:20px"><p class="neg" id="passe" role="alert" style="min-height:1.6em;margin-top:8px"></p><button class="main" style="margin-top:0">開く</button>${window.sanma && !window.sanma.home.done ? '<button type="button" data-a="home" style="border:0;background:none;color:var(--sub);font-size:14px;margin-top:26px">＋ ホーム画面に追加</button>' : ''}</form>`;
 }
 document.addEventListener('submit', async e => {
   if (e.target.id !== 'lockf') return;
@@ -262,6 +262,7 @@ function vSettings() {
   return `<div class="w"><section><div class="row sp"><h2>メンバー</h2><button class="main" data-a="addP">追加する</button></div>${ids.length ? `<table><tbody>${ids.map(p => `<tr><td style="white-space:normal"><b>${esc(name(p))}</b><br><span class="sub">${cnt[p] || 0}半荘${players[p].jt?.length ? '　雀魂:' + esc(players[p].jt.join('、')) : ''}${players[p].hidden ? '　非表示' : ''}</span></td><td><button data-a="editP" data-p="${p}">編集</button></td></tr>`).join('')}</tbody></table>` : '<p class="sub">よく遊ぶ人の名前を登録しておくと、対局を始めるときにタップで選べます。人数に上限はありません。</p>'}${goneList(Object.keys(players).filter(p => !alive(p)))}</section>
   <section><h2>基本セット</h2><p class="sub">対局画面のボタンひとつで始まる組み合わせです。</p><p style="margin-top:8px">${esc(setNames().join('・'))}</p><button data-a="setD" style="margin-top:10px">変更する</button></section>
   <section><h2>標準ルール</h2><p class="sub">新しい対局を始めるときの初期値です。対局ごとに変えられます。</p><p style="margin-top:8px">${ruleText(rule0())}</p><button data-a="ruleD" style="margin-top:10px">変更する</button></section>
+  ${window.sanma && !window.sanma.home.done ? '<section class="row sp"><h2>ホーム画面に追加</h2><button data-a="home">やり方</button></section>' : ''}
   <section><h2>合言葉の鍵</h2><p class="sub">${window.sanma ? 'この端末では、次から合言葉なしで開けます。鍵をかけると、また合言葉を聞きます。' : 'アプリを開くたびに合言葉を聞きます。今すぐ閉じたいときに使ってください。'}</p><button data-a="lock" style="margin-top:10px">鍵をかける</button></section>
   <section><h2>データの書き出し</h2><p class="sub">全半荘の結果をCSV(Excelで開ける形式)で保存します。</p><button data-a="csv" style="margin-top:10px" ${sessions.length ? '' : 'disabled'}>CSVで保存</button></section></div>`;
 }
@@ -684,6 +685,16 @@ const act = {
     ui.dlg = { k: 'jt', hand: true, rows: [{ ps, skip: false }], map: Object.fromEntries(ps.map(x => [x.nick, x.q])) };
     drawJt();
   },
+  async home() {
+    const h = window.sanma.home;
+    if (h.ready()) { if (await h.add()) toast('ホーム画面に追加しました'); return; }
+    const li = a => `<ol style="margin:12px 0 0;padding-left:1.5em;display:grid;gap:10px">${a.map(x => `<li>${x}</li>`).join('')}</ol>`, app = h.ios ? 'Safari' : 'Chrome';
+    ui.dlg = { k: 'home' };
+    show(`<h2>ホーム画面に追加</h2>${h.inApp ? `<p style="margin-top:8px">LINEなどの中からは追加できません。先に${app}で開いてください。</p><a href="/?openExternalBrowser=1" style="display:block;text-align:center;margin-top:14px;padding:12px;border-radius:8px;background:var(--btn);color:#fff;font-weight:900;text-decoration:none">${app}で開く</a><p class="sub" style="margin-top:10px">開かないときは、画面の端にあるメニューから「${h.ios ? 'Safari' : '他のアプリ'}で開く」を選びます。</p>`
+      : h.ios ? li(['Safariの共有ボタン(四角から上矢印)を押す。見当たらなければ「…」の中にあります', '「ホーム画面に追加」を選ぶ。なければ下へ送るか「もっと見る」を押す', '右上の「追加」を押す']) + '<p class="sub" style="margin-top:12px">追加したアイコンから最初に開いたときだけ、合言葉をもう一度聞きます。</p>'
+      : h.android ? li(['Chromeの右上の「⋮」を押す', '「ホーム画面に追加」を選ぶ', '「インストール」か「追加」を押す'])
+      : '<p style="margin-top:8px">スマホでこのページを開くと、ホーム画面に追加できます。</p>'}<div class="foot"><button class="main" data-a="shut">閉じる</button></div>`);
+  },
   jtPick() { $('#jtf').click(); },
   nicks() {
     const ids = often(Object.keys(players).filter(p => alive(p) && !p.startsWith('base-') && (!players[p].hidden || players[p].jt?.length)));
@@ -795,7 +806,7 @@ let unlock;
 const start = o => {
   Object.assign(ui, o?.u || {});
   unlock = () => { unlocked = true; document.body.classList.remove('locked'); route(); render(); go(o); };
-  if (window.sanma) { window.sanma.online = ok => { failed = ok ? '' : '通信できていません'; if (unlocked) $('#net').textContent = ok ? 'オンライン' : '未接続'; }; $('#view').innerHTML = '<p class="w empty sub">開いています…</p>'; window.sanma.open().then(ok => ok ? unlock() : lockScreen()); }
+  if (window.sanma) { window.sanma.online = ok => { failed = ok ? '' : '通信できていません'; if (unlocked) $('#net').textContent = ok ? 'オンライン' : '未接続'; }; $('#view').innerHTML = '<p class="w empty sub">開いています…</p>'; window.sanma.open().then(ok => ok ? unlock() : lockScreen()).finally(() => window.sanmaReady = true); }
   else mem.get() ? unlock() : lockScreen();
 };
 let begun = false;
