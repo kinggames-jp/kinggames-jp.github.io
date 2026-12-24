@@ -134,7 +134,7 @@ const free = () => [1, 2, 3].filter(t => !openAt(t));
 function vLobby() {
   const card = t => {
     const s = openAt(t), S = s && Calc.session(s), jt = t === 4, a = S?.list[0];
-    return `<div class="card ${s ? 'live' : ''}"><div class="row sp"><h3>${jt ? '雀魂' : '卓' + t}${s?.memo ? '　' + esc(s.memo) : ''}</h3><span class="badge">${s ? `${jt ? '集計中' : '対局中'}　${S.count}半荘` : jt ? '点数で集計' : '空き'}</span></div>
+    return `<div class="card ${s ? 'live' : ''}"><div class="row sp"><h3>${jt ? '雀魂' : '卓' + t}${s?.memo ? '　' + esc(s.memo) : ''}</h3><span class="badge">${s ? `${jt ? '集計中' : '対局中'}　${S.count}半荘` : jt ? '写真で集計' : '空き'}</span></div>
     ${s ? `<p class="names">${esc(order(s, S).map(name).join('・'))}</p>${S.count ? `<p class="sub">現在1位　${esc(name(a.p))}　${pt(a.pt)}</p>` : ''}` : ''}
     ${s || jt ? `<button data-a="table" data-v="${t}" ${s ? 'class="main"' : ''}>${jt ? '雀魂コーナーに入る' : `卓${t}に入る`}</button>${s ? `<button data-a="mem2" data-s="${s.id}">メンバーを編集</button>` : ''}` : `<button data-a="fast" data-t="${t}">この卓で始める</button>`}</div>`;
   };
@@ -173,7 +173,7 @@ function vSession(s) {
   }
   return `<div class="board"><div class="w">
   <div class="row sp"><div><h2>${esc(s.memo || tn(s))}</h2><p class="sub">${esc(s.date)}　${S.count || !s.sum ? S.count + '半荘' : '合計のみ'}　${ruleText(r)}</p>${jt ? `<p class="sub">${open ? '集計中。まだ戦績には入っていません' : '戦績に入っています'}</p>` : ''}</div></div>
-  <div style="margin-top:8px">${S.list.map((x, i) => `<div class="pl">${tile(i)}<b>${esc(name(x.p))}</b><span class="v ${cls(x.pt)}">${pt(x.pt)}<small>${x.games ? `平均${x.avg.toFixed(2)}位` : s.sum ? '着順なし' : '未対局'}${jt ? '' : `　チップ${chipOf(x)}`}${money ? '　お金' + yk(x.yen) : ''}</small></span></div>`).join('')}</div></div></div>
+  <div style="margin-top:8px">${S.list.map((x, i) => `<div class="pl">${tile(i)}<b>${esc(name(x.p))}</b><span class="v ${cls(x.pt)}">${pt(x.pt)}<small>${x.games ? `平均${x.avg.toFixed(2)}位` : s.sum ? '着順なし' : '未対局'}${jt ? '' : `　チップ${chipOf(x)}`}${money ? '　収支' + yk(x.yen) : ''}</small></span></div>`).join('')}</div></div></div>
   <div class="w">${s.sum ? (S.games.length ? `<p class="msg">半荘ごとの結果が分からない分は、着順に入れず収支だけに足しています:${Object.entries(s.sum).filter(([, v]) => v).map(([p, v]) => esc(name(p)) + pt(v.pt)).join('、')}</p>` : '<p class="msg">以前のサイトから取り込んだ記録です。半荘ごとの点数はなく、合計だけが入っています。</p>') : ''}<div class="row" style="margin-top:16px">
   ${open && jt ? jtBtn : ''}${open ? `<button ${jt ? '' : 'class="main" style="flex:1 1 100%;min-height:54px;font-size:18px"'} data-a="score" data-s="${s.id}">${jt ? 'ptで入力' : '半荘の結果を入力'}</button>` : ''}
   <button data-a="mem2" data-s="${s.id}">メンバー</button><button data-a="shot" data-s="${s.id}" ${S.games.length || s.sum ? '' : 'disabled'}>画像にする</button><button data-a="edit" data-s="${s.id}">${jt ? 'レート変更' : 'レート・チップ変更'}</button>${jt && !window.sanma ? '<button data-a="nicks">ニックネームの照合</button>' : ''}
@@ -182,7 +182,7 @@ function vSession(s) {
   ${S.games.map((g, i) => `<tr data-a="score" data-s="${s.id}" data-g="${g.id}" tabindex="0"><td>${i + 1}</td>${ids.map(p => { const x = g.res.rows.find(y => y.p === p); return x ? `<td style="--p:var(--c${col[p]})" class="${cls(x.pt)}"><b>${pt(x.pt)}</b><br><span class="sub">${x.idx + 1}着${g.sc?.find(y => y[0] === p) ? `<br>${g.sc.find(y => y[0] === p)[1].toLocaleString()}` : ''}${g.sc && g.tb?.some(y => y[0] === p) ? '<br>飛び −10' : ''}${g.sc && g.tb?.some(y => y[1] === p) ? `<br>飛ばし +${10 * g.tb.filter(y => y[1] === p).length}` : ''}</span></td>` : `<td style="--p:var(--c${col[p]})" class="sub">休み</td>`; }).join('')}</tr>`).join('')}</tbody><tfoot><tr><td>計</td>${ids.map(p => `<td style="--p:var(--c${col[p]})" class="${cls(tot[p])}">${pt(tot[p])}</td>`).join('')}</tr><tr><td></td>${ids.map(p => `<td style="--p:var(--s${col[p]})">${esc(name(p))}</td>`).join('')}</tr></tfoot></table></div></section>` : ''}
   ${jt ? '' : `<section><div class="row sp"><div><h3>チップ</h3><p class="sub">いつでも、1人分だけでも入力できます。1枚${r.chip}</p></div><button data-a="chips" data-s="${s.id}">${S.chipAny ? '修正する' : '入力する'}</button></div>${S.chipAny ? `<table><tbody>${S.list.map(x => `<tr><td style="white-space:normal">${esc(name(x.p))}</td><td class="${cls(x.chips)}"><b>${chipOf(x)}</b></td><td class="${cls(x.chips)}">${x.chipIn ? yen(x.chips * r.chip) : '<span class="sub">未入力</span>'}</td></tr>`).join('')}</tbody></table>${chipWarn(S)}` : ''}</section>`}
   ${S.games.length > 1 ? '<section><h3>ポイントの推移</h3><svg id="ch" role="img" aria-label="ポイントの推移グラフ"></svg></section>' : ''}
-  ${money && (S.games.length || s.sum) ? `<section><h3>精算</h3><table><thead><tr><th>名前</th>${jt ? '' : '<th>対局</th><th>チップ</th>'}<th>合計</th></tr></thead><tbody>${S.list.map(x => { const c = x.chips * r.chip; return `<tr><td style="white-space:normal">${esc(name(x.p))}</td>${(jt ? [x.yen] : [x.yen - c, c, x.yen]).map(v => `<td class="${cls(v)}">${yen(v)}</td>`).join('')}</tr>`; }).join('')}</tbody></table><h3 style="margin-top:18px">支払い</h3>${S.chipSum ? '<p class="sub">チップが全員分そろうと、誰が誰に払うかを出します。先に帰る人の金額は、上の「合計」を見てください。</p>' : Calc.settle(S.list).map(x => `<div class="row sp" style="padding:10px 0;border-bottom:1px solid var(--line)"><span>${esc(name(x.from))} → ${esc(name(x.to))}</span><b>${x.v.toLocaleString()}</b></div>`).join('') || '<p class="sub">精算はありません</p>'}</section>` : ''}</div>`;
+  ${money && (S.games.length || s.sum) ? `<section><h3>精算</h3><table><thead><tr><th>名前</th>${jt ? '' : '<th>対局</th><th>チップ</th>'}<th>合計</th></tr></thead><tbody>${S.list.map(x => { const c = x.chips * r.chip; return `<tr><td style="white-space:normal">${esc(name(x.p))}</td>${(jt ? [x.yen] : [x.yen - c, c, x.yen]).map(v => `<td class="${cls(v)}">${yen(v)}</td>`).join('')}</tr>`; }).join('')}</tbody></table><h3 style="margin-top:18px">支払い</h3>${S.chipSum ? '<p class="sub">チップが全員分そろうと、誰が誰に払うかを出します。先に帰る人の収支は、上の「合計」を見てください。</p>' : Calc.settle(S.list).map(x => `<div class="row sp" style="padding:10px 0;border-bottom:1px solid var(--line)"><span>${esc(name(x.from))} → ${esc(name(x.to))}</span><b>${x.v.toLocaleString()}</b></div>`).join('') || '<p class="sub">精算はありません</p>'}</section>` : ''}</div>`;
 }
 const chipWarn = S => S.chipSum ? `<p class="msg">入力済みの合計は${chip(S.chipSum)}。全員分がそろうと0枚になります。</p>` : '';
 const chipOf = x => x?.chipIn ? chip(x.chips) : '－';
@@ -209,24 +209,25 @@ function picked() {
 }
 const KINDS = [['all', 'すべて'], ['real', 'リアル'], ['jt', '雀魂']];
 const filters = () => `<div class="seg">${KINDS.map(([k, l]) => `<button data-a="kind" data-v="${k}" aria-pressed="${ui.kind === k}">${l}</button>`).join('')}</div><div class="seg">${PER.map(([k, l]) => `<button data-a="per" data-v="${k}" aria-pressed="${ui.period === k}">${l}</button>`).join('')}</div><div class="seg">${[[0, '4人・3人すべて'], [4, '4人打ち'], [3, '3人打ち']].map(([k, l]) => `<button data-a="mode" data-v="${k}" aria-pressed="${ui.mode === k}">${l}</button>`).join('')}</div>`;
-const SORTS = [['pt', '合計pt'], ['yen', 'お金'], ['avgRank', '平均着順'], ['rating', '強さ']];
+const SORTS = [['pt', '合計pt'], ['yen', '収支'], ['avgRank', '平均着順'], ['rating', '強さ']];
+const ranked = list => { const key = ui.sort || 'pt'; return list.sort((a, b) => key === 'avgRank' ? byRank(a, b) : b[key] - a[key]); };
 function vRank() {
   const st = Calc.stats(picked(), ui.mode), key = ui.sort || 'pt';
-  const L = st.list.sort((a, b) => key === 'avgRank' ? byRank(a, b) : b[key] - a[key]);
+  const L = ranked(st.list);
   if (!L.length) return `<div class="w"><section><h2>ランキング</h2>${filters()}<p class="sub" style="margin-top:12px">この条件の記録はまだありません。</p></section></div>`;
   const col = colors(L.map(x => x.p)), money = L.some(x => x.yen), ch = L.some(x => x.chips);
   chartJobs.push(['#ch', [...L].sort((a, b) => b.pt - a.pt).slice(0, 8).map(x => ({ name: name(x.p), c: col[x.p], pts: [[0, 0], ...x.path.map(g => [g[0], g[1]])] }))]);
-  return `<div class="w"><section><div class="row sp"><h2>ランキング</h2><button data-a="shotRank">画像にする</button></div>${filters()}<p class="sub">${st.count}半荘${money ? '　お金は千単位' : ''}</p></section></div>
+  return `<div class="w"><section><div class="row sp"><h2>ランキング</h2><button data-a="shotRank">画像にする</button></div>${filters()}<p class="sub">${st.count}半荘${money ? '　収支は千単位' : ''}</p></section></div>
   <div class="board" style="margin-top:10px"><div class="w"><div class="row">${SORTS.map(([k, l]) => `<button data-a="sort" data-v="${k}" aria-pressed="${key === k}" style="background:${key === k ? '#fff' : 'transparent'};color:${key === k ? '#12211c' : '#fff'};border-color:#ffffff66">${l}</button>`).join('')}</div>
-  ${L.map((x, i) => `<div class="pl" data-a="who" data-v="${x.p}" tabindex="0" style="cursor:pointer">${tile(i)}<b>${esc(name(x.p))}</b><span class="v ${key === 'pt' || key === 'yen' ? cls(x[key]) : ''}">${key === 'pt' ? pt(x.pt) : key === 'yen' ? yk(x.yen) : key === 'avgRank' ? rk2(x) : Math.round(x.rating)}<small>${[x.n + '半荘', key !== 'avgRank' && `平均${rk2(x)}位`, key !== 'pt' && pt(x.pt) + 'pt', key !== 'yen' && 'お金' + yk(x.yen)].filter(Boolean).join('　')}</small></span></div>`).join('')}</div></div>
+  ${L.map((x, i) => `<div class="pl" data-a="who" data-v="${x.p}" tabindex="0" style="cursor:pointer">${tile(i)}<b>${esc(name(x.p))}</b><span class="v ${key === 'pt' || key === 'yen' ? cls(x[key]) : ''}">${key === 'pt' ? pt(x.pt) : key === 'yen' ? yk(x.yen) : key === 'avgRank' ? rk2(x) : Math.round(x.rating)}<small>${[x.n + '半荘', key !== 'avgRank' && `平均${rk2(x)}位`, key !== 'pt' && pt(x.pt) + 'pt', key !== 'yen' && '収支' + yk(x.yen)].filter(Boolean).join('　')}</small></span></div>`).join('')}</div></div>
   <div class="w">${key === 'rating' ? `<details open><summary>強さの基準</summary>${STRONG}</details>` : ''}<section><h3>累計ポイントの推移</h3>${L.length > 8 ? '<p class="sub">上位8人</p>' : ''}<svg id="ch" role="img" aria-label="累計ポイントの推移"></svg></section>
-  <section><h3>くわしい成績</h3><div class="scroll"><table><thead><tr><th>名前</th><th>平均着順</th><th>トップ率</th><th>ラス率</th><th>平均pt</th><th>最高pt</th>${ch ? '<th>チップ</th>' : ''}${money ? '<th>お金(千)</th>' : ''}</tr></thead><tbody>${L.map(x => `<tr data-a="who" data-v="${x.p}"><td><i class="dot" style="--p:var(--c${col[x.p]})"></i><b>${esc(name(x.p))}</b></td><td>${rk2(x)}</td><td>${pct(x.top)}</td><td>${pct(x.last)}</td><td class="${cls(x.avgPt)}">${pt(x.avgPt)}</td><td>${x.log.length ? pt(x.max) : '－'}</td>${ch ? `<td class="${cls(x.chips)}">${chip(x.chips)}</td>` : ''}${money ? `<td class="${cls(x.yen)}">${yk(x.yen)}</td>` : ''}</tr>`).join('')}</tbody></table></div>${ui.mode && money ? '<p class="sub">人数でしぼったときのお金にチップは入りません。</p>' : ''}</section></div>`;
+  <section><h3>くわしい成績</h3><div class="scroll"><table><thead><tr><th>名前</th><th>平均着順</th><th>トップ率</th><th>ラス率</th><th>平均pt</th><th>最高pt</th>${ch ? '<th>チップ</th>' : ''}${money ? '<th>収支(千)</th>' : ''}</tr></thead><tbody>${L.map(x => `<tr data-a="who" data-v="${x.p}"><td><i class="dot" style="--p:var(--c${col[x.p]})"></i><b>${esc(name(x.p))}</b></td><td>${rk2(x)}</td><td>${pct(x.top)}</td><td>${pct(x.last)}</td><td class="${cls(x.avgPt)}">${pt(x.avgPt)}</td><td>${x.log.length ? pt(x.max) : '－'}</td>${ch ? `<td class="${cls(x.chips)}">${chip(x.chips)}</td>` : ''}${money ? `<td class="${cls(x.yen)}">${yk(x.yen)}</td>` : ''}</tr>`).join('')}</tbody></table></div>${ui.mode && money ? '<p class="sub">人数でしぼったときの収支にチップは入りません。</p>' : ''}</section></div>`;
 }
 
 const DC = ['#c81e2c', '#1a62c4', '#7d5a00', '#46535b'];
 const dist = (c, l) => { const n = Calc.sum(c); return n ? `<p style="margin-top:12px"><b>${l}</b>　<span class="sub">${n}半荘</span></p><div class="dist">${c.map((v, i) => v ? `<i style="width:${v / n * 100}%;background:${DC[c.length === 3 && i === 2 ? 3 : i]}" title="${i + 1}着 ${v}回">${v / n > .13 ? `${i + 1}着 ${Math.round(v / n * 100)}%` : i + 1}</i>` : '').join('')}</div>` : ''; };
 // 計算式は calc.js の evaluate と stats に合わせる
-const STRONG = `<h3 style="margin-top:14px">強さ(ランキングの数字)</h3><p>全員1500から始めて、1半荘ごとに増減します。点数の大きさやお金は関係ありません。</p>
+const STRONG = `<h3 style="margin-top:14px">強さ(ランキングの数字)</h3><p>全員1500から始めて、1半荘ごとに増減します。点数の大きさや収支は関係ありません。</p>
 <table><thead><tr><th></th><th>1着</th><th>2着</th><th>3着</th><th>4着</th></tr></thead><tbody><tr><td>4人打ち</td><td>+30</td><td>+10</td><td>−10</td><td>−30</td></tr><tr><td>3人打ち</td><td>+30</td><td>0</td><td>−30</td><td></td></tr></tbody></table>
 <p style="margin-top:8px">これに(卓の平均−自分の強さ)÷40を足します。強い人が多い卓ほど得です。打つほど1回の増減は小さくなり、100半荘で8割、最小で2割です。</p><p class="sub" style="margin-top:6px">半荘ごとの結果がある記録だけで計算し、合計だけの記録は入りません。</p>`;
 const RULES = `<details><summary>評価の基準を見る</summary><p>5つの項目を0〜100点で出し、割合をかけて合計します。どれも50点が標準です。</p>
@@ -236,19 +237,20 @@ const RULES = `<details><summary>評価の基準を見る</summary><p>5つの項
 <p style="margin-top:8px">半荘が少ないうちは、まぐれで極端にならないように総合点を50点に寄せます。10半荘で実力の半分、40半荘で8割が反映されます。20半荘未満は参考値です。</p>
 <h3 style="margin-top:14px">タイプ</h3><table><tbody>${[['攻守そろった万能型', 'トップ率が標準以上で、ラス率が標準以下'], ['トップかラスかの攻撃型', 'トップ率もラス率も高い'], ['ラスを引かない守備型', 'トップ率もラス率も低い'], ['立て直し中', 'トップ率が低く、ラス率が高い']].map(x => `<tr><td style="white-space:normal"><b>${x[0]}</b></td><td style="white-space:normal;text-align:left">${x[1]}</td></tr>`).join('')}</tbody></table>${STRONG}</details>`;
 function vPlayer() {
-  const L = Calc.stats(picked(), ui.mode).list, cnt = lastAt(), ids = Object.keys(players).filter(p => alive(p) || cnt[p]).sort((a, b) => players[a].name.localeCompare(players[b].name, 'ja'));
-  if (!ids.includes(ui.who)) ui.who = L.sort((a, b) => b.n - a.n)[0]?.p || ids[0];
+  const L = ranked(Calc.stats(picked(), ui.mode).list), cnt = lastAt(), at = Object.fromEntries(L.map((x, i) => [x.p, i])); // 名前はランキング順。記録のない人は最後
+  const ids = Object.keys(players).filter(p => alive(p) || cnt[p]).sort((a, b) => (at[a] ?? 1e9) - (at[b] ?? 1e9) || players[a].name.localeCompare(players[b].name, 'ja'));
+  if (!ids.includes(ui.who)) ui.who = ids[0];
   const x = L.find(y => y.p === ui.who);
   const head = `<div class="w"><section><h2>個人成績</h2>${ids.length ? `<select id="who" aria-label="選手" style="margin-block:10px 4px">${ids.map(p => `<option value="${p}" ${p === ui.who ? 'selected' : ''}>${esc(players[p].name)}${alive(p) ? '' : '(削除済み)'}</option>`).join('')}</select>` : ''}${filters()}</section>`;
   if (!x) return head + '<p class="sub" style="margin-top:12px">この条件の記録はまだありません。</p></div>';
   const e = x.eval;
-  if (!e) return head + `<div class="stats"><div><span class="sub">合計pt</span><b>${pt(x.pt)}</b></div><div><span class="sub">お金(千)</span><b>${yk(x.yen)}</b></div></div><p class="sub" style="margin-top:12px">1日の合計だけの記録なので、着順や評価は出せません。</p></section></div>`;
+  if (!e) return head + `<div class="stats"><div><span class="sub">合計pt</span><b>${pt(x.pt)}</b></div><div><span class="sub">収支(千)</span><b>${yk(x.yen)}</b></div></div><p class="sub" style="margin-top:12px">1日の合計だけの記録なので、着順や評価は出せません。</p></section></div>`;
   chartJobs.push(['#ch', [{ name: '', pts: [[0, 0], ...x.path.map(g => [g[2], g[1]])] }]]);
   const rec = x.log.slice(-20);
   if (rec.length) chartJobs.push(['#ch2', [{ name: '', pts: rec.map((g, i) => [x.log.length - rec.length + i + 1, g.rank]) }], { rank: 1 }]);
   return head + `<section class="grade"><span class="tile" aria-label="評価${e.grade}">${e.grade}</span><div><h2>${e.type}</h2><p class="sub">総合 ${e.total}点${e.few ? '　20半荘未満なので参考値' : ''}</p><p style="margin-top:4px">${e.notes.join('')}</p></div></section>
   ${e.parts.map(p => `<div class="bar"><span>${p[0]}</span><i><i style="width:${p[1]}%"></i></i><span>${p[1]}</span></div>`).join('')}${RULES}
-  <div class="stats">${[['平均着順', rk2(x)], ['合計pt', pt(x.pt)], ['半荘数', x.n], ['強さ', Math.round(x.rating)], ['トップ率', pct(x.top)], ['ラス率', pct(x.last)], ['最高pt', x.log.length ? pt(x.max) : '－'], ...(x.chips ? [['チップ', chip(x.chips)]] : []), ...(x.yen ? [['お金(千)', yk(x.yen)]] : [])].map(([l, v]) => `<div><span class="sub">${l}</span><b>${v}</b></div>`).join('')}</div>
+  <div class="stats">${[['平均着順', rk2(x)], ['合計pt', pt(x.pt)], ['半荘数', x.n], ['強さ', Math.round(x.rating)], ['トップ率', pct(x.top)], ['ラス率', pct(x.last)], ['最高pt', x.log.length ? pt(x.max) : '－'], ...(x.chips ? [['チップ', chip(x.chips)]] : []), ...(x.yen ? [['収支(千)', yk(x.yen)]] : [])].map(([l, v]) => `<div><span class="sub">${l}</span><b>${v}</b></div>`).join('')}</div>
   <button data-a="shotMe" style="margin-top:16px">画像にする</button>
   <section><h3>累計ポイントの推移</h3><svg id="ch" role="img" aria-label="累計ポイント"></svg></section>
   ${rec.length ? '' : '<!--'}<section><h3>直近${rec.length}半荘の着順</h3><svg id="ch2" role="img" aria-label="着順の推移" style="height:190px"></svg></section>${rec.length ? '' : '-->'}
@@ -331,7 +333,7 @@ function drawPick() {
 }
 function ruleForm(r) {
   const sel = (id, opts, v) => `<select id="${id}">${opts.map(([k, l]) => `<option value="${k}" ${String(k) === String(v) ? 'selected' : ''}>${l}</option>`).join('')}</select>`;
-  return `<div class="two"><label>レート(点3なら3)<input id="rate" inputmode="decimal" autocomplete="off" maxlength="5" value="${ten(r.rate)}"></label><label ${ui.dlg?.jt ? 'hidden' : ''}>チップ1枚の金額<input id="chipv" inputmode="numeric" value="${r.chip}"></label></div><p class="sub" id="rateh">${rateHint(ten(r.rate))}</p>
+  return `<div class="two"><label>レート(点3なら3)<input id="rate" inputmode="decimal" autocomplete="off" maxlength="5" value="${ten(r.rate)}"></label><label ${ui.dlg?.jt ? 'hidden' : ''}>チップ1枚の値<input id="chipv" inputmode="numeric" value="${r.chip}"></label></div><p class="sub" id="rateh">${rateHint(ten(r.rate))}</p>
   <label>3人打ちの3着の数え方(2着は2.5位)${sel('r33', [[4, '4位として数える'], [3, '3位として数える']], r.rank3[2])}</label>`;
 }
 function readRule() {
@@ -582,7 +584,7 @@ function shotSession(s, money) {
   return image({
     tint: ids.map(p => HEX[col[p]]), last: ['計', ...ids.map(p => pt(S.list.find(x => x.p === p).pt))],
     title: s.memo || (isJt(s) ? '雀魂の結果' : '三麻の結果'), sub: `${s.date}　${tn(s)}　${S.count || !s.sum ? S.count + '半荘' : '合計のみ'}${money ? '　' + ruleText(S.rule) : ''}`, file: `三麻_${s.date}_${tn(s)}.png`,
-    cards: S.list.map(x => ({ name: name(x.p), value: pt(x.pt), neg: x.pt < 0, small: [x.games ? `平均${x.avg.toFixed(2)}位` : s.sum ? '着順なし' : '未対局', !isJt(s) && `チップ${chipOf(x)}`, money && 'お金' + yk(x.yen)].filter(Boolean).join('　') })),
+    cards: S.list.map(x => ({ name: name(x.p), value: pt(x.pt), neg: x.pt < 0, small: [x.games ? `平均${x.avg.toFixed(2)}位` : s.sum ? '着順なし' : '未対局', !isJt(s) && `チップ${chipOf(x)}`, money && '収支' + yk(x.yen)].filter(Boolean).join('　') })),
     cols: ids.map(name), rows: S.games.map((g, i) => [`${i + 1}回`, ...ids.map(p => { const x = g.res.rows.find(y => y.p === p); return x ? pt(x.pt) : '休'; })]),
     note: S.chipSum ? 'チップは入力の途中です' : '',
     foot: money && !S.chipSum ? Calc.settle(S.list).map(x => [`${name(x.from)} → ${name(x.to)}`, x.v.toLocaleString()]) : [],
@@ -630,7 +632,7 @@ const act = {
   async dropSet() { if (await write('settings/sets', 'update', { sets: { [ui.dlg.id]: null } })) shut(); },
   async fast(b) {
     if (ui.rate != null && toYen(ui.rate) === null) { toast('レートを数字で入れてください'); return $('#rate0').focus(); }
-    if (ui.chip != null && toChip(ui.chip) === null) { toast('チップの金額を数字で入れてください'); return $('#chip0').focus(); }
+    if (ui.chip != null && toChip(ui.chip) === null) { toast('チップの値を数字で入れてください'); return $('#chip0').focus(); }
     b.disabled = true;
     const t = +b.dataset.t || ui.table, m = chosen().members;
     for (const p of m) if (players[p]?.deleted) await write('players/' + p, 'update', BACK); else if (!players[p] && !await write('players/' + p, 'set', { name: AD.find(x => x[0] === p)[1], createdAt: Date.now() })) return void (b.disabled = false);
@@ -737,13 +739,13 @@ const act = {
   async reopen(b) { const s = byId(b.dataset.s), t = (isJt(s) ? [4] : [s.table, 1, 2, 3]).find(x => !openAt(x)); if (!t) return toast(isJt(s) ? '雀魂で集計中のものがあります。先に終了してください' : '3卓とも使用中です。どれかを終了してください'); if (await write('sessions/' + s.id, 'update', { status: 'open', table: t })) { ui.view = 'play'; ui.table = t; ui.open = null; render(); } },
   delS(b) { ask('この開催をまるごと削除しますか?', '全半荘の点数とチップが消え、成績からも除かれます。元には戻せません。', '削除する', 'delS2', `data-s="${b.dataset.s}"`); },
   async delS2(b) { if (await write('sessions/' + b.dataset.s, 'delete')) { ui.open = null; shut(); } },
-  shot(b) { const s = byId(b.dataset.s), r = { ...Calc.RULE, ...s.rule }; if (!r.rate && !r.chip) return shotSession(s, false); ask('結果を画像にする', '金額と精算を画像に載せますか?', '金額も載せる', 'shot2', `data-s="${s.id}" data-m="1"`); $('#dlg .foot').insertAdjacentHTML('afterbegin', `<button data-a="shot2" data-s="${s.id}">ptだけ</button>`); },
+  shot(b) { const s = byId(b.dataset.s), r = { ...Calc.RULE, ...s.rule }; if (!r.rate && !r.chip) return shotSession(s, false); ask('結果を画像にする', '収支と精算を画像に載せますか?', '収支も載せる', 'shot2', `data-s="${s.id}" data-m="1"`); $('#dlg .foot').insertAdjacentHTML('afterbegin', `<button data-a="shot2" data-s="${s.id}">ptだけ</button>`); },
   shot2(b) { shut(); shotSession(byId(b.dataset.s), !!b.dataset.m); },
-  shotRank() { if ((ui.sort || 'pt') === 'yen') return act.shotRank2({ dataset: { m: 1 } }); ask('ランキングを画像にする', 'お金も画像に載せますか?', 'お金も載せる', 'shotRank2', 'data-m="1"'); $('#dlg .foot').insertAdjacentHTML('afterbegin', '<button data-a="shotRank2">載せない</button>'); },
+  shotRank() { if ((ui.sort || 'pt') === 'yen') return act.shotRank2({ dataset: { m: 1 } }); ask('ランキングを画像にする', '収支も画像に載せますか?', '収支も載せる', 'shotRank2', 'data-m="1"'); $('#dlg .foot').insertAdjacentHTML('afterbegin', '<button data-a="shotRank2">載せない</button>'); },
   shotRank2(b) {
     shut(); const money = !!b.dataset.m;
     const st = Calc.stats(picked(), ui.mode), key = ui.sort || 'pt', L = st.list.sort((a, b) => key === 'avgRank' ? byRank(a, b) : b[key] - a[key]);
-    image({ title: `三麻ランキング(${SORTS.find(x => x[0] === key)[1]}${key === 'yen' ? '・千単位' : ''})`, sub: `${cond()}　${st.count}半荘　${day()}時点`, file: `三麻ランキング_${day()}.png`, cards: L.slice(0, 60).map(x => ({ name: name(x.p), value: key === 'pt' ? pt(x.pt) : key === 'yen' ? yk(x.yen) : key === 'avgRank' ? rk2(x) + '位' : String(Math.round(x.rating)), neg: (key === 'pt' || key === 'yen') && x[key] < 0, small: money ? `${x.n}半荘　平均${rk2(x)}位　${key === 'yen' ? pt(x.pt) + 'pt' : 'お金' + yk(x.yen)}` : `${x.n}半荘　平均${rk2(x)}位　トップ${pct(x.top)}　ラス${pct(x.last)}` })), note: L.length > 60 ? '上位60人' : '' });
+    image({ title: `三麻ランキング(${SORTS.find(x => x[0] === key)[1]}${key === 'yen' ? '・千単位' : ''})`, sub: `${cond()}　${st.count}半荘　${day()}時点`, file: `三麻ランキング_${day()}.png`, cards: L.slice(0, 60).map(x => ({ name: name(x.p), value: key === 'pt' ? pt(x.pt) : key === 'yen' ? yk(x.yen) : key === 'avgRank' ? rk2(x) + '位' : String(Math.round(x.rating)), neg: (key === 'pt' || key === 'yen') && x[key] < 0, small: money ? `${x.n}半荘　平均${rk2(x)}位　${key === 'yen' ? pt(x.pt) + 'pt' : '収支' + yk(x.yen)}` : `${x.n}半荘　平均${rk2(x)}位　トップ${pct(x.top)}　ラス${pct(x.last)}` })), note: L.length > 60 ? '上位60人' : '' });
   },
   shotMe() {
     const x = Calc.stats(picked(), ui.mode).list.find(y => y.p === ui.who), e = x?.eval; if (!e) return;
@@ -777,7 +779,7 @@ const act = {
   lock() { mem.set(false); if (window.sanma) return window.sanma.logout().then(() => location.reload()); unlocked = false; scrollTo(0, 0); lockScreen(); },
   csv() {
     const q = v => { v = String(v); if (/^[=+@\t]/.test(v) || (/^-/.test(v) && isNaN(v))) v = "'" + v; return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
-    const rows = [['日付', '卓', 'メモ', '回', '人数', '着順', '名前', 'pt', '金額', '平均着順での順位']];
+    const rows = [['日付', '卓', 'メモ', '回', '人数', '着順', '名前', 'pt', '収支', '平均着順での順位']];
     for (const s of [...sessions].reverse()) Calc.session(s).games.forEach((g, i) => g.res.rows.forEach(x => rows.push([s.date, tn(s), s.memo || '', i + 1, g.res.n, x.idx + 1, name(x.p), x.pt, Math.round(x.pt * (s.rule?.rate || 0)), x.rank])));
     for (const s of [...sessions].reverse()) for (const [p, v] of Object.entries(s.sum || {})) if (v) rows.push([s.date, tn(s), s.memo || '', '合計', v.n + '半荘', '', name(p), v.pt, Math.round(v.pt * (s.rule?.rate || 0)), v.n ? (v.rk / v.n).toFixed(2) : '']);
     save(`三麻スコア_${day()}.csv`, '\ufeff' + rows.map(r => r.map(q).join(',')).join('\r\n'));

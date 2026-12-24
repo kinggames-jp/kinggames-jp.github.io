@@ -98,3 +98,78 @@
   };
   window.claude = { use: async n => n === 'db' ? db : n === 'downloads' ? downloads : n === 'sample' ? sample : null };
 })();
+// ---- BGM(この場で音を作って鳴らす、このアプリのための曲) ----
+(() => {
+  const BPM = 92, B = 60 / BPM, BAR = B * 4, hz = n => 440 * 2 ** ((n - 69) / 12);
+  // [低音, 和音]。前半8小節と後半8小節
+  const CH = [[38, 57, 60, 65], [34, 58, 62, 65], [31, 58, 62, 67], [33, 57, 62, 64], [38, 57, 60, 65], [36, 55, 60, 64], [34, 58, 62, 65], [33, 57, 61, 64],
+    [34, 58, 62, 65], [36, 55, 60, 64], [33, 57, 60, 64], [38, 57, 62, 65], [31, 58, 62, 67], [36, 55, 60, 64], [29, 57, 60, 65], [33, 57, 61, 64]];
+  // 旋律 [拍, 音]
+  const ME = [
+    [[0, 74], [1, 77], [1.5, 79], [2, 81]], [[0, 79], [.5, 77], [1, 74], [2.5, 72], [3, 74]], [[0, 77], [1, 79], [2, 82], [3, 79]], [[0, 76], [1.5, 74], [2, 76]],
+    [[0, 74], [1, 77], [1.5, 79], [2, 81], [3, 84]], [[0, 79], [1, 76], [2, 72], [3, 76]], [[0, 77], [.5, 74], [1, 70], [2, 74], [3, 77]], [[0, 76], [2, 73], [3, 76]],
+    [[0, 82], [1.5, 81], [2, 77]], [[0, 79], [1.5, 77], [2, 76]], [[0, 72], [.5, 76], [1, 79], [2, 76]], [[0, 77], [1, 74], [2, 69]],
+    [[0, 70], [.5, 74], [1, 77], [2, 79], [3, 82]], [[0, 79], [1, 76], [2, 79], [3, 84]], [[0, 81], [1, 77], [2, 72], [3, 77]], [[0, 76], [1, 73], [2, 69]]];
+  const cache = new Map();
+  // 弦をはじいた音
+  function pluck(ac, n, soft) {
+    const k = n + (soft ? 's' : ''); if (cache.has(k)) return cache.get(k);
+    const sr = ac.sampleRate, N = Math.round(sr / hz(n)), len = Math.round(sr * (soft ? 1.1 : 1.9)), buf = ac.createBuffer(1, len, sr), d = buf.getChannelData(0), l = new Float32Array(N);
+    let y = 0, seed = n * 7919; const rnd = () => (seed = (seed * 16807) % 2147483647) / 1073741823.5 - 1, a = soft ? .25 : .6;
+    for (let i = 0; i < N; i++) l[i] = y += a * (rnd() - y);
+    const m = l.reduce((p, q) => p + q, 0) / N; let pk = 0; for (let i = 0; i < N; i++) { l[i] -= m; pk = Math.max(pk, Math.abs(l[i])); }
+    const f = Math.exp(-6.9 / (hz(n) * (soft ? 1.3 : 2.6)));
+    for (let i = 0, p = 0; i < len; i++) { const q = (p + 1) % N, v = l[p]; d[i] = v / pk * Math.min(1, (len - i) / (sr * .08)); l[p] = f * (.5 * v + .5 * l[q]); p = q; }
+    cache.set(k, buf); return buf;
+  }
+  let hiss = null;
+  const noise = ac => { if (hiss) return hiss; hiss = ac.createBuffer(1, ac.sampleRate * .1, ac.sampleRate); const d = hiss.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return hiss; };
+  function rig(ac) {
+    const out = ac.createGain(), c = ac.createDynamicsCompressor(), e = ac.createDelay(1), g = ac.createGain(), lp = ac.createBiquadFilter(), send = ac.createGain();
+    c.threshold.value = -14; c.ratio.value = 3; out.connect(c).connect(ac.destination);
+    e.delayTime.value = B * .75; g.gain.value = .32; lp.type = 'lowpass'; lp.frequency.value = 2200; send.connect(e).connect(lp).connect(g).connect(e); lp.connect(out);
+    return { out, send };
+  }
+  function bar(ac, { out, send }, i, t) {
+    const [bass, ...ch] = CH[i % 16], round = Math.floor(i / 16) % 3;
+    const env = (v, t, a, d) => { const g = ac.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + a); g.gain.exponentialRampToValueAtTime(.0001, t + d); return g; };
+    const str = (n, t, v, soft) => { const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = pluck(ac, n, soft); s.playbackRate.value = hz(n) * (Math.round(ac.sampleRate / hz(n)) - .5) / ac.sampleRate; g.gain.value = v; s.connect(g).connect(out); if (!soft) { const w = ac.createGain(); w.gain.value = .3; g.connect(w).connect(send); } s.start(t); };
+    const tone = (type, f, t, v, a, d, to) => { const o = ac.createOscillator(), g = env(v, t, a, d); o.type = type; o.frequency.setValueAtTime(f, t); if (to) o.frequency.exponentialRampToValueAtTime(to, t + .12); o.connect(g).connect(out); o.start(t); o.stop(t + d + .05); };
+    const tick = (t, f, v, d) => { const s = ac.createBufferSource(), b = ac.createBiquadFilter(), g = env(v, t, .001, d); s.buffer = noise(ac); b.type = 'bandpass'; b.frequency.value = f; b.Q.value = 3; s.connect(b).connect(g).connect(out); s.start(t); s.stop(t + .1); };
+    ch.forEach(n => tone('triangle', hz(n), t, .028, .5, BAR + .3));
+    [0, 1.5, 2.5].forEach((b, k) => tone('triangle', hz(bass + (k === 1 ? 12 : 0)), t + b * B, k ? .12 : .2, .01, .8));
+    [0, 1, 2, 1, 0, 2, 1, 2].forEach((c, k) => str(ch[c] + (k > 3 && round === 1 ? 12 : 0), t + k * B / 2, k % 2 ? .07 : .1, true));
+    if (round < 2 || i % 16 > 7) ME[i % 16].forEach(([b, n]) => str(n - (round === 1 && i % 16 < 8 ? 12 : 0), t + b * B, .3));
+    [0, 2.5].forEach((b, k) => tone('sine', 110, t + b * B, k ? .16 : .26, .003, .3, 48));
+    [1, 3].forEach(b => tick(t + b * B, 1900, .3, .05));
+    for (let k = 0; k < 8; k++) tick(t + k * B / 2, 7000, k % 2 ? .07 : .035, .035);
+  }
+  let ac = null, r = null, next = 0, i = 0;
+  const mem = { get: () => { try { return localStorage.getItem('sanma-bgm') !== '0'; } catch { return true; } }, set: v => { try { localStorage.setItem('sanma-bgm', v ? '1' : '0'); } catch { } } };
+  let on = mem.get(); const btn = () => document.getElementById('bgm');
+  function wake() {
+    if (!on || document.hidden) return;
+    try {
+      if (!ac) {
+        const A = window.AudioContext || window.webkitAudioContext; if (!A) return;
+        try { if (navigator.audioSession) navigator.audioSession.type = 'ambient'; } catch { }
+        ac = new A(); r = rig(ac); r.out.gain.value = 0; next = ac.currentTime + .15;
+        setInterval(() => { if (ac.state !== 'running' || !on) return; if (next < ac.currentTime) next = ac.currentTime + .05; while (next < ac.currentTime + 1.2) { bar(ac, r, i++, next); next += BAR; } }, 200);
+      }
+      if (ac.state !== 'running') ac.resume().catch(() => 0);
+      r.out.gain.cancelScheduledValues(ac.currentTime); r.out.gain.setTargetAtTime(.95, ac.currentTime, .4);
+    } catch { }
+  }
+  const hush = () => ac?.suspend().catch(() => 0);
+  const draw = () => { const b = btn(); if (!b) return; b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', on ? 'BGMを止める' : 'BGMを流す'); b.innerHTML = `<svg viewBox="0 0 24 24" style="width:24px;height:24px;display:block" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"/>${on ? '<path d="M15.5 9a4.2 4.2 0 0 1 0 6M18.2 6.5a8 8 0 0 1 0 11"/>' : '<path d="M16 9.5l5 5M21 9.5l-5 5"/>'}</svg>`; };
+  addEventListener('DOMContentLoaded', () => {
+    const b = document.createElement('button'); b.id = 'bgm'; b.type = 'button';
+    b.style.cssText = 'width:44px;padding:0;display:grid;place-items:center;background:none;border:0;color:#fff;flex:none';
+    b.addEventListener('click', e => { e.stopPropagation(); on = !on; mem.set(on); draw(); on ? wake() : hush(); });
+    document.getElementById('lob').before(b); draw();
+  });
+  // 音は、最初に画面を押したときから鳴る(スマホの決まり)
+  for (const k of ['pointerup', 'keydown']) addEventListener(k, e => { if (!e.target.closest?.('#bgm') && ac?.state !== 'running') wake(); }, true);
+  document.addEventListener('visibilitychange', () => document.hidden ? hush() : ac && wake());
+  window.sanmaBgm = { rig, bar, BAR, state: () => ac?.state };
+})();
