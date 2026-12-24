@@ -508,6 +508,11 @@ main{gap:4px !important;padding-top:4px !important}
 @keyframes smk{0%{transform:translateY(4px) scaleY(.6);opacity:0}40%{opacity:.85}100%{transform:translateY(-10px) scaleY(1.2) skewX(10deg);opacity:0}}
 .mstk .lfx .hring{transform-box:fill-box;transform-origin:50% 50%;animation:hrg 2.4s ease-in-out infinite}
 @keyframes hrg{0%,100%{transform:scale(.9);opacity:.6}50%{transform:scale(1.12);opacity:1}}
+.spTap{display:flex;align-items:center;gap:10px}
+.spArr{width:30px;height:18px;filter:drop-shadow(0 0 6px rgba(255,190,60,.9));animation:spAr 1.2s ease-in-out infinite}
+.spArr.r{transform:scaleX(-1);animation-name:spArR}
+@keyframes spAr{0%,100%{transform:translateX(0)}50%{transform:translateX(5px)}}
+@keyframes spArR{0%,100%{transform:scaleX(-1) translateX(0)}50%{transform:scaleX(-1) translateX(5px)}}
 </style>
 </head>
 <body>
@@ -520,7 +525,7 @@ main{gap:4px !important;padding-top:4px !important}
 <rect x="20" y="130" width="160" height="20" rx="6"/></g>
 <g clip-path="url(#cClip)"><rect class="spSheen" x="-70" y="0" width="54" height="160" fill="url(#cS)" transform="skewX(-20)"/></g>
 </svg>
-<i class="spk s1">✦</i><i class="spk s2">✦</i><i class="spk s3">✦</i><i class="spk s4">✧</i><i class="spk s5">✦</i></div><div class="spT">KING GAMES</div><div class="spL"></div><div class="spP">PRESENTS</div><div class="spTap">▶ TAP TO START</div></div><i class="spDust"></i></div>
+<i class="spk s1">✦</i><i class="spk s2">✦</i><i class="spk s3">✦</i><i class="spk s4">✧</i><i class="spk s5">✦</i></div><div class="spT">KING GAMES</div><div class="spL"></div><div class="spP">PRESENTS</div><div class="spTap"><svg class="spArr" viewBox="0 0 40 24" aria-hidden="true"><path d="M4 3 L15 12 L4 21 Z" fill="#F5C542" opacity=".35"/><path d="M16 3 L27 12 L16 21 Z" fill="#F5C542" opacity=".65"/><path d="M28 3 L39 12 L28 21 Z" fill="#FFE9A0"/></svg><span>TAP TO START</span><svg class="spArr r" viewBox="0 0 40 24" aria-hidden="true"><path d="M4 3 L15 12 L4 21 Z" fill="#F5C542" opacity=".35"/><path d="M16 3 L27 12 L16 21 Z" fill="#F5C542" opacity=".65"/><path d="M28 3 L39 12 L28 21 Z" fill="#FFE9A0"/></svg></div></div><i class="spDust"></i></div>
 <style>
 #splash{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 45%,#2a1a08 0%,#0a0604 55%,#000 100%);transition:opacity .6s ease;cursor:pointer}
 #splash.out{opacity:0;pointer-events:none}
