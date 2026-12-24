@@ -526,7 +526,15 @@ main{gap:4px !important;padding-top:4px !important}
 @keyframes a2p{0%,100%{transform:translateY(0)}50%{transform:translateY(6px)}}
 .a2arrow{display:none}
 .ldisc{font-size:10px;line-height:1.3;color:rgba(255,230,190,.62);text-align:center;margin-top:5px;letter-spacing:.02em}
-.fcf{margin:8px 0 16px;padding:14px 12px;border-radius:14px;text-align:center;background:rgba(0,0,0,.06);border:2px solid rgba(160,120,40,.35)}.fcf small{display:block;font-size:12px;opacity:.7}.fcf b{display:block;font-size:22px;font-weight:900;margin:4px 0}.fcf span{font-size:13px;opacity:.75}
+.fcw{font-family:"Zen Kaku Gothic New",sans-serif}
+.fch{font-family:"Dela Gothic One","M PLUS 1p",sans-serif;font-size:24px;line-height:1.25;color:#3a1d05;text-align:center;margin:2px 0 10px}
+.fcf{margin:6px 0 16px;padding:14px 12px;border-radius:14px;text-align:center;background:linear-gradient(#3a1626,#22101c);border:2px solid #C9A24A;box-shadow:inset 0 0 0 1px rgba(255,220,140,.25)}
+.fcf small{display:block;font-size:12px;font-weight:700;color:rgba(255,226,170,.8);letter-spacing:.06em}
+.fcf b{display:block;font-family:"M PLUS 1p","Zen Kaku Gothic New",sans-serif;font-weight:900;font-size:26px;margin:4px 0;color:#FFE08A;text-shadow:0 2px 0 #5a2a00}
+.fcf span{font-size:13px;font-weight:700;color:rgba(255,236,200,.85)}
+.fcw .cbtn{width:100%;font-family:"M PLUS 1p","Zen Kaku Gothic New",sans-serif;font-weight:900;border-radius:14px}
+.fcw .fcgo{border:2.5px solid #5a2a00;background:linear-gradient(#FFE58A,#F2B233 55%,#C77A10);color:#3a1d05;box-shadow:0 4px 0 #6a3a00}
+.fcw .fcsel{margin-top:12px;border:2px solid #C9A24A;background:linear-gradient(#3a1626,#22101c);color:#FFE08A}
 </style>
 </head>
 <body>
@@ -3430,7 +3438,7 @@ $('taBtn').addEventListener('click',()=>askField('ta'));
 $('studyBtn').addEventListener('click',()=>askField('study'));
 let ASKM='normal',PEND=null;
 function fieldLabel(){const opts=[['all','全部まぜる'],['gi','消化器'],...FIELDS.map(f=>[f[0],f[2]])];if(FIELD==='all')return '全部まぜる';const sel=FIELD.split('+');const nm=sel.map(x=>(opts.find(o=>o[0]===x)||[0,x])[1]);return nm.length<=3?nm.join('・'):nm.slice(0,3).join('・')+' ほか'+(nm.length-3)+'分野'}
-function askField(m){ASKM=m;const mn={normal:'じっくりモード',ta:'タイムアタック',study:'勉強モード'}[m]||'';open(`<div class="mid">この範囲で遊ぶ？</div><div class="fcf"><small>${esc(mn)}・いまの分野</small><b>${esc(fieldLabel())}</b><span>${deckFor(FIELD).length}疾患</span></div><button class="cbtn" id="fcGo">この範囲で遊ぶ</button><button class="cbtn ghost" id="fcSel" style="margin-top:10px">範囲を選びなおす</button>`)}
+function askField(m){ASKM=m;const mn={normal:'じっくりモード',ta:'タイムアタック',study:'勉強モード'}[m]||'';open(`<div class="fcw"><div class="fch">この範囲で遊ぶ？</div><div class="fcf"><small>${esc(mn)}・いまの分野</small><b>${esc(fieldLabel())}</b><span>${deckFor(FIELD).length}疾患</span></div><button class="cbtn fcgo" id="fcGo">この範囲で遊ぶ</button><button class="cbtn fcsel" id="fcSel">範囲を選びなおす</button></div>`)}
 let FOPEN=false;
 function renderFsel(){const el=$('fsel');if(!el)return;const opts=[['all','全部まぜる','#F2C94C'],['gi','消化器','#C0392B'],...FIELDS.map(f=>[f[0],f[2],f[3]])].filter(o=>deckFor(o[0]).length);
   const sel=FIELD==='all'?['all']:FIELD.split('+').filter(x=>opts.some(o=>o[0]===x));
