@@ -143,6 +143,8 @@ dialog img{max-width:96vw;max-height:94vh;display:block;background:#fff}
 @media(max-width:600px){.bar{padding:6px 10px;gap:6px}.bar h1{font-size:15px;flex-basis:100%}.mode button{padding:0 10px;font-size:13px;min-height:36px}#snd{min-height:36px;padding:0 10px;font-size:13px}main{padding:10px 10px 90px}section.card{padding:14px;border-radius:10px}section.card h2{font-size:16px}.exopt button{padding:10px 12px}.exopt button .big2{font-size:22px}.hero .big{font-size:30px}}
 
 .ldmsg{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);z-index:90;background:#0a1a33;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;box-shadow:0 4px 16px rgba(0,0,0,.25)}
+
+.go2{margin:18px 0 8px}.go2 .btn{width:100%;padding:14px;font-size:16px}
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=M+PLUS+1p:wght@800;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=M+PLUS+1p:wght@800;900&display=swap" rel="stylesheet"></noscript>
 <style>
@@ -461,7 +463,7 @@ function show(){
     const n=need(q);
     h+=`<p class="hint">${q.excluded?'この問題は採点除外です（正答の発表なし）。選ぶと確認できます。':n>1?n+' つ選ぶと判定します':'選ぶとすぐ判定します'}</p>`;
   }
-  h+='<div class="res" id="res"></div><div id="expl"></div>';
+  h+='<div class="res" id="res"></div><div id="expl"></div><div class="go2" id="go2w" hidden><button class="btn pri" id="go2">次の問題へ</button></div>';
   $('art').innerHTML=h;
   goBtn();
   if(isCalc(q)){const ins=[...document.querySelectorAll('.calc input')];ins.forEach((el,i)=>el.addEventListener('input',()=>{el.value=el.value.replace(/\D/g,'').slice(-1);if(el.value&&ins[i+1])ins[i+1].focus();if(ins.every(x=>x.value))answer()}))}
@@ -674,7 +676,7 @@ $('g-form').onsubmit=e=>{e.preventDefault();const v=$('g-in').value.replace(/\D/
 // ---- 解説（学習モード） ----
 let mode='loop';try{{const v=localStorage.getItem('kokushi-mode');if(v==='study'||v==='adv')mode=v}}catch(e){}
 const modeUI=()=>document.querySelectorAll('#mode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===mode));
-$('mode').onclick=e=>{const b=e.target.closest('button');if(!b)return;mode=b.dataset.m;try{localStorage.setItem('kokushi-mode',mode)}catch(e){}modeUI();if(!$('quiz').hidden&&done)explShow(list[idx]);else if(mode==='loop'&&$('expl'))$('expl').textContent=''};
+$('mode').onclick=e=>{const b=e.target.closest('button');if(!b)return;setTimeout(go2,0);mode=b.dataset.m;try{localStorage.setItem('kokushi-mode',mode)}catch(e){}modeUI();if(!$('quiz').hidden&&done)explShow(list[idx]);else if(mode==='loop'&&$('expl'))$('expl').textContent=''};
 modeUI();
 const EXL='kokushi-expl';
 const exGet=k=>load(EXL,{})[k];
@@ -704,7 +706,9 @@ function axRender(tx,t,final){const i=t.indexOf('<svg');tx.textContent='';const 
 // あらかじめ書いた発展解説（data/adv-{回}.json、発展モードで初めて使うときだけ読み込む）
 const ADVP={};
 function advPre(y){if(!(y in ADVP))ADVP[y]=fetch('data/adv-'+y+'.json').then(r=>r.ok?r.json():{}).catch(()=>({}));return ADVP[y]}
-async function explShow(q){if(CH){if($('expl'))$('expl').textContent='';return}
+// 解説を読み終えたところ（解説の下）にも「次の問題へ」を出す（学習・発展モード）
+function go2(){const w=$('go2w');if(!w)return;w.hidden=!!CH||mode==='loop'||!done;$('go2').textContent=idx<list.length-1?'次の問題へ':'結果を見る';$('go2').onclick=next}
+async function explShow(q){setTimeout(go2,0);if(CH){if($('expl'))$('expl').textContent='';return}
   if(mode==='loop'){if($('expl'))$('expl').textContent='';return}const el=explBox(q);if(!el)return;const key='adv2:'+q.key,tx=$('ex-tx'),bt=$('ex-bt');
   if(mode==='study'){tx.innerHTML='';const s0=document.createElement('small');s0.className='src';s0.textContent=EXW[q.key]?'解き方や選択肢ごとの解説は「発展モード」で見られます。':'この問題の解説はまだありません。「発展モード」でAIの解説を作れます。';tx.appendChild(s0);return}
   const still=()=>list[idx]&&list[idx].key===q.key&&$('ex-tx')===tx&&mode==='adv';
