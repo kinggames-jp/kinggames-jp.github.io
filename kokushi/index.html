@@ -587,7 +587,14 @@ function kqPlot(){const el=$('kb-plot');const me=kqGet('kq-name');const P=kqList
     ly=Math.max(T+10,Math.min(T+ph-2,ly));placed.push({x:lx,y:ly});
     mk('text',{x:lx,y:ly,'text-anchor':right?'start':'end',class:'nm'},g).textContent=p.x.name});
   el.appendChild(svg);const c=document.createElement('p');c.className='src';c.style.margin='2px 0 0';c.textContent='1人が1つの点です（名前を入れた人だけ）。'+(me&&P.some(x=>x.name===me)?'青い点があなたです。':'');el.appendChild(c)}
-function kqDraw(list){if(list)kqList=list;kqPlot();const tb=$('rk-list');tb.textContent='';const me=kqGet('kq-name');
+// 一覧の読み込みは少し古いことがあるので、自分の行は最後に保存した内容で上書きして見せる
+const kqJ=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
+function kqFix(list){const now=Date.now(),mine=kqJ('kq-mine'),gone=kqJ('kq-gone');let L=list.slice();
+  if(gone&&now-gone.t<180000)L=L.filter(r=>!gone.names.includes(r.name));
+  if(mine){const i=L.findIndex(r=>r.name===mine.name);if(i<0){if(now-mine.t<180000)L.push(mine)}else if((L[i].t||0)<mine.t)L[i]=mine}
+  return L}
+function kqGone(name){if(!name)return;const g=kqJ('kq-gone');const names=g&&Date.now()-g.t<180000?g.names:[];if(!names.includes(name))names.push(name);try{localStorage.setItem('kq-gone',JSON.stringify({names,t:Date.now()}))}catch(e){}}
+function kqDraw(list){if(list)kqList=kqFix(list);kqPlot();const tb=$('rk-list');tb.textContent='';const me=kqGet('kq-name');
   const L=KB==='n'?kqList.filter(x=>x.n>0).sort((a,b)=>b.n-a.n||b.ok-a.ok):kqList.filter(x=>(x[KB]||0)>0).sort((a,b)=>b[KB]-a[KB]||b.n-a.n);
   $('kb-h1').textContent=KB==='n'?'解答数':'ベスト';$('kb-h2').textContent=KB==='n'?'正答率':'解答数';
   $('rk-note').textContent=KB==='n'?'名前を入れた人が、解答数の多い順に並びます。':KB==='s'?'連続正解（間違えるまで何問つづいたか）のベスト記録の順位です。':'タイムアタック（3分で何問正解できたか）のベスト記録の順位です。';
@@ -602,8 +609,10 @@ async function kqPost(body,msg){const r=await fetch(KQ,{method:'POST',headers:{'
 const kqGuest=()=>'ゲスト'+String(parseInt(kqTok().slice(0,6),16)%10000).padStart(4,'0');
 const kqHasBest=()=>{const b=chBest();return (b.s||0)>0||(b.t||0)>0};
 async function kqSend(manual){const named=!!kqGet('kq-name');const nm=kqGet('kq-name')||(kqHasBest()?kqGuest():'');if(!nm||kqBusy)return;kqBusy=true;kqLast=Date.now();
-  try{const cb=chBest();const{r,d}=await kqPost(Object.assign({name:nm,token:kqTok(),s:cb.s||0,ta:cb.t||0},named?kqSum():{n:0,ok:0,by:{}}));
-    if(r.ok){kqDraw(d.list||[]);if(manual){$('me-msg').textContent='保存しました。みんなの進捗に反映されています。';kqUi()}}
+  try{const cb=chBest();const body=Object.assign({name:nm,token:kqTok(),s:cb.s||0,ta:cb.t||0},named?kqSum():{n:0,ok:0,by:{}});const{r,d}=await kqPost(body);
+    if(r.ok){const pm=kqJ('kq-mine');if(pm&&pm.name!==nm)kqGone(pm.name);const g=kqJ('kq-gone');if(g&&g.names.includes(nm)){g.names=g.names.filter(x=>x!==nm);try{localStorage.setItem('kq-gone',JSON.stringify(g))}catch(e){}}
+      const sv=(d.list||[]).find(x=>x.name===nm);try{localStorage.setItem('kq-mine',JSON.stringify({name:nm,n:body.n,ok:body.ok,by:body.by,s:sv?sv.s:body.s,ta:sv?sv.ta:body.ta,t:Date.now()}))}catch(e){}
+      kqDraw(d.list||[]);if(manual){$('me-msg').textContent='保存しました。みんなの進捗に反映されています。';kqUi()}}
     else if(r.status===429){kqSync()}
     else if(r.status===409&&named){kqSet('kq-name','');kqUi();$('me-form').hidden=false;$('me-msg').textContent='その名前は別の人が使っています。別の名前にしてください。'}
     else if(manual)$('me-msg').textContent='一覧に反映できませんでした（準備中かもしれません）。名前はこの端末に保存しました。'}
@@ -611,12 +620,12 @@ async function kqSend(manual){const named=!!kqGet('kq-name');const nm=kqGet('kq-
   kqBusy=false}
 function kqSync(){if(!kqGet('kq-name')&&!kqHasBest())return;clearTimeout(kqT);const wait=Math.max(3000,60000-(Date.now()-kqLast));kqT=setTimeout(()=>kqSend(false),wait)}
 $('rk-send').onclick=()=>{const v=($('rk-name').value||'').trim();if(!v){$('rk-msg').textContent='ニックネームを入れてください。';$('rk-name').focus();return}kqSet('kq-name',v);kqUi();$('rk-msg').textContent='参加しています…';kqSend(true)};
-$('rk-leave').onclick=async()=>{const nm=kqGet('kq-name');if(!nm)return;try{const{r,d}=await kqPost({name:nm,token:kqTok(),leave:true});if(r.ok){kqSet('kq-name','');kqUi();kqDraw(d.list||[]);$('rk-msg').textContent='参加をやめました。一覧から消えています。'}else $('rk-msg').textContent='やめられませんでした。もう一度押してください。'}catch(e){$('rk-msg').textContent='通信できませんでした。'}};
+$('rk-leave').onclick=async()=>{const nm=kqGet('kq-name');if(!nm)return;try{const{r,d}=await kqPost({name:nm,token:kqTok(),leave:true});if(r.ok){kqGone(nm);try{localStorage.removeItem('kq-mine')}catch(e){}kqSet('kq-name','');kqUi();kqDraw(d.list||[]);$('rk-msg').textContent='参加をやめました。一覧から消えています。'}else $('rk-msg').textContent='やめられませんでした。もう一度押してください。'}catch(e){$('rk-msg').textContent='通信できませんでした。'}};
 
 $('me-edit').onclick=()=>{const f=$('me-form');f.hidden=!f.hidden;if(!f.hidden){$('me-in').value=kqGet('kq-name');$('me-in').focus()}};
 $('me-save').onclick=()=>{const v=($('me-in').value||'').trim();if(!v){$('me-msg').textContent='名前を入れてください。';return}if(v===kqGet('kq-name')){$('me-form').hidden=true;return}kqSet('kq-name',v);kqUi();$('me-form').hidden=true;$('me-msg').textContent='保存しています…';kqLast=0;kqSend(true)};
 $('me-in').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('me-save').click()}});
-$('me-off').onclick=async()=>{const nm=kqGet('kq-name');if(!nm)return;try{const{r,d}=await kqPost({name:nm,token:kqTok(),leave:true});if(r.ok){kqSet('kq-name','');kqUi();kqDraw(d.list||[]);$('me-form').hidden=true;$('me-msg').textContent='名前を消して、一覧から外しました。'}else $('me-msg').textContent='外せませんでした。もう一度押してください。'}catch(e){$('me-msg').textContent='通信できませんでした。'}};
+$('me-off').onclick=async()=>{const nm=kqGet('kq-name');if(!nm)return;try{const{r,d}=await kqPost({name:nm,token:kqTok(),leave:true});if(r.ok){kqGone(nm);try{localStorage.removeItem('kq-mine')}catch(e){}kqSet('kq-name','');kqUi();kqDraw(d.list||[]);$('me-form').hidden=true;$('me-msg').textContent='名前を消して、一覧から外しました。'}else $('me-msg').textContent='外せませんでした。もう一度押してください。'}catch(e){$('me-msg').textContent='通信できませんでした。'}};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&kqT){clearTimeout(kqT);kqT=null;kqSend(false)}});
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.t==='home')kqLoad()});
 // ---- 入口の合言葉 ----
