@@ -385,7 +385,8 @@ const plain=h=>h.replace(/<[^>]+>/g,'');
 function classify(q){const t=plain((q.stem.find(s=>s.t==='text')||{h:''}).h);q.clin=!!q.case||/^\s*(\d+\s*(歳|か月|日|週)|生後|日齢|在胎|妊娠)/.test(t);q.img=!!(q.images.length||(q.case_images||[]).length||q.stem.some(s=>s.t==='img'))}
 
 // ---- views ----
-function view(v){if(v!=='quiz'&&$('chres').hidden)chOff();for(const id of ['lobby','quiz','result','exam'])$(id).hidden=id!==v;if(v!=='exam')clearInterval(exT);$('actbar').hidden=v!=='quiz';$('tabs').hidden=v!=='lobby';window.scrollTo({top:0});if(v==='lobby'){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}lobby()}}
+function modeVis(){const ex=!$('exam').hidden||(typeof CH!=='undefined'&&CH)||(!$('lobby').hidden&&typeof TAB!=='undefined'&&TAB==='exam');$('mode').style.visibility=ex?'hidden':''}
+function view(v){setTimeout(modeVis,0);if(v!=='quiz'&&$('chres').hidden)chOff();for(const id of ['lobby','quiz','result','exam'])$(id).hidden=id!==v;if(v!=='exam')clearInterval(exT);$('actbar').hidden=v!=='quiz';$('tabs').hidden=v!=='lobby';window.scrollTo({top:0});if(v==='lobby'){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}lobby()}}
 function startSet(arr){if(!arr.length)return;list=arr;idx=0;session=[];view('quiz');show()}
 
 // ---- lobby ----
@@ -406,7 +407,7 @@ function filtered(){
 }
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 let TAB=(()=>{try{return localStorage.getItem('kokushi-tab')||'home'}catch(e){return 'home'}})();
-function setTab(t){TAB=t;try{localStorage.setItem('kokushi-tab',t)}catch(e){}document.querySelectorAll('#lobby [data-tab]').forEach(el=>el.hidden=el.dataset.tab!==t);document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));window.scrollTo({top:0})}
+function setTab(t){TAB=t;setTimeout(modeVis,0);try{localStorage.setItem('kokushi-tab',t)}catch(e){}document.querySelectorAll('#lobby [data-tab]').forEach(el=>el.hidden=el.dataset.tab!==t);document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));window.scrollTo({top:0})}
 $('tabs').onclick=e=>{const b=e.target.closest('button');if(b)setTab(b.dataset.t)};
 function lobby(){setTab(TAB);chLobby();if(TAB==='home')setTimeout(kqLoad,0);else kqUi();
   renderYears();$('h-y').textContent='第'+year+'回';$('h-y2').textContent='第'+year+'回';
@@ -703,7 +704,7 @@ function chEnd(){if(!CH)return;clearInterval(chT);const c=CH;CH=null;const b=chB
   const rv=arr=>{$('chres').hidden=true;chOff();if(mode==='loop'){mode='study';try{localStorage.setItem('kokushi-mode',mode)}catch(e){}modeUI()}startSet(arr)};
   $('chr-rvw').onclick=()=>rv(wr);$('chr-rva').onclick=()=>rv(al);
   $('chr-again').onclick=()=>chStart(c.type);$('chres').hidden=false;play(nb&&c.ok>0)}
-function chOff(){CH=null;clearInterval(chT);$('chbar').hidden=true;$('actbtns').hidden=false}
+function chOff(){CH=null;setTimeout(modeVis,0);clearInterval(chT);$('chbar').hidden=true;$('actbtns').hidden=false}
 $('ch-go-s').onclick=()=>chStart('s');$('ch-go-t').onclick=()=>chStart('t');
 $('ch-quit').onclick=()=>{if(CH)chEnd()};
 $('chr-home').onclick=()=>{$('chres').hidden=true;chOff();view('lobby')};
