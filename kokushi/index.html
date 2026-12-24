@@ -689,11 +689,15 @@ function axRender(tx,t,final){const i=t.indexOf('<svg');tx.textContent='';const 
   try{const d=new DOMParser().parseFromString(t.slice(i,j+6),'image/svg+xml');const sv=d.documentElement;if(sv.nodeName!=='svg'||d.querySelector('parsererror'))throw 0;sv.querySelectorAll('script,foreignObject,image,use,a,iframe,style').forEach(n=>n.remove());sv.querySelectorAll('*').forEach(n=>[...n.attributes].forEach(a=>{if(/^on|href/i.test(a.name))n.removeAttribute(a.name)}));[...sv.attributes].forEach(a=>{if(/^on|href/i.test(a.name))sv.removeAttribute(a.name)});if(!sv.getAttribute('xmlns'))sv.setAttribute('xmlns','http://www.w3.org/2000/svg');
     const im=document.createElement('img');im.alt='図解';im.style.cssText='display:block;width:100%;max-width:640px;margin:10px auto;background:#fff;border:1px solid var(--line);border-radius:10px';im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(sv));tx.appendChild(im);const c=document.createElement('p');c.className='src';c.textContent='図はAIが描いた模式図です。正確な形や比率ではありません。';tx.appendChild(c)}catch(e){if(final){const w=document.createElement('p');w.className='src';w.textContent='図をうまく表示できませんでした。「解説を作り直す」で作り直せます。';tx.appendChild(w)}}
   const rest=t.slice(j+6).trim();if(rest){const r=document.createElement('div');r.textContent=rest;tx.appendChild(r)}}
+// あらかじめ書いた発展解説（data/adv-{回}.json、発展モードで初めて使うときだけ読み込む）
+const ADVP={};
+function advPre(y){if(!(y in ADVP))ADVP[y]=fetch('data/adv-'+y+'.json').then(r=>r.ok?r.json():{}).catch(()=>({}));return ADVP[y]}
 async function explShow(q){if(CH){if($('expl'))$('expl').textContent='';return}
   if(mode==='loop'){if($('expl'))$('expl').textContent='';return}const el=explBox(q);if(!el)return;const key='adv2:'+q.key,tx=$('ex-tx'),bt=$('ex-bt');
   if(mode==='study'){tx.innerHTML='';const s0=document.createElement('small');s0.className='src';s0.textContent=EXW[q.key]?'解き方や選択肢ごとの解説は「発展モード」で見られます。':'この問題の解説はまだありません。「発展モード」でAIの解説を作れます。';tx.appendChild(s0);return}
   const still=()=>list[idx]&&list[idx].key===q.key&&$('ex-tx')===tx&&mode==='adv';
   const showText=(t,regen)=>{axRender(tx,t,true);bt.innerHTML='';if(regen){const b=document.createElement('button');b.className='btn';b.textContent='解説を作り直す';b.onclick=()=>gen(true);bt.appendChild(b)}};
+  {const pre=await advPre(q.year);if(!still())return;const t0=pre&&pre[q.id];if(t0){const h=el.querySelector('.expl h3 small');if(h)h.textContent='Claudeがあらかじめ書いた解説です。誤りを含むことがあります。';tx.textContent=t0;bt.innerHTML='';return}}
   let c=exGet(key);if(c){showText(c,true);return}
   tx.textContent='解説を探しています…';
   if(db){try{const sn=await Promise.race([db.doc('expl/adv2-'+q.key).get(),new Promise((_,r)=>setTimeout(r,6000))]);if(sn&&sn.exists&&sn.data().t){if(!still())return;exPut(key,sn.data().t);showText(sn.data().t,true);return}}catch(e){}}
