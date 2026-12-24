@@ -574,7 +574,7 @@ function kqDraw(list){if(list)kqList=list;const tb=$('rk-list');tb.textContent='
   let rk=0,prev=null;L.forEach((x,i)=>{const v=KB==='n'?x.n:x[KB];if(v!==prev){rk=i+1;prev=v}const tr=document.createElement('tr');if(x.name===me)tr.className='me';
     [rk+'位',x.name,KB==='n'?String(x.n):x[KB]+'問',KB==='n'?(x.n?Math.round(x.ok/x.n*100)+'%':'—'):String(x.n)].forEach(t=>{const td=document.createElement('td');td.textContent=t;tr.appendChild(td)});tb.appendChild(tr)})}
 $('kb-f').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('kb-f').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));KB=b.dataset.v;kqDraw()};
-function kqUi(){const nm=kqGet('kq-name');$('me-name').textContent=nm||'未設定';$('me-edit').textContent=nm?'名前を変える':'名前を入れる';$('me-off').hidden=!nm;$('rk-msg').textContent=nm?'あなたは「'+nm+'」として載っています。解くたびに自動で反映されます。':'ホームの上で名前を入れると、この一覧に載ります。'}
+function kqUi(){const nm=kqGet('kq-name');try{chLobby()}catch(e){}$('me-name').textContent=nm||'未設定';$('me-edit').textContent=nm?'名前を変える':'名前を入れる';$('me-off').hidden=!nm;$('rk-msg').textContent=nm?'あなたは「'+nm+'」として載っています。解くたびに自動で反映されます。':'ホームの上で名前を入れると、この一覧に載ります。'}
 async function kqLoad(){kqUi();try{const r=await fetch(KQ);const d=await r.json();if(!r.ok)throw 0;kqDraw(d.list||[])}catch(e){$('rk-list').innerHTML='<tr><td colspan="4">読み込めませんでした（準備中か、電波が弱いかもしれません）。</td></tr>'}}
 let kqT=null,kqLast=0,kqBusy=false;
 async function kqPost(body,msg){const r=await fetch(KQ,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),keepalive:true});const d=await r.json().catch(()=>({}));return{r,d}}
