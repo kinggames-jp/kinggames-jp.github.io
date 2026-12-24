@@ -263,7 +263,7 @@ if(document.readyState==='complete')go();else window.addEventListener('load',go)
 <section class="card" data-tab="exam">
 <h2>チャレンジ</h2>
 <div class="exopt"><button class="main" id="ch-go-s"><b>連続正解</b><span class="big2">何問つづく？</span><small>間違えたら終わり　ベスト <span id="ch-bs">0</span>問</small></button><button id="ch-go-t"><b>タイムアタック</b><span class="big2">3分間</span><small>何問正解できるか　ベスト <span id="ch-bt">0</span>問</small></button></div>
-<p class="src" style="margin:0">第117〜120回の全問から、ランダムに出題します。解説は出ません。<br>終わると最高記録が自動でランキング（ホームの「みんなの進捗」、誰でも見られます）に載ります。ホームで名前を入れていない人は「<span id="ch-gn">ゲスト</span>」の名前で載り、あとで名前を入れるとその名前に変わります。</p>
+<p class="src" style="margin:0">第117〜120回の全問から、ランダムに出題します。解説は出ません。<br>終わると最高記録が自動でランキング（ホームの「みんなの進捗」、誰でも見られます）に載ります。<span id="ch-gn"></span></p>
 </section>
 <section class="card" id="ex-card" data-tab="exam">
 <h2>総合客観試験に挑戦</h2>
@@ -689,7 +689,7 @@ async function explShow(q){if(CH){if($('expl'))$('expl').textContent='';return}
 // ---- チャレンジ（連続正解・タイムアタック） ----
 const CHK='kokushi-chal',TA_SEC=180;let CH=null,chT=null;
 const chBest=()=>{try{return JSON.parse(localStorage.getItem(CHK))||{s:0,t:0}}catch(e){return{s:0,t:0}}};
-function chLobby(){if($('ch-gn'))$('ch-gn').textContent=kqGet('kq-name')||kqGuest();const b=chBest();$('ch-bs').textContent=b.s||0;$('ch-bt').textContent=b.t||0}
+function chLobby(){if($('ch-gn')){const nm=kqGet('kq-name');$('ch-gn').textContent=nm?'あなたは「'+nm+'」の名前で載ります。':'あなたは「'+kqGuest()+'」の名前で載ります。ホームで名前を入れると変わります。'}const b=chBest();$('ch-bs').textContent=b.s||0;$('ch-bt').textContent=b.t||0}
 function chStart(type){const pool=shuffle(ALL.filter(q=>counted(q)));CH={type,n:0,ok:0,end:type==='t'?Date.now()+TA_SEC*1000:0};$('chres').hidden=true;$('chbar').hidden=false;$('actbtns').hidden=true;clearInterval(chT);if(type==='t')chT=setInterval(chTick,250);chBar();startSet(pool)}
 function chBar(){if(!CH)return;if(CH.type==='s'){$('ch-t').textContent=CH.ok+'問';$('ch-s').textContent='連続正解中'}else{const r=Math.max(0,CH.end-Date.now());$('ch-t').textContent=Math.floor(r/60000)+':'+String(Math.floor(r/1000)%60).padStart(2,'0');$('ch-s').textContent='正解 '+CH.ok+'問 ／ '+CH.n+'問'}}
 function chTick(){if(!CH)return;chBar();if(Date.now()>=CH.end)chEnd()}
