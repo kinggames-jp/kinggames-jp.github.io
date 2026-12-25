@@ -149,6 +149,8 @@ dialog img{max-width:96vw;max-height:94vh;display:block;background:#fff}
 .fb{margin:16px 0 0;border:1px solid var(--line);border-radius:12px;padding:10px 12px}.fb summary{cursor:pointer;font-size:14px;color:var(--mute)}.fb textarea,#idea-card textarea{width:100%;margin-top:8px;font:16px/1.5 inherit;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
 
 a.btn{text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+
+.sybox{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}.sybox input{min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:16px;flex:1;min-width:8em;background:var(--card);color:var(--ink)}
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=M+PLUS+1p:wght@800;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=M+PLUS+1p:wght@800;900&display=swap" rel="stylesheet"></noscript>
 <style>
@@ -239,6 +241,11 @@ sp.addEventListener('click',hide);setTimeout(hide,1400)})();</script>
 <div id="me-form" hidden><div class="row" style="margin-top:8px"><input id="me-in" maxlength="10" placeholder="ニックネーム（10文字まで）" aria-label="名前" style="min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:10px;font:inherit;flex:1;min-width:0"><button class="btn pri" id="me-save">保存</button></div>
 <p class="src" style="margin:6px 0 0">名前を入れると、下の「みんなの進捗」（このページを見た誰でも見られる一覧）に、名前と解答数・正答率が載ります。名前を入れなくても問題は解けます。</p><p style="margin:6px 0 0"><button class="btn" id="me-off" hidden>名前を消して一覧から外す</button></p></div>
 <p class="src" id="me-msg" style="margin:4px 0 0"></p>
+<div id="sy-box" class="sybox"><div class="lab">パソコンとスマホで記録を合わせる</div><p class="src" id="sy-st" style="margin:0 0 8px"></p>
+<div class="row" id="sy-btns"><button class="btn" id="sy-new">この端末の記録をほかの端末でも使う</button><button class="btn" id="sy-join">ほかの端末の記録をここで使う</button></div>
+<div class="row" id="sy-on" hidden><button class="btn" id="sy-now">今すぐ合わせる</button><button class="btn" id="sy-pin">暗証番号を変える</button><button class="btn" id="sy-off">この端末の同期をやめる</button></div>
+<form id="sy-f" hidden style="margin-top:8px"><p class="src" id="sy-fh" style="margin:0 0 6px"></p><div class="row"><input id="sy-nm" maxlength="10" placeholder="名前" aria-label="名前" autocomplete="username"><input id="sy-pw" type="password" inputmode="numeric" maxlength="12" placeholder="暗証番号（6〜12桁の数字）" aria-label="暗証番号" autocomplete="current-password"><button class="btn pri" id="sy-go">OK</button><button class="btn" type="button" id="sy-x">やめる</button></div></form>
+<p class="src" id="sy-msg" role="status" style="margin:6px 0 0"></p></div>
 <div class="lab">あなたの進捗（第117〜120回）</div>
 <div class="mest"><div><b id="me-n">0</b><small> / <span id="me-tot">1595</span>問</small><span>解答</span></div><div><b id="me-r">—</b><span>正答率</span></div><div><b id="me-w" style="color:var(--ng)">0</b><span>要復習</span></div></div>
 <div class="mebar"><i id="me-bar"></i></div>
@@ -519,7 +526,7 @@ function result(){
 $('s-retry').onclick=()=>startSet(session.filter(s=>!s.ok).map(s=>QI[s.key]));
 $('s-home').onclick=()=>view('lobby');
 $('s-list').onclick=e=>{const b=e.target.closest('button');if(!b)return;const arr=session.map(s=>QI[s.key]);list=arr;idx=arr.findIndex(q=>q.key===b.dataset.id);view('quiz');show()};
-$('b-mark').onclick=()=>{const q=list[idx];if(bm[q.key])delete bm[q.key];else bm[q.key]=1;save();$('b-mark').setAttribute('aria-pressed',!!bm[q.key]);$('b-mark').textContent=bm[q.key]?'★':'☆'};
+$('b-mark').onclick=()=>{const q=list[idx];if(bm[q.key])delete bm[q.key];else bm[q.key]=1;syBm(q.key,!!bm[q.key]);save();push();$('b-mark').setAttribute('aria-pressed',!!bm[q.key]);$('b-mark').textContent=bm[q.key]?'★':'☆'};
 $('art').addEventListener('click',e=>{
   const b=e.target.closest('.ch button');if(b){toggle(b.dataset.l);return}
   const im=e.target.closest('.figs img,.tbl');if(im){$('zimg').src=im.src;$('zoom').showModal()}
@@ -528,7 +535,7 @@ $('zoom').addEventListener('click',()=>$('zoom').close());
 $('go').onclick=next;$('next').onclick=next;$('prev').onclick=prev;
 $('b-back').onclick=()=>view('lobby');$('home-link').onclick=()=>view('lobby');
 sndUI();$('snd').onclick=()=>{snd=!snd;try{localStorage.setItem('kokushi120-snd',snd?'1':'0')}catch(e){}sndUI()};
-$('reset').onclick=()=>{const b=$('reset');if(b.dataset.c){rec={};bm={};save();push();delete b.dataset.c;b.textContent='自分の記録を消す';lobby()}else{b.dataset.c=1;b.textContent='もう一度押すと全記録を消します'}};
+$('reset').onclick=()=>{const b=$('reset');if(b.dataset.c){rec={};bm={};try{localStorage.setItem('kq-rt',String(Date.now()));localStorage.removeItem('kq-bmt')}catch(e){}save();push();delete b.dataset.c;b.textContent='自分の記録を消す';lobby()}else{b.dataset.c=1;b.textContent='もう一度押すと全記録を消します'}};
 addEventListener('keydown',e=>{
   if($('quiz').hidden||$('zoom').open)return;
   if(e.target.tagName==='INPUT'&&e.key!=='Enter')return;if(e.target.tagName==='SELECT')return;
@@ -622,20 +629,52 @@ function kqDraw(){const cur=KQD[KB];kqList=kqFix(cur?cur.top:[]);kqPlot();const 
   if(mine&&mine.name===me&&v>0&&!L.some(x=>x.name===me)){let rkt;const pl=KB==='n'&&KQD.n&&KQD.n.plot;if(pl&&pl.length<300)rkt=(pl.filter(x=>x.name!==me&&(x.n>v||x.n===v&&x.ok>mine.ok)).length+1)+'位';else if(pl&&v>=pl[pl.length-1].n)rkt=(pl.filter(x=>x.name!==me&&x.n>v).length+1)+'位';else rkt=(KB==='n'?(pl?pl.length:L.length):L.length)+'位より下';
     const tr=document.createElement('tr');tr.className='me';[rkt,mine.name,KB==='n'?String(v):v+'問',KB==='n'?(v?Math.round(mine.ok/v*100)+'%':'—'):String(mine.n)].forEach(t=>{const td=document.createElement('td');td.textContent=t;tr.appendChild(td)});tb.appendChild(tr)}}
 $('kb-f').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('kb-f').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));KB=b.dataset.v;kqDraw();kqLoad()};
-function kqUi(){if(!PUB){kqClaudeUi();try{chLobby()}catch(e){}return}const nm=kqGet('kq-name');try{chLobby()}catch(e){}$('me-name').textContent=nm||'未設定';$('me-edit').textContent=nm?'名前を変える':'名前を入れる';$('me-off').hidden=!nm;$('rk-msg').textContent=nm?'あなたは「'+nm+'」として載っています。解くたびに自動で反映されます。':'ホームの上で名前を入れると、この一覧に載ります。'}
+// ---- パソコンとスマホで記録を合わせる（名前＋暗証番号） ----
+function syBm(k,on){const t=kqJ('kq-bmt')||{};t[k]=on?Date.now():-Date.now();try{localStorage.setItem('kq-bmt',JSON.stringify(t))}catch(e){}}
+function sdLocal(){const t=kqJ('kq-bmt')||{},b={};for(const k in t)b[k]=t[k];for(const k in bm)if(!(k in b))b[k]=1;return{r:rec,b,rt:Number(kqGet('kq-rt'))||0}}
+function sdApply(sd){const rt=Math.max(sd.rt||0,Number(kqGet('kq-rt'))||0),R={};
+  for(const X of [sd.r||{},rec])for(const k in X){const v=X[k];if(!v||(v.t||0)<=rt)continue;const w=R[k];if(!w)R[k]=Object.assign({},v);else{const m=Math.max(w.m||0,v.m||0);if((v.t||0)>(w.t||0))R[k]=Object.assign({},v);R[k].m=m}}
+  const t=kqJ('kq-bmt')||{};for(const k in bm)if(!(k in t))t[k]=1;for(const k in sd.b||{}){const v=sd.b[k];if(!t[k]||Math.abs(v)>Math.abs(t[k]))t[k]=v}
+  const B={};for(const k in t)if(Math.abs(t[k])>rt||t[k]===1&&!rt)if(t[k]>0)B[k]=1;
+  rec=R;bm=B;try{localStorage.setItem('kq-bmt',JSON.stringify(t));if(rt)localStorage.setItem('kq-rt',String(rt))}catch(e){}save();try{localStorage.setItem('kq-sync-t',String(Date.now()))}catch(e){}
+  if(!$('lobby').hidden)lobby()}
+let syMode='';
+function syUi(){const box=$('sy-box');if(!box)return;box.hidden=!PUB;if(!PUB)return;const on=!!kqGet('kq-sync'),nm=kqGet('kq-name');
+  $('sy-btns').hidden=on;$('sy-on').hidden=!on;
+  const t=Number(kqGet('kq-sync-t'));
+  $('sy-st').textContent=on?'同期中です。同じ名前の端末どうしで、解いた問題・正誤・★が自動で合わさります。'+(t?'（最後に合わせた時刻 '+new Date(t).toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'})+'）':''):'1台目の端末で暗証番号を決め、2台目で同じ名前と暗証番号を入れると、記録が同じになります。メール登録はいりません。';
+  $('sy-new').disabled=!nm;$('sy-new').title=nm?'':'先に上で名前を入れてください'}
+function syOpen(m){syMode=m;$('sy-f').hidden=false;$('sy-msg').textContent='';$('sy-pw').value='';$('sy-nm').hidden=m!=='join';$('sy-nm').value=m==='join'?(kqGet('kq-name')||''):'';
+  $('sy-fh').textContent=m==='join'?'1台目の端末で決めた名前と暗証番号を入れてください。この端末の記録も合わせて残ります。':'暗証番号を決めてください（6〜12桁の数字）。2台目の端末で、名前「'+kqGet('kq-name')+'」とこの暗証番号を入れます。名前は全員に見えるので、誕生日など推測されやすい数字は避けてください。';
+  (m==='join'?$('sy-nm'):$('sy-pw')).focus()}
+async function syCall(body){const{r,d}=await kqPost(Object.assign({token:kqTok()},body));return{r,d}}
+const syErr=d=>({nomatch:'名前か暗証番号がちがいます。',locked:'まちがいが続いたため、'+(d.until?new Date(d.until).toLocaleString('ja-JP',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})+'まで':'しばらく')+'試せません。',ipmany:'今日はこれ以上試せません。また明日お願いします。',pinlen:'暗証番号は6〜12桁の数字にしてください。',weak:'同じ数字の並びや 123456 のような番号は使えません。',value:'名前と、6〜12桁の数字の暗証番号を入れてください。',self:'この端末が、その名前の1台目の端末です。',noname:'名前がまだ一覧に届いていません。1分ほど待ってからもう一度押してください。',notowner:'暗証番号は、最初に決めた端末で変えられます。'}[d.error]||'今は同期できませんでした。時間をおいてもう一度試してください。');
+$('sy-new').onclick=()=>syOpen('set');$('sy-join').onclick=()=>syOpen('join');$('sy-pin').onclick=()=>syOpen('set');$('sy-x').onclick=()=>{$('sy-f').hidden=true};
+$('sy-f').onsubmit=async e=>{e.preventDefault();const pin=($('sy-pw').value||'').trim(),msg=$('sy-msg');if(!/^\d{6,12}$/.test(pin)){msg.textContent='暗証番号は6〜12桁の数字にしてください。';return}
+  if(!ALLREADY){msg.textContent='問題を読み込んでいます。少し待ってからもう一度押してください。';return}
+  $('sy-go').disabled=true;msg.textContent='つないでいます…';
+  try{if(syMode==='join'){const nm=($('sy-nm').value||'').trim();if(!nm){msg.textContent='名前を入れてください。';$('sy-go').disabled=false;return}
+      const old=kqGet('kq-name');const{r,d}=await syCall({sync:'join',name:nm,pin,sd:sdLocal()});
+      if(r.ok){if(old&&old!==d.name)kqGone(old);try{localStorage.removeItem('kq-mine')}catch(e){}kqSet('kq-name',d.name);kqSet('kq-sync','1');sdApply(d.sd);$('sy-f').hidden=true;kqUi();msg.textContent='つながりました。記録を合わせました。';KQD.n=null;kqLoad()}else msg.textContent=syErr(d)}
+    else{const{r,d}=await syCall({sync:'set',pin,sd:sdLocal()});if(r.ok){kqSet('kq-sync','1');sdApply(d.sd);$('sy-f').hidden=true;syUi();msg.textContent='暗証番号を決めました。2台目の端末で「ほかの端末の記録をここで使う」を押し、名前「'+d.name+'」とこの暗証番号を入れてください。'}else{msg.textContent=syErr(d);if(d.error==='noname'){kqLast=0;kqSync()}}}}
+  catch(e){msg.textContent='通信できませんでした。電波のよいところでもう一度試してください。'}
+  $('sy-pw').value='';$('sy-go').disabled=false};
+$('sy-now').onclick=()=>{$('sy-msg').textContent='合わせています…';kqLast=0;kqSend(false).then(()=>{syUi();$('sy-msg').textContent='合わせました。'})};
+$('sy-off').onclick=async()=>{try{const{r}=await syCall({sync:'off'});if(r.ok){kqSet('kq-sync','');syUi();$('sy-msg').textContent='この端末の同期をやめました。この端末の記録はそのまま残ります。'}else $('sy-msg').textContent='やめられませんでした。もう一度押してください。'}catch(e){$('sy-msg').textContent='通信できませんでした。'}};
+function kqUi(){syUi();if(!PUB){kqClaudeUi();try{chLobby()}catch(e){}return}const nm=kqGet('kq-name');try{chLobby()}catch(e){}$('me-name').textContent=nm||'未設定';$('me-edit').textContent=nm?'名前を変える':'名前を入れる';$('me-off').hidden=!nm;$('rk-msg').textContent=nm?'あなたは「'+nm+'」として載っています。解くたびに自動で反映されます。':'ホームの上で名前を入れると、この一覧に載ります。'}
 async function kqLoad(){if(!PUB){kqUi();return}kqUi();const v=KB;if(KQD[v]&&Date.now()-KQD[v].at<60000){kqDraw();return}
   try{const r=await fetch(KQ+'?view='+v);const d=await r.json();if(!r.ok)throw 0;
     if(d.top)KQD[v]={top:d.top,plot:d.plot||null,at:Date.now()};else{for(const k of ['n','s','ta'])KQD[k]={top:d.list||[],plot:d.list||[],at:Date.now()}}
     kqDraw();if(v!=='n'&&!KQD.n){const r2=await fetch(KQ+'?view=n').catch(()=>null);if(r2&&r2.ok){const d2=await r2.json();KQD.n={top:d2.top||d2.list||[],plot:d2.plot||d2.list||[],at:Date.now()};kqDraw()}}
   }catch(e){if(KQD[v]){kqDraw();return}$('rk-list').innerHTML='<tr><td colspan="4">読み込めませんでした（準備中か、電波が弱いかもしれません）。</td></tr>'}}
-let kqT=null,kqLast=0,kqBusy=false,kqRetry=false;const KQ_GAP=180000;
+let kqT=null,kqLast=0,kqBusy=false,kqRetry=false,kqRen=false;const KQ_GAP=180000;
 async function kqPost(body,msg){const r=await fetch(KQ,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),keepalive:true});const d=await r.json().catch(()=>({}));return{r,d}}
 const kqGuest=()=>'ゲスト'+String(parseInt(kqTok().slice(0,6),16)%10000).padStart(4,'0');
 const kqHasBest=()=>{const b=chBest();return (b.s||0)>0||(b.t||0)>0};
-async function kqSend(manual){if(!PUB)return;if(!ALLREADY){kqSync();return}const named=!!kqGet('kq-name');const nm=kqGet('kq-name')||(kqHasBest()?kqGuest():'');if(!nm||kqBusy)return;kqBusy=true;kqLast=Date.now();
-  try{const cb=chBest();const body=Object.assign({name:nm,token:kqTok(),s:cb.s||0,ta:cb.t||0},named?kqSum():{n:0,ok:0,by:{}});const{r,d}=await kqPost(body);
-    if(r.ok){const pm=kqJ('kq-mine');if(pm&&pm.name!==nm)kqGone(pm.name);const g=kqJ('kq-gone');if(g&&g.names.includes(nm)){g.names=g.names.filter(x=>x!==nm);try{localStorage.setItem('kq-gone',JSON.stringify(g))}catch(e){}}
-      const sv=d.row||(d.list||[]).find(x=>x.name===nm);try{localStorage.setItem('kq-mine',JSON.stringify({name:nm,n:body.n,ok:body.ok,by:body.by,s:sv?sv.s:body.s,ta:sv?sv.ta:body.ta,t:Date.now()}))}catch(e){}
+async function kqSend(manual){if(!PUB)return;if(!ALLREADY){kqSync();return}const named=!!kqGet('kq-name');let nm=kqGet('kq-name')||(kqHasBest()?kqGuest():'');if(!nm||kqBusy)return;kqBusy=true;kqLast=Date.now();
+  try{const cb=chBest();const body=Object.assign({name:nm,token:kqTok(),s:cb.s||0,ta:cb.t||0},named?kqSum():{n:0,ok:0,by:{}});if(named&&kqGet('kq-sync'))body.sd=sdLocal();if(kqRen){body.rename=true;kqRen=false}const{r,d}=await kqPost(body);
+    if(r.ok){if(d.sd)sdApply(d.sd);if(d.row&&named&&d.row.name!==nm){kqGone(nm);kqSet('kq-name',d.row.name);nm=d.row.name;kqUi()}const pm=kqJ('kq-mine');if(pm&&pm.name!==nm)kqGone(pm.name);const g=kqJ('kq-gone');if(g&&g.names.includes(nm)){g.names=g.names.filter(x=>x!==nm);try{localStorage.setItem('kq-gone',JSON.stringify(g))}catch(e){}}
+      const sv=d.row||(d.list||[]).find(x=>x.name===nm);try{localStorage.setItem('kq-mine',JSON.stringify({name:nm,n:sv&&d.sd?sv.n:body.n,ok:sv&&d.sd?sv.ok:body.ok,by:sv&&d.sd?sv.by:body.by,s:sv?sv.s:body.s,ta:sv?sv.ta:body.ta,t:Date.now()}))}catch(e){}
       kqDraw();if(manual){$('me-msg').textContent='保存しました。みんなの進捗に反映されています。';kqUi()}}
     else if(r.status===429||r.status>=500){kqSync()}
     else if(r.status===409&&named){kqSet('kq-name','');kqUi();$('me-form').hidden=false;$('me-msg').textContent='その名前は別の人が使っています。別の名前にしてください。'}
@@ -647,9 +686,9 @@ $('rk-send').onclick=()=>{const v=($('rk-name').value||'').trim();if(!v){$('rk-m
 $('rk-leave').onclick=async()=>{const nm=kqGet('kq-name');if(!nm)return;try{const{r,d}=await kqPost({name:nm,token:kqTok(),leave:true});if(r.ok){kqGone(nm);try{localStorage.removeItem('kq-mine')}catch(e){}kqSet('kq-name','');kqUi();kqDraw();$('rk-msg').textContent='参加をやめました。一覧から消えています。'}else $('rk-msg').textContent='やめられませんでした。もう一度押してください。'}catch(e){$('rk-msg').textContent='通信できませんでした。'}};
 
 $('me-edit').onclick=()=>{const f=$('me-form');f.hidden=!f.hidden;if(!f.hidden){$('me-in').value=kqGet('kq-name');$('me-in').focus()}};
-$('me-save').onclick=()=>{const v=($('me-in').value||'').trim();if(!v){$('me-msg').textContent='名前を入れてください。';return}if(v===kqGet('kq-name')){$('me-form').hidden=true;return}kqSet('kq-name',v);kqUi();$('me-form').hidden=true;$('me-msg').textContent='保存しています…';kqLast=0;kqSend(true)};
+$('me-save').onclick=()=>{const v=($('me-in').value||'').trim();if(!v){$('me-msg').textContent='名前を入れてください。';return}if(v===kqGet('kq-name')){$('me-form').hidden=true;return}kqSet('kq-name',v);kqRen=true;kqUi();$('me-form').hidden=true;$('me-msg').textContent='保存しています…';kqLast=0;kqSend(true)};
 $('me-in').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('me-save').click()}});
-$('me-off').onclick=async()=>{const nm=kqGet('kq-name');if(!nm)return;try{const{r,d}=await kqPost({name:nm,token:kqTok(),leave:true});if(r.ok){kqGone(nm);try{localStorage.removeItem('kq-mine')}catch(e){}kqSet('kq-name','');kqUi();kqDraw();$('me-form').hidden=true;$('me-msg').textContent='名前を消して、一覧から外しました。'}else $('me-msg').textContent='外せませんでした。もう一度押してください。'}catch(e){$('me-msg').textContent='通信できませんでした。'}};
+$('me-off').onclick=async()=>{const nm=kqGet('kq-name');if(!nm)return;try{const{r,d}=await kqPost({name:nm,token:kqTok(),leave:true});if(r.ok){kqGone(nm);try{localStorage.removeItem('kq-mine')}catch(e){}kqSet('kq-name','');kqSet('kq-sync','');kqUi();kqDraw();$('me-form').hidden=true;$('me-msg').textContent=d.ok?'名前を消して、一覧から外しました。':''}else $('me-msg').textContent='外せませんでした。もう一度押してください。'}catch(e){$('me-msg').textContent='通信できませんでした。'}};
 window.addEventListener('online',()=>{if(kqRetry){kqRetry=false;kqLast=0;kqSync()}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&kqT){clearTimeout(kqT);kqT=null;kqSend(false)}});
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.t==='home')kqLoad()});
@@ -918,7 +957,7 @@ const ldY=y=>fetch('data/'+y+'.json').then(r=>{if(!r.ok)throw 0;return r.json()}
 const Y0=(H0.match(/^(\d{3})-[A-F]\d{3}$/)||[])[1]||(/^[A-F]\d{3}$/.test(H0)?'120':(H0==='EXAM'?null:year));
 const ldP={};if(Y0&&YEARS.includes(Y0))ldP[Y0]=ldY(Y0);
 const first=Y0&&ldP[Y0]?ldP[Y0]:null;
-ALLP=(first||Promise.resolve()).catch(()=>{}).then(()=>Promise.all(YEARS.map(y=>ldP[y]||(ldP[y]=ldY(y))))).then(arrs=>{ALL=arrs.flat();ALLREADY=true;Q=ALL.filter(q=>q.year===year);if(!$('lobby').hidden)lobby()});
+ALLP=(first||Promise.resolve()).catch(()=>{}).then(()=>Promise.all(YEARS.map(y=>ldP[y]||(ldP[y]=ldY(y))))).then(arrs=>{ALL=arrs.flat();ALLREADY=true;Q=ALL.filter(q=>q.year===year);if(!$('lobby').hidden)lobby();try{if(PUB&&kqGet('kq-sync')&&kqGet('kq-name')){kqLast=0;kqSync()}}catch(e){}});
 (first?first.then(a=>{ALL=a}):ALLP).then(()=>{
   setTimeout(exwLoad,0);
   for(const k in rec)if(rec[k].m==null)rec[k].m=rec[k].ok?0:1;
