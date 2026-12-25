@@ -546,7 +546,7 @@ const Calc = (() => {
       ['着順', c(50 + (2.5 - y.avgRank) * 100), 0.35],
       ['トップ力', c(50 + (y.top - y.exp) * 250), 0.2],
       ['ラス回避', c(50 + (y.exp - y.last) * 250), 0.2],
-      ['稼ぐ力', c(50 + y.avgPt * 3), 0.2],
+      ['得点力', c(50 + y.avgPt * 3), 0.2],
       ['安定感', c(50 + (45 - y.sd) * 2.5), 0.05],
     ];
     const raw = sum(parts.map(p => p[1] * p[2]));
@@ -560,7 +560,7 @@ const Calc = (() => {
     const w = [...parts].sort((a, b) => a[1] - b[1])[0];
     const tip = {
       '着順': '2着・3着を1つ上げる終盤の順位判断が課題。', 'トップ力': 'トップが少なめ。2着で終わった半荘に、逆転を狙えた局がなかったか見直したい。',
-      'ラス回避': 'ラスが多め。持ち点が減った局の押し引きを見直したい。', '稼ぐ力': '着順のわりにptが伸びていない。打点か放銃点を見直したい。',
+      'ラス回避': 'ラスが多め。持ち点が減った局の押し引きを見直したい。', '得点力': '着順のわりにptが伸びていない。打点か放銃点を見直したい。',
       '安定感': '浮き沈みが大きい。大きく負けた半荘の内容を振り返りたい。',
     };
     if (w[1] < 50) notes.push(tip[w[0]]);
@@ -805,7 +805,7 @@ const STRONG = `<h3 style="margin-top:14px">強さ(ランキングの数字)</h3
 <table><thead><tr><th></th><th>1着</th><th>2着</th><th>3着</th><th>4着</th></tr></thead><tbody><tr><td>4人打ち</td><td>+30</td><td>+10</td><td>−10</td><td>−30</td></tr><tr><td>3人打ち</td><td>+30</td><td>0</td><td>−30</td><td></td></tr></tbody></table>
 <p style="margin-top:8px">これに(卓の平均−自分の強さ)÷40を足します。強い人が多い卓ほど得です。打つほど1回の増減は小さくなり、100半荘で8割、最小で2割です。</p><p class="sub" style="margin-top:6px">半荘ごとの結果がある記録だけで計算し、合計だけの記録は入りません。</p>`;
 const RULES = `<details><summary>評価の基準を見る</summary><p>5つの項目を0〜100点で出し、割合をかけて合計します。どれも50点が標準です。</p>
-<table class="stack2"><thead><tr><th>項目</th><th>割合</th><th>点の付け方</th></tr></thead><tbody>${[['着順', '35%', '平均2.50位で50点。0.1位良いごとに+10点'], ['トップ力', '20%', 'トップ率が標準なら50点。4%高いごとに+10点'], ['ラス回避', '20%', 'ラス率が標準なら50点。4%低いごとに+10点'], ['稼ぐ力', '20%', '1半荘の平均が±0ptで50点。1ptごとに+3点'], ['安定感', '5%', 'ptのばらつきが45で50点。小さいほど高い']].map(x => `<tr><td><b>${x[0]}</b></td><td>${x[1]}</td><td style="white-space:normal;text-align:left">${x[2]}</td></tr>`).join('')}</tbody></table>
+<table class="stack2"><thead><tr><th>項目</th><th>割合</th><th>点の付け方</th></tr></thead><tbody>${[['着順', '35%', '平均2.50位で50点。0.1位良いごとに+10点'], ['トップ力', '20%', 'トップ率が標準なら50点。4%高いごとに+10点'], ['ラス回避', '20%', 'ラス率が標準なら50点。4%低いごとに+10点'], ['得点力', '20%', '1半荘の平均が±0ptで50点。1ptごとに+3点'], ['安定感', '5%', 'ptのばらつきが45で50点。小さいほど高い']].map(x => `<tr><td><b>${x[0]}</b></td><td>${x[1]}</td><td style="white-space:normal;text-align:left">${x[2]}</td></tr>`).join('')}</tbody></table>
 <p class="sub" style="margin-top:8px">トップ率・ラス率の標準は、4人打ち25%、3人打ち33%。打った割合に合わせて決まります。</p>
 <h3 style="margin-top:14px">S〜Dの分け方</h3><table><thead><tr><th style="text-align:center">S</th><th>A</th><th>B</th><th>C</th><th>D</th></tr></thead><tbody><tr><td style="text-align:center">70〜</td><td>60〜69</td><td>50〜59</td><td>40〜49</td><td>〜39</td></tr></tbody></table>
 <p style="margin-top:8px">半荘が少ないうちは、まぐれで極端にならないように総合点を50点に寄せます。10半荘で実力の半分、40半荘で8割が反映されます。20半荘未満は参考値です。</p>
