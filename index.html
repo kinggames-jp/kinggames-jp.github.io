@@ -1186,10 +1186,10 @@ function drawJt() {
   ui.dlg.rows.forEach(x => x.bk = null);
   const d = ui.dlg, nicks = Object.keys(d.map), ids = often(Object.keys(players).filter(p => alive(p) && !p.startsWith('base-')));
   show(`<h2>${d.edit ? '結果の修正' : d.hand ? '結果の確認' : '読み取り結果'}</h2><p class="sub">${d.edit || d.hand ? '最終点数と、飛ばした人を直せます。' : '点数が写真と合っているか確認してください。'}ptは自動で計算します。</p>
-  ${!d.edit && !d.hand && nicks.length ? `<h3 style="margin-top:14px">ニックネームの照合</h3><p class="sub">誰なのかを選びます。一度選ぶと、次からは自動で入ります。</p>${nicks.map((n, i) => `<label class="two" style="align-items:center"><span style="overflow-wrap:anywhere">${esc(n)}</span><select data-nick="${i}"><option value="">選んでください</option><option value="new" ${d.map[n] === 'new' ? 'selected' : ''}>新しく登録</option>${ids.map(p => `<option value="${p}" ${d.map[n] === p ? 'selected' : ''}>${esc(name(p))}</option>`).join('')}</select></label>`).join('')}` : ''}
+  ${!d.edit && !d.hand && nicks.length ? `<h3 style="margin-top:14px">ニックネームの照合</h3><p class="sub">誰なのかを選びます。一度選ぶか登録すると、次からは自動で入ります。</p>${nicks.map((n, i) => `<label class="two" style="align-items:center"><span style="overflow-wrap:anywhere">${esc(n)}</span><select data-nick="${i}"><option value="">選んでください</option>${ids.map(p => `<option value="${p}" ${d.map[n] === p ? 'selected' : ''}>${esc(name(p))}</option>`).join('')}</select></label>${d.map[n] === 'new' ? `<div class="msg" style="margin-top:8px"><b style="overflow-wrap:anywhere">「${esc(n)}」さんを登録</b><div class="row" style="margin-top:8px;flex-wrap:nowrap"><input id="nn_${i}" data-reg="${i}" maxlength="20" autocomplete="off" placeholder="名字" aria-label="${esc(n)}さんの名字" value="${esc(d.nn?.[n] || '')}"><button class="main" data-a="jtReg" data-v="${i}" style="flex:none">登録する</button></div><p class="neg" id="nm_${i}" hidden></p><button data-a="jtNew" data-v="${i}" data-off="1" style="margin-top:8px">登録しないで一覧から選ぶ</button></div>` : d.map[n] ? '' : `<button data-a="jtNew" data-v="${i}" style="width:100%;margin-top:6px">＋ 一覧にいないので新しく登録</button>`}`).join('')}` : ''}
   <div class="row sp" style="margin-top:18px" ${d.edit || d.hand ? 'hidden' : ''}><h3>${d.rows.length}枚の結果</h3>${d.rows.length > 1 ? '<button data-a="jtRev">順番を逆にする</button>' : ''}</div>
   ${d.rows.map((x, i) => `<div class="jt ${x.skip ? 'skip' : ''}">${d.edit || d.hand ? '' : `<div class="row sp"><b>${i + 1}枚目</b>${x.ps.length ? `<button data-a="jtSkip" data-v="${i}">${x.skip ? '入れる' : '除く'}</button>` : ''}</div><img src="${x.url}" alt="${i + 1}枚目の写真" loading="lazy">`}
-  ${x.ps.length ? x.ps.map((y, j) => `<div class="jl"><span>${j + 1}着　${esc(y.nick)}</span><input id="j_${i}_${j}" inputmode="text" autocomplete="off" aria-label="${esc(y.nick)}の最終点数" value="${y.score}" ${x.skip ? 'disabled' : ''}><b id="jp_${i}_${j}"></b></div>`).join('') : '<p class="msg">終局画面として読み取れませんでした。</p>'}
+  ${x.ps.length ? x.ps.map((y, j) => `<div class="jl"><span>${j + 1}着　${esc(y.nick)}${!d.edit && !d.hand && players[d.map[y.nick]] && name(d.map[y.nick]) !== y.nick ? `<br><span class="sub">${esc(name(d.map[y.nick]))}</span>` : ''}</span><input id="j_${i}_${j}" inputmode="text" autocomplete="off" aria-label="${esc(y.nick)}の最終点数" value="${y.score}" ${x.skip ? 'disabled' : ''}><b id="jp_${i}_${j}"></b></div>`).join('') : '<p class="msg">終局画面として読み取れませんでした。</p>'}
   <div id="jb_${i}"></div><p class="sub" id="jm_${i}"></p></div>`).join('')}
   <p class="msg" id="err" hidden></p><div class="pad"><div class="foot">${d.edit ? '<button data-a="jtDel">削除</button>' : ''}<button data-a="shut">やめる</button><button class="main" id="jtSave" data-a="jtSave">記録する</button></div></div>`);
   checkJt();
@@ -1213,7 +1213,7 @@ function checkJt() {
     x.tl = down.filter(j => x.tb[j] && x.tb[j] !== 'none').map(j => [j, +x.tb[j]]);
     const v = sc.includes(null) ? null : Calc.jantama(sc, x.tl);
     x.ps.forEach((_, j) => { const b = $(`#jp_${i}_${j}`); b.textContent = v ? pt(v[j]) : ''; b.className = v ? cls(v[j]) : ''; });
-    const m = !v || sc.some(y => y % 100) ? '点数を百点単位の数字で入れてください' : sc.some((y, j) => j && y > sc[j - 1]) ? '点数が着順どおりに並んでいません' : x.ps.some(y => !d.map[y.nick]) ? '上の「ニックネームの照合」で誰なのかを選んでください' : new Set(who).size < n ? '同じ人が2回選ばれています' : down.some(j => !x.tb[j]) ? '飛ばした人を選んでください' : '';
+    const m = !v || sc.some(y => y % 100) ? '点数を百点単位の数字で入れてください' : sc.some((y, j) => j && y > sc[j - 1]) ? '点数が着順どおりに並んでいません' : x.ps.some(y => !d.map[y.nick]) ? '上の「ニックネームの照合」で誰なのかを選ぶか、新しく登録してください' : x.ps.some(y => d.map[y.nick] === 'new') ? '上で名字を入れて「登録する」を押してください' : new Set(who).size < n ? '同じ人が2回選ばれています' : down.some(j => !x.tb[j]) ? '飛ばした人を選んでください' : '';
     const off = n === 3 && tot !== 105000;
     m ? bad++ : ok++; el.textContent = m || (off ? `点数の合計が${tot.toLocaleString()}です。普段は105,000なので、写真と見比べてください` : 'ptの合計0。合っています'); el.className = m || off ? 'neg' : 'sub';
     x.sc = sc;
@@ -1228,10 +1228,8 @@ async function jtSave() {
   }
   const d = ui.dlg, use = d.rows.filter(x => !x.skip), nicks = [...new Set(use.flatMap(x => x.ps.map(y => y.nick)))], to = {};
   for (const n of nicks) {
-    let p = d.map[n];
-    if (p === 'new' && goneBy(n)) { p = goneBy(n); if (!await write('players/' + p, 'update', { ...BACK, jt: [...new Set([...(players[p].jt || []), n])] })) return false; d.map[n] = p; }
-    else if (p === 'new') { if (!freeName(n)) { err(`「${n}」という名前の人がすでにいます。上で選んでください`); return false; } p = uid(); if (!await write('players/' + p, 'set', { name: n, jt: [n], createdAt: Date.now() })) return false; d.map[n] = p; }
-    else if (!d.hand && !players[p]?.jt?.includes(n)) {
+    const p = d.map[n];
+    if (!d.hand && !players[p]?.jt?.includes(n)) {
       for (const q of Object.keys(players)) if (q !== p && players[q].jt?.includes(n)) await write('players/' + q, 'update', { jt: players[q].jt.filter(y => y !== n) });
       if (!await write('players/' + p, 'update', { jt: [...(players[p]?.jt || []), n] })) return false;
     }
@@ -1458,6 +1456,21 @@ const act = {
   },
   jtCancel() { jtStop?.abort(); shut(); },
   jtRank() { ui.kind = 'jt'; ui.view = 'rank'; scrollTo(0, 0); render(); },
+  jtNew(b) {
+    keepJt(); const i = b.dataset.v; ui.dlg.map[Object.keys(ui.dlg.map)[i]] = b.dataset.off ? '' : 'new'; markDup(); const y = dlg.scrollTop; drawJt(); dlg.scrollTop = y; $('#nn_' + i)?.focus();
+  },
+  // 読み取った名前の人をその場で登録し、雀魂の名前も結び付ける
+  async jtReg(b) {
+    const i = b.dataset.v, d = ui.dlg, nick = Object.keys(d.map)[i], n = $('#nn_' + i).value.trim(), no = t => { const e = $('#nm_' + i); e.textContent = t; e.hidden = false; $('#nn_' + i).focus(); }, old = goneBy(n);
+    if (!n) return no('名字を入れてください');
+    if (!old && !freeName(n)) return no(`「${n}」さんはもう登録されています。同じ人なら一覧から選んでください。別の人なら、下の名前も付けてください`);
+    b.disabled = true;
+    const p = old || uid(), x = { name: n, jt: [...new Set([...(players[old]?.jt || []), nick])] };
+    if (!await write('players/' + p, old ? 'update' : 'set', old ? { ...BACK, jt: x.jt } : { ...x, createdAt: Date.now() })) { b.disabled = false; return; }
+    players[p] = { ...players[p], ...x, ...(old ? BACK : {}) };
+    if (ui.dlg !== d) return;
+    keepJt(); d.map[nick] = p; markDup(); const y = dlg.scrollTop; drawJt(); dlg.scrollTop = y; toast(`${n}さんを登録しました`);
+  },
   jtRev() { keepJt(); ui.dlg.rows.reverse(); drawJt(); },
   jtSkip(b) { keepJt(); const x = ui.dlg.rows[b.dataset.v]; x.skip = !x.skip; x.auto = false; const y = dlg.scrollTop; drawJt(); dlg.scrollTop = y; },
   jtDel() { const { sid, gid } = ui.dlg.edit; ask('この半荘を削除しますか?', window.sanma ? '間違えたときは「変更の履歴」から戻せます。' : '元には戻せません。', '削除する', 'delG2', `data-s="${sid}" data-g="${gid}"`); },
@@ -1575,10 +1588,10 @@ const act = {
   },
 };
 const done = () => ui.dlg?.back ? act.plist() : shut();
-const keepJt = () => ui.dlg.rows.forEach((x, i) => x.ps.forEach((y, j) => { const v = val(`j_${i}_${j}`); if (v !== null) y.score = v; }));
+const keepJt = () => { document.querySelectorAll('[data-reg]').forEach(x => (ui.dlg.nn ||= {})[Object.keys(ui.dlg.map)[x.dataset.reg]] = x.value); ui.dlg.rows.forEach((x, i) => x.ps.forEach((y, j) => { const v = val(`j_${i}_${j}`); if (v !== null) y.score = v; })); };
 const keep = () => { const d = ui.dlg; if (d?.k === 'score') for (const p of d.seats) { const i = $('#s_' + p); if (i) d.v[p] = i.value; } };
 document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b && !b.disabled) act[b.dataset.a]?.(b); });
-document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('tr[data-a],.pl[data-a]')) e.target.click(); if (e.key === 'Enter' && e.target.matches('.num input')) { e.preventDefault(); const F = fields(); aim(F[(F.indexOf(e.target) + 1) % F.length]); } if (e.key === 'Enter' && e.target.id === 'newname') { e.preventDefault(); act.quick(); } if (e.key === 'Enter' && e.target.id === 'mename') { e.preventDefault(); $('[data-a=meAdd]').click(); } });
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('tr[data-a],.pl[data-a]')) e.target.click(); if (e.key === 'Enter' && e.target.matches('.num input')) { e.preventDefault(); const F = fields(); aim(F[(F.indexOf(e.target) + 1) % F.length]); } if (e.key === 'Enter' && e.target.id === 'newname') { e.preventDefault(); act.quick(); } if (e.key === 'Enter' && e.target.dataset?.reg) { e.preventDefault(); $(`[data-a=jtReg][data-v="${e.target.dataset.reg}"]`).click(); } if (e.key === 'Enter' && e.target.id === 'mename') { e.preventDefault(); $('[data-a=meAdd]').click(); } });
 document.addEventListener('input', e => { const t = e.target; if (t.id === 'rate0') { ui.rate = t.value; $('#rate0h').textContent = rateHint(t.value); } if (t.id === 'chip0') ui.chip = t.value; if (t.id === 'rate') $('#rateh').textContent = rateHint(t.value); });
 dlg.addEventListener('input', () => { if (ui.dlg) ui.dlg.fresh = false; if (ui.dlg?.k === 'score' && $('#prev')) { keep(); typing.put(); preview(); } if (ui.dlg?.k === 'chips') chipSum(); if (ui.dlg?.k === 'jt') checkJt(); });
 document.addEventListener('change', e => {
