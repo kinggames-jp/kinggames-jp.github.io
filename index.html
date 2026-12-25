@@ -9,7 +9,8 @@
 <link rel="apple-touch-icon" href="/icon-180.png">
 <title>三麻スコア帳</title>
 <meta name="claude:search" content="三人麻雀(サンマ)の点数と成績を記録するアプリ。3つの卓を同時に開き、半荘ごとのウマ込みのptを入れるとチップとレートで精算し、平均着順やグラフ、個人評価を見て、結果を画像にでき、雀魂の終局画面の写真からも集計できる。緑の卓と牌の見た目。麻雀スコア表、成績管理、mahjong score tracker。">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yuji+Boku&text=%E4%B8%80%E4%BA%8C%E4%B8%89%E5%9B%9B%E4%BA%94%E5%85%AD%E4%B8%83%E5%85%AB%E4%B9%9D%E8%90%AC%E9%AD%82&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&text=KINGAMES%20&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0b1f1a);--ink:light-dark(#12211c,#eef5f1);--sub:light-dark(#52635c,#a5b8b0);--line:light-dark(#d9e0dc,#28443b);--felt:light-dark(#0e5141,#0a3a2f);--soft:light-dark(#eff3f1,#143029);--red:light-dark(#c81e2c,#ff7a80);--btn:#c81e2c;
@@ -30,6 +31,26 @@ input,select{height:46px;width:100%;border:1px solid var(--line);border-radius:8
 table{border-collapse:collapse;width:100%;font-size:15px}th{font-size:13px;color:var(--sub);font-weight:700}th,td{padding:10px 8px;text-align:center;border-bottom:1px solid var(--line);white-space:nowrap}
 th:first-child,td:first-child{text-align:left}.sc th,.sc td{text-align:center!important}tr[data-a]{cursor:pointer}tfoot td{font-weight:900}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* 卓の緑・牌・金 */
+:root{--felt0:light-dark(#176a55,#0e3b30);--felt1:light-dark(#0c4838,#061f19);--gold:#f2c94c;--back:light-dark(#dba63a,#8a6420);--bg:light-dark(#fffdf6,#10261f);--line:light-dark(#e2dccb,#2b473e);--soft:light-dark(#f4efe1,#1a352c);--disp:"Dela Gothic One","Zen Kaku Gothic New","Hiragino Sans",sans-serif;--jt:linear-gradient(120deg,#241245,#5b1f63 58%,#9a3158)}
+html{background:var(--felt1)}
+body{background:none;color:#fff}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:repeating-linear-gradient(45deg,#ffffff09 0 1px,transparent 1px 3px),repeating-linear-gradient(-45deg,#0000000f 0 1px,transparent 1px 3px),radial-gradient(120% 70% at 50% 18%,var(--felt0),var(--felt1))}
+h1,.disp{font-family:var(--disp);font-weight:400}.disp{letter-spacing:.02em;font-size:23px}
+button,input,select,textarea{color:var(--ink)}button{border-radius:10px}
+button.main{color:#fff;box-shadow:0 3px 0 #8a111d}button.gold{background:linear-gradient(#ffe391,#e6ab33);border-color:#f7d772;color:#2b1a00;box-shadow:0 3px 0 #93640f}
+button.main:active,button.gold:active{transform:translateY(2px);box-shadow:0 1px 0 #0006}
+button.bare{background:#ffffff14;border-color:#ffffff4d;color:#fff}
+main .sub{color:#cfe3db}main .neg{color:#ffb0b0}
+main section,.msg,dialog{background:var(--bg);color:var(--ink)}
+main section .sub,main .msg .sub,main button .sub{color:var(--sub)}main section .neg{color:var(--red)}
+main section{border-radius:14px;padding:16px 14px;margin-top:16px;box-shadow:0 4px 0 var(--back),0 9px 16px #0005}
+section .msg{background:var(--soft)}
+svg.ic{display:inline-block;width:24px;height:24px;flex:none;overflow:visible}
+.w>.seg button[aria-pressed=true],.w>div>.seg button[aria-pressed=true]{background:linear-gradient(#ffe391,#e6ab33);border-color:#f7d772;color:#2b1a00}
+.grade .tile{outline:1px solid var(--line)}#toast{border:1px solid #d9a63a;box-shadow:0 6px 16px #0007}
+@media(max-width:350px){.pl,.pl.top{grid-template-columns:36px minmax(3.3em,auto) 1fr;gap:9px}.pl.top{grid-template-columns:44px minmax(2.7em,auto) 1fr}.pl.top b{font-size:22px}.pl .v{font-size:24px}.filt,.acts button,.card button{font-size:14px}.num.s{grid-template-columns:minmax(2.2em,1fr) 44px 78px 62px}}
+.acts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.acts button{padding-inline:4px;white-space:nowrap}
 </style></head><body>
 <div id="splash" aria-label="KING GAMES"><div class="spIn"><div class="spWrap"><div class="spRays"></div><svg class="spCr" viewBox="-14 -8 228 168" aria-hidden="true"><defs>
 <mask id="cM"><rect x="-14" y="-8" width="228" height="168" fill="#fff"/><circle cx="100" cy="96" r="9" fill="#000"/><circle cx="58" cy="102" r="6" fill="#000"/><circle cx="142" cy="102" r="6" fill="#000"/></mask>
@@ -97,25 +118,38 @@ th:first-child,td:first-child{text-align:left}.sc th,.sc td{text-align:center!im
 })();</script>
 
 <style>
-header{background:var(--felt);color:#fff}header .w{padding-block:16px 0}.locked header .w{padding-bottom:16px}header h1{font-size:19px;font-weight:900}
-#net{font-size:13px;opacity:.9}#lob{background:#fff;color:#12211c;border-color:#fff;padding:6px 14px;min-height:44px}header h1{white-space:nowrap}
-.card{border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:10px;text-align:left}.card.live{border:2px solid var(--c2)}.card button{margin-top:10px!important;width:100%}.card .names{overflow-wrap:anywhere;margin-top:4px}.badge{font-size:13px;font-weight:700;padding:3px 10px;border-radius:99px;background:var(--soft)}.live .badge{background:var(--felt);color:#fff}.cards{max-width:460px;margin:22px auto 0}
+header{background:linear-gradient(#0a3d30,#08342a);color:#fff;border-bottom:1px solid #d9a63a88}header .w{padding-block:16px 0}.locked header .w{padding-bottom:16px}header h1{font-size:18px;display:flex;align-items:center;gap:8px;color:#ffe9a8}header h1 .ic{width:26px;height:22px;color:var(--gold)}
+#net{font-size:13px;opacity:.9}#lob{background:#ffffff14;color:#fff;border-color:#ffffff4d;padding:6px 14px;min-height:44px}header h1{white-space:nowrap}
+.tbls{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.card{border-radius:14px;border:3px solid #8b5a2b;outline:1px solid #3c2410;background:radial-gradient(circle at 50% 30%,#23836a,#0f5544);padding:12px 8px 10px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px;box-shadow:0 5px 0 #4a2d13,0 10px 14px #0005;color:#fff}
+.card.live{border-color:var(--gold);box-shadow:0 5px 0 #93640f,0 0 18px #f2c94c66}
+.card h3{font:400 18px/1.2 var(--disp);margin-top:6px}.card .st{font-size:13px;color:#d5e9e1}.card.live .st{color:var(--gold);font-weight:700}.card .names{font-size:13px;line-height:1.4;overflow-wrap:anywhere}
+.card button{width:100%;padding:6px 2px;margin-top:auto}.card button+button{margin-top:6px}
+.jtc{position:relative;overflow:hidden;margin-top:18px;border-radius:14px;padding:16px 14px;background:var(--jt);border:2px solid var(--gold);box-shadow:0 5px 0 #3a1230,0 10px 16px #0006;display:grid;grid-template-columns:auto 1fr;gap:4px 14px;align-items:center;color:#fff}
+.jtc::after,.board.jtx::after{content:"";position:absolute;right:-34px;top:-34px;width:150px;height:150px;border-radius:50%;border:14px solid #ffffff12;box-shadow:0 0 0 12px #ffffff0a;pointer-events:none}
+.jtc h3{font:400 22px/1.25 var(--disp)}.jtc p{font-size:14px;color:#f3dcea}.jtc .row{grid-column:1/-1;margin-top:10px;position:relative;z-index:1}.jtc .row button{flex:1}
+main .jtc .sub,main .jtx .sub,.board.jtx .pl .v small{color:#f3dcea}
+.crown{color:var(--gold)}
 .tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:14px}
+.tabs button.jtab{background:#7a2a63}.tabs button.jtab[aria-selected=true]{background:var(--jt);color:#fff}
 .tabs button{border:0;border-radius:10px 10px 0 0;background:#ffffff1f;color:#fff;padding:8px 6px;line-height:1.3}
-.tabs button small{display:block;font-weight:500;font-size:13px}.tabs button[aria-selected=true]{background:var(--bg);color:var(--ink)}
-.board{background:var(--felt);color:#fff;padding-block:18px 22px}.board .sub{color:#cfe3db}
+.tabs button small{display:block;font-weight:500;font-size:13px}.tabs button:not(.jtab)[aria-selected=true]{background:linear-gradient(#ffe391,#e6ab33);color:#2b1a00}
+.board{position:relative;color:#fff;padding-block:18px 22px}.board.jtx{background:var(--jt);overflow:hidden;border-bottom:2px solid var(--gold)}.board .sub{color:#cfe3db}
 .pl{display:grid;grid-template-columns:42px 1fr auto;gap:12px;align-items:center;padding:9px 0;border-bottom:1px solid #ffffff26}
 .pl:last-child{border:0}.pl b{font-size:19px;font-weight:900;overflow-wrap:anywhere}.pl .v{font-size:27px;font-weight:900;text-align:right;line-height:1.15}.pl .v small{display:block;font-size:13px;font-weight:500;color:#cfe3db}
 .board .neg{color:#ffb0b0}
-.tile{width:36px;height:48px;border-radius:5px;background:#fffdf4;color:#15241f;display:grid;place-content:center;text-align:center;font-weight:900;font-size:19px;line-height:1.05;box-shadow:0 5px 0 #e2a52b,0 7px 4px #0005}
-.tile i{font-style:normal;color:#c81e2c;font-size:15px}
+.pl.top{position:relative;grid-template-columns:52px 1fr auto;margin:6px -6px 8px;padding:16px 12px 14px;border:0;border-radius:14px;background:linear-gradient(105deg,#b77d17,#f0c550 45%,#ffeaa6 62%,#e0a631);color:#241600;box-shadow:0 4px 0 #7d540c,0 10px 18px #0005}
+.pl.top b{font-size:25px}.pl.top .v{font-size:32px;color:#241600}.board .pl.top .v small{color:#3d2a06;font-weight:700}.pl.top .v.neg{color:#8f0f1b}
+.pl.top .tile{width:44px;height:58px;font-size:24px;box-shadow:0 5px 0 #1a7a5e,0 8px 5px #0006}.pl.top .tile i{font-size:19px}.pl.top .crown{position:absolute;left:14px;top:-15px;width:36px;height:27px;color:#fff3c4;filter:drop-shadow(0 2px 0 #7d540c);transform:rotate(-9deg)}
+.tile{width:36px;height:48px;border-radius:5px;background:#fffdf4;color:#15241f;display:grid;place-content:center;text-align:center;font:400 21px/1 "Yuji Boku","Noto Serif CJK JP","Hiragino Mincho ProN",serif;font-weight:700;box-shadow:0 5px 0 #1a7a5e,0 5px 0 1px #0b3a2c,0 9px 5px #0005}.tile svg{width:28px;height:38px}.tile{flex:none}.tile.n{font:900 19px/1 "Zen Kaku Gothic New",sans-serif}.tile.big{width:50px;height:66px;font-size:32px}.tile.big svg{width:38px;height:52px}.tile.kon{color:#c81e2c}
+.tile i{font-style:normal;color:#c81e2c;font-size:17px}
 .empty{text-align:center;padding-block:22px}.empty .tiles{display:flex;justify-content:center;gap:5px;margin-bottom:20px}.empty h2{margin-bottom:6px}.empty button{margin-top:18px;min-width:200px} .jt{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:10px}.jt img{width:100%;max-height:190px;object-fit:contain;background:#000;border-radius:6px;margin-block:8px}.jt.skip>:not(.row):not(p){opacity:.4}.jl{display:grid;grid-template-columns:minmax(0,1fr) 92px 62px;gap:8px;align-items:center;margin-top:6px;font-weight:700}.jl>span:first-child{overflow-wrap:anywhere}.jl input{text-align:right;font-weight:900;padding:0 8px}.jl b{text-align:right}
-.sets{max-width:460px;margin:18px auto 0;text-align:left}.empty .sets button{margin-top:0;min-width:0}.set{display:flex;gap:6px;margin-top:8px}.set button[role=radio]{flex:1;text-align:left;display:grid;grid-template-columns:22px 1fr;column-gap:10px;align-items:center;padding:9px 12px}.set button[role=radio]::before{content:"";box-sizing:border-box;grid-row:span 2;width:20px;height:20px;border-radius:50%;border:2px solid var(--sub)}.set button[aria-checked=true]{border-color:var(--c2);box-shadow:inset 0 0 0 1px var(--c2);background:var(--soft)}.set button[aria-checked=true]::before{border:6px solid var(--c2)}.set span{overflow-wrap:anywhere;font-weight:500}
+.sets{text-align:left}.empty .sets button{margin-top:0;min-width:0}.set{display:flex;gap:6px;margin-top:8px}.set button[role=radio]{flex:1;text-align:left;display:grid;grid-template-columns:22px 1fr;column-gap:10px;align-items:center;padding:9px 12px}.set button[role=radio]::before{content:"";box-sizing:border-box;grid-row:span 2;width:20px;height:20px;border-radius:50%;border:2px solid var(--sub)}.set button[aria-checked=true]{border-color:var(--c2);box-shadow:inset 0 0 0 1px var(--c2);background:var(--soft)}.set button[aria-checked=true]::before{border:6px solid var(--c2)}.set span{overflow-wrap:anywhere;font-weight:500}
 .locked nav,.locked #tabs,.locked #lob,.locked #net{display:none}
-nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);z-index:5;padding-bottom:env(safe-area-inset-bottom,0)}
-nav button{border:0;border-radius:0;padding:14px 2px;font-size:13px;color:var(--sub)}nav button[aria-current=page]{color:var(--red);box-shadow:inset 0 3px var(--red);font-weight:900}
-.seg{display:flex;gap:6px;overflow-x:auto;padding-block:4px}.seg button{flex:none;padding:6px 14px}.seg button[aria-pressed=true]{background:var(--felt);border-color:var(--felt);color:#fff}
-dialog{border:0;border-radius:14px;background:var(--bg);color:var(--ink);width:min(560px,calc(100vw - 20px));max-height:90dvh;padding:20px 16px;overflow:auto}dialog::backdrop{background:#000a}
+nav{position:fixed;inset:auto 0 0;background:linear-gradient(#0a3d30,#062a21);border-top:2px solid #d9a63a;display:grid;grid-template-columns:repeat(5,1fr);z-index:5;padding-bottom:env(safe-area-inset-bottom,0)}
+nav button{border:0;border-radius:0;background:none;padding:8px 0 9px;font-size:12px;line-height:1.3;color:#b9d2c8;display:grid;justify-items:center;gap:3px;white-space:nowrap}nav button[aria-current=page]{color:var(--gold);font-weight:900;background:#ffffff12}
+.filt{width:100%;display:flex;justify-content:space-between;align-items:center;text-align:left}.seg{display:flex;gap:6px;overflow-x:auto;padding-block:4px}.seg button{flex:none;padding:6px 14px}.seg button[aria-pressed=true]{background:var(--felt);border-color:var(--felt);color:#fff}
+dialog{border:0;border-radius:16px;border-bottom:5px solid var(--back);width:min(560px,calc(100vw - 20px));max-height:90dvh;padding:20px 16px;overflow:auto}dialog::backdrop{background:#000a}
 dialog h2{margin-bottom:12px}dialog label{display:block;font-size:14px;font-weight:700;margin-top:12px}dialog .foot{display:flex;gap:8px;margin-top:20px}dialog .foot .main{flex:1}
 .pick{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.pick button[aria-pressed=true]{background:var(--felt);color:#fff;border-color:var(--felt)}
 .num{display:grid;grid-template-columns:minmax(0,1fr) 104px 98px;gap:8px;align-items:center;margin-top:6px;padding:3px 6px 3px 10px;border-radius:8px;border-left:6px solid var(--p);background:color-mix(in srgb,var(--p) 10%,var(--bg))}.num.on{outline:3px solid var(--p)}.num label{margin:0;font-size:16px;overflow-wrap:anywhere;line-height:1.25}.num input{text-align:right;font-size:21px;font-weight:900;outline:0}.num>span{font-size:13px;font-weight:700;text-align:right;line-height:1.3}
@@ -127,17 +161,17 @@ dialog h2{margin-bottom:12px}dialog label{display:block;font-size:14px;font-weig
 .dot{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:7px;background:var(--p)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
 .msg{padding:10px 12px;border-radius:8px;background:var(--soft);margin-top:12px;font-size:15px}
-details{margin-top:14px;border-top:1px solid var(--line);padding-top:8px}summary{font-weight:700;min-height:44px;display:flex;align-items:center;cursor:pointer}summary::before{content:"＋";margin-right:6px}details[open]>summary::before{content:"－"}
-svg{display:block;width:100%;height:260px;overflow:visible}svg text{font-size:13px;fill:var(--sub);font-weight:700}
+main>.w>details{background:var(--bg);color:var(--ink);border-radius:14px;padding:6px 14px 10px!important;border:0!important}details{margin-top:14px;border-top:1px solid var(--line);padding-top:8px}summary{font-weight:700;min-height:44px;display:flex;align-items:center;cursor:pointer}summary::before{content:"＋";margin-right:6px}details[open]>summary::before{content:"－"}
+svg:not(.ic):not(.tile svg){display:block;width:100%;height:260px;overflow:visible}svg text{font-size:13px;fill:var(--sub);font-weight:700}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:14px 10px;margin-top:16px}.stats b{display:block;font-size:25px;font-weight:900;line-height:1.2}
 .bar{display:grid;grid-template-columns:6.2em 1fr 2.4em;gap:10px;align-items:center;margin-top:10px;font-size:14px;font-weight:700}.bar>i{height:12px;border-radius:6px;background:var(--soft);overflow:hidden}.bar>i>i{display:block;height:100%;background:var(--felt)}.bar>span:last-child{text-align:right}
 :root[data-theme=dark] .bar>i>i{background:var(--c2)}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .bar>i>i{background:var(--c2)}}
 .dist{display:flex;height:40px;border-radius:8px;overflow:hidden;margin-top:6px;color:#fff;font-weight:900;font-size:14px}.dist i{font-style:normal;display:grid;place-content:center;overflow:hidden;white-space:nowrap}
-.grade{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center}.grade .tile{width:74px;height:98px;font-size:46px;margin-bottom:8px}
+.grade{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center}.grade .tile{width:74px;height:98px;font:400 44px/1 var(--disp);margin-bottom:8px}
 #img img{width:100%;border:1px solid var(--line);border-radius:6px}
 #toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#12211c;color:#fff;padding:10px 16px;border-radius:8px;z-index:9;font-size:15px;width:max-content;max-width:90vw}#toast:empty{display:none}
 </style>
-<header><div class="w"><div class="row sp"><h1>三麻スコア帳</h1><span class="row" style="flex-wrap:nowrap"><span id="net" role="status">接続中…</span><button id="lob" data-a="lobby">ロビー</button></span></div><div class="tabs" id="tabs" role="tablist"></div></div></header>
+<header><div class="w"><div class="row sp"><h1><svg class="ic" viewBox="0 0 40 30" aria-hidden="true"><path fill="currentColor" d="M5 23 2 8l10 7 8-13 8 13 10-7-3 15zM6 25h28v4H6z"/></svg>三麻スコア帳</h1><span class="row" style="flex-wrap:nowrap"><span id="net" role="status">接続中…</span><button id="lob" data-a="lobby">ロビー</button></span></div><div class="tabs" id="tabs" role="tablist"></div></div></header>
 <main id="view"></main>
 <nav id="nav" aria-label="画面"></nav>
 <dialog id="dlg"></dialog>
@@ -586,7 +620,14 @@ const byRank = (a, b) => (a.avgRank ?? 99) - (b.avgRank ?? 99);
 const pct = x => (x * 100).toFixed(1) + '%';
 const cls = x => x < 0 ? 'neg' : '';
 const KAN = ['一', '二', '三', '四', '五', '六', '七', '八', '九'];
-const tile = i => `<span class="tile" aria-label="${i + 1}位">${KAN[i] || i + 1}${i < 9 ? '<i>萬</i>' : ''}</span>`;
+const tile = i => `<span class="tile ${i > 8 ? 'n' : ''}" aria-label="${i + 1}位">${KAN[i] || i + 1}${i < 9 ? '<i>萬</i>' : ''}</span>`;
+// 筒子の絵(卓1〜3の印)と、雀魂の印
+const dotP = (x, y, k, a, b) => `<circle cx="${x}" cy="${y}" r="${k}" fill="${a}"/><circle cx="${x}" cy="${y}" r="${k * .68}" fill="#fffdf4"/><circle cx="${x}" cy="${y}" r="${k * .48}" fill="${b}"/><circle cx="${x}" cy="${y}" r="${k * .16}" fill="#fffdf4"/>`;
+const PIN = ['', dotP(19, 26, 16, '#0b7d5a', '#c81e2c'), dotP(19, 14, 10.5, '#0b7d5a', '#0b7d5a') + dotP(19, 38, 10.5, '#1b4fa8', '#1b4fa8'), dotP(9.5, 10, 8.5, '#1b4fa8', '#1b4fa8') + dotP(19, 26, 8.5, '#c81e2c', '#c81e2c') + dotP(28.5, 42, 8.5, '#0b7d5a', '#0b7d5a')];
+const pin = (t, big) => t === 4 ? `<span class="tile kon ${big ? 'big' : ''}" aria-hidden="true">魂</span>` : `<span class="tile ${big ? 'big' : ''}" aria-hidden="true"><svg viewBox="0 0 38 52">${PIN[t]}</svg></span>`;
+const ic = d => `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const ICON = { play: '<rect x="3.5" y="5" width="7.5" height="14" rx="1.6"/><rect x="13" y="5" width="7.5" height="14" rx="1.6"/><circle cx="7.25" cy="12" r="1.7"/><path d="M15.3 9.5h3M15.3 12h3M15.3 14.5h3"/>', history: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>', rank: '<path d="M4.5 17 3 7l5 3.8L12 4l4 6.8L21 7l-1.5 10zM5 20h14"/>', player: '<circle cx="12" cy="8" r="3.8"/><path d="M4.5 20c.8-4 3.7-6 7.5-6s6.7 2 7.5 6"/>', settings: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>' };
+const CROWN = '<svg class="ic crown" viewBox="0 0 40 30" aria-hidden="true"><path fill="currentColor" d="M5 23 2 8l10 7 8-13 8 13 10-7-3 15zM6 25h28v4H6z"/></svg>';
 const VIEWS = [['play', '対局'], ['history', '履歴'], ['rank', 'ランキング'], ['player', '個人'], ['settings', '設定']];
 
 let db = null, downloads = null, ready = false, failed = '';
@@ -665,7 +706,7 @@ const KEY = 6285765, mem = { get: () => { try { return sessionStorage.getItem('s
 const passOk = t => { let x = 5381; for (const c of String(t).normalize('NFKC').replace(/\s/g, '').replace(/[ぁ-ゖ]/g, c => String.fromCharCode(c.charCodeAt(0) + 0x60))) x = (x * 33 + c.charCodeAt(0)) >>> 0; return x === KEY; };
 function lockScreen() {
   document.body.classList.add('locked');
-  $('#view').innerHTML = `<form id="lockf" class="w empty"><div class="tiles">${[0, 1, 2].map(tile).join('')}</div><h2>合言葉を入れてください</h2><input id="pass" autocomplete="off" autocapitalize="off" maxlength="20" aria-label="合言葉" placeholder="合言葉" style="max-width:260px;margin:18px auto 0;display:block;text-align:center;font-size:20px"><p class="neg" id="passe" role="alert" style="min-height:1.6em;margin-top:8px"></p><button class="main" style="margin-top:0">開く</button>${window.sanma && !window.sanma.home.done ? '<button type="button" data-a="home" style="border:0;background:none;color:var(--sub);font-size:14px;margin-top:26px">＋ ホーム画面に追加</button>' : ''}</form>`;
+  $('#view').innerHTML = `<form id="lockf" class="w empty"><div class="tiles">${[0, 1, 2].map(tile).join('')}</div><h2>合言葉を入れてください</h2><input id="pass" autocomplete="off" autocapitalize="off" maxlength="20" aria-label="合言葉" placeholder="合言葉" style="max-width:260px;margin:18px auto 0;display:block;text-align:center;font-size:20px"><p class="neg" id="passe" role="alert" style="min-height:1.6em;margin-top:8px"></p><button class="main" style="margin-top:0">開く</button>${window.sanma && !window.sanma.home.done ? '<button type="button" data-a="home" style="border:0;background:none;color:#cfe3db;font-size:14px;margin-top:26px">＋ ホーム画面に追加</button>' : ''}</form>`;
 }
 document.addEventListener('submit', async e => {
   if (e.target.id !== 'lockf') return;
@@ -678,10 +719,10 @@ const netText = () => { const n = window.sanma?.waiting().length; $('#net').text
 function render() {
   if (!unlocked) return;
   netText();
-  $('#nav').innerHTML = VIEWS.map(([k, l]) => `<button data-a="go" data-v="${k}" ${ui.view === k ? 'aria-current="page"' : ''}>${l}</button>`).join('');
+  $('#nav').innerHTML = VIEWS.map(([k, l]) => `<button data-a="go" data-v="${k}" ${ui.view === k ? 'aria-current="page"' : ''}>${ic(ICON[k])}${l}</button>`).join('');
   $('#tabs').innerHTML = ui.view !== 'play' || !ui.table ? '' : [1, 2, 3, 4].map(t => {
     const s = openAt(t);
-    return `<button role="tab" data-a="table" data-v="${t}" aria-selected="${ui.table === t}">${t === 4 ? '雀魂' : '卓' + t}<small>${s ? Calc.gamesOf(s).length + '半荘' : t === 4 ? (window.sanma ? '集計' : '写真で集計') : '空き'}</small></button>`;
+    return `<button role="tab" ${t === 4 ? 'class="jtab"' : ''} data-a="table" data-v="${t}" aria-selected="${ui.table === t}">${t === 4 ? '雀魂' : '卓' + t}<small>${s ? Calc.gamesOf(s).length + '半荘' : t === 4 ? (window.sanma ? '集計' : '写真で集計') : '空き'}</small></button>`;
   }).join('');
   $('#tabs').style.marginBottom = ui.view === 'play' && ui.table ? 0 : '14px';
   $('#lob').hidden = ui.view === 'play' && !ui.table;
@@ -707,21 +748,22 @@ const rateRow = () => `<div class="row" style="justify-content:center;margin-top
 const free = () => [1, 2, 3].filter(t => !openAt(t));
 function vLobby() {
   const card = t => {
-    const s = openAt(t), S = s && Calc.session(s), jt = t === 4, a = S?.list[0];
-    return `<div class="card ${s ? 'live' : ''}"><div class="row sp"><h3>${jt ? '雀魂' : '卓' + t}${s?.memo ? '　' + esc(s.memo) : ''}</h3><span class="badge">${s ? `${jt ? '集計中' : '対局中'}　${S.count}半荘` : jt ? '写真で集計' : '空き'}</span></div>
-    ${s ? `<p class="names">${esc(order(s, S).map(name).join('・'))}</p>${S.count ? `<p class="sub">現在1位　${esc(name(a.p))}　${pt(a.pt)}</p>` : ''}` : ''}
-    ${s || jt ? `<button data-a="table" data-v="${t}" ${s ? 'class="main"' : ''}>${jt ? '雀魂コーナーに入る' : `卓${t}に入る`}</button>${s ? `<button data-a="mem2" data-s="${s.id}">メンバーを編集</button>` : ''}` : `<button data-a="fast" data-t="${t}">この卓で始める</button>`}</div>`;
+    const s = openAt(t), S = s && Calc.session(s), a = S?.list[0];
+    return `<div class="card ${s ? 'live' : ''}">${pin(t)}<h3>卓${t}</h3><span class="st">${s ? `対局中 ${S.count}半荘` : '空き'}</span>
+    ${s ? `${s.memo ? `<b class="names">${esc(s.memo)}</b>` : ''}<p class="names">${esc(order(s, S).map(name).join('・'))}</p>${s.draft ? '<p class="names" style="color:var(--gold)">仮保存あり</p>' : ''}<button data-a="table" data-v="${t}" class="main">入る</button><button data-a="mem2" data-s="${s.id}" class="bare" aria-label="卓${t}のメンバーを編集">メンバー</button>` : `<button data-a="fast" data-t="${t}" class="gold" aria-label="卓${t}で始める">始める</button>`}</div>`;
   };
-  return `<div class="w empty"><h2>ロビー</h2><div class="cards" style="margin-top:14px">${[1, 2, 3, 4].map(card).join('')}</div>
-  <div class="cards"><button data-a="plist" style="width:100%;margin:0">登録メンバーの追加・変更・削除</button></div>
-  ${free().length ? `<div style="margin-top:26px">${lobbySets()}<p class="sub" style="max-width:460px;margin:8px auto 0;text-align:left">「この卓で始める」を押すと、選んだセットとこのレートで始まります。</p>${rateRow()}<button data-a="new" data-t="1" style="margin-top:18px">1人ずつ選んで始める</button></div>` : ''}</div>`;
+  const j = openAt(4), J = j && Calc.session(j);
+  return `<div class="w" style="padding-block:18px"><h2 class="disp">ロビー</h2><div class="tbls">${[1, 2, 3].map(card).join('')}</div>
+  <div class="jtc">${pin(4, true)}<div><h3>雀魂コーナー</h3><p>${j ? `集計中 ${J.count}半荘${J.count ? `　1位 ${esc(name(J.list[0].p))} ${pt(J.list[0].pt)}` : ''}` : '終局画面のスクショを選ぶだけで集計'}</p></div><div class="row"><button class="gold" data-a="jtPick">写真を読み込む</button><button class="bare" data-a="table" data-v="4">コーナーに入る</button></div></div>
+  ${free().length ? `<section>${lobbySets()}<p class="sub" style="margin-top:12px">「始める」を押すと、選んだセットとこのレートで始まります。</p>${rateRow()}<button data-a="new" data-t="1" style="margin-top:18px;width:100%">1人ずつ選んで始める</button></section>` : ''}
+  <button data-a="plist" class="bare" style="width:100%;margin-top:18px">登録メンバーの追加・変更・削除</button></div>`;
 }
 function vPlay() {
   if (!ui.table) return vLobby();
   const s = openAt(ui.table);
   if (s) return vSession(s);
   if (ui.table === 4) return vJt();
-  return `<div class="w empty"><div class="tiles">${[0, 1, 2, 3].map(tile).join('')}</div><h2>卓${ui.table}は空いています</h2>${lobbySets()}${rateRow()}<button class="main" data-a="fast" style="width:100%;max-width:460px;min-height:54px;font-size:18px">このメンバーで始める</button><br><button data-a="new" style="margin-top:10px">1人ずつ選んで始める</button></div>`;
+  return `<div class="w" style="padding-block:20px"><div class="row" style="gap:14px">${pin(ui.table, true)}<h2>卓${ui.table}は空いています</h2></div><section>${lobbySets()}${rateRow()}<button class="main" data-a="fast" style="width:100%;min-height:54px;font-size:18px;margin-top:18px">このメンバーで始める</button><button data-a="new" style="width:100%;margin-top:12px">1人ずつ選んで始める</button></section></div>`;
 }
 
 // 表の列: 直近の半荘まで打っていた人を左に、抜けた人を右に。同じなら参加順
@@ -730,12 +772,16 @@ const order = (s, S) => {
   S.games.forEach((g, i) => g.s.forEach(([p]) => t[p] = i + 1));
   return base.sort((x, y) => (t[y] || 0) - (t[x] || 0));
 };
-const jtBtn = '<button class="main" style="flex:1 1 100%;min-height:54px;font-size:18px" data-a="jtPick">結果画面の写真を読み込む</button><button data-a="jtHand" style="flex:1 1 100%;margin-top:0">最終点数を入力</button>';
+const jtBtn = '<button class="gold" style="flex:1 1 100%;min-height:54px;font-size:18px" data-a="jtPick">結果画面の写真を読み込む</button><button data-a="jtHand" style="flex:1 1 40%;margin-top:0">最終点数を入力</button>';
 function vJt() {
   const L = Calc.stats(sessions.filter(s => isJt(s) && counted(s))).list.sort((a, b) => b.pt - a.pt);
-  return `<div class="w empty" style="padding-bottom:10px"><h2>雀魂コーナー</h2><p class="sub">対局が終わったときの「終局」画面のスクリーンショットを選ぶと、名前と点数を読み取って集計します。何枚でもまとめて選べます。</p><p class="sub" style="margin-top:8px">${JTRULE}。1着は合計が0になるように決まります。</p><div class="row" style="margin-top:4px">${jtBtn}<button data-a="nicks" style="flex:1 1 100%;margin-top:0">ニックネームの照合</button></div></div>
-  ${L.length ? `<div class="board" style="margin-top:14px"><div class="w"><h2>通算</h2>${L.slice(0, 9).map((x, i) => `<div class="pl" data-a="who" data-k="jt" data-v="${x.p}" tabindex="0" style="cursor:pointer">${tile(i)}<b>${esc(name(x.p))}</b><span class="v ${cls(x.pt)}">${pt(x.pt)}<small>${x.n}半荘　平均${rk2(x)}位</small></span></div>`).join('')}</div></div><div class="w"><button data-a="jtRank" style="margin-top:14px">くわしい成績とグラフ</button></div>` : ''}`;
+  return `<div class="board jtx"><div class="w"><div class="row" style="gap:14px;flex-wrap:nowrap">${pin(4, true)}<div><h2 class="disp">雀魂コーナー</h2><p class="sub">終局画面のスクショから名前と点数を読み取って集計します。何枚でもまとめて選べます。</p></div></div>
+  <div class="row" style="margin-top:16px">${jtBtn}<button data-a="nicks" style="flex:1 1 40%">ニックネーム</button></div></div></div>
+  <div class="w">${L.length ? `<div class="board" style="padding-bottom:4px"><h2>雀魂の通算</h2><div style="margin-top:16px">${L.slice(0, 9).map((x, i) => plRow(x, i, pt(x.pt), `${x.n}半荘　平均${rk2(x)}位`, x.pt < 0, 'data-k="jt"')).join('')}</div></div><button data-a="jtRank" class="bare" style="width:100%">くわしい成績とグラフ</button>` : ''}
+  <section><h3>点数の決まり</h3><p class="sub" style="margin-top:6px">${JTRULE}。1着は合計が0になるように決まります。</p></section></div>`;
 }
+// 順位の1行。1位は金色で大きく
+const plRow = (x, i, v, small, neg, more = '', link = true, top = !i) => `<div class="pl ${top ? 'top' : ''}" ${link ? `data-a="who" ${more} data-v="${x.p}" tabindex="0" style="cursor:pointer"` : ''}>${top ? CROWN : ''}${tile(i)}<b>${esc(name(x.p))}</b><span class="v ${neg ? 'neg' : ''}">${v}<small>${small}</small></span></div>`;
 let chartJobs = [];
 function vSession(s) {
   const S = Calc.session(s), r = S.rule, money = r.rate || r.chip, open = s.status === 'open', jt = isJt(s);
@@ -745,13 +791,14 @@ function vSession(s) {
     S.games.forEach((g, i) => g.res.rows.forEach(x => { t[x.p] = Calc.r1((t[x.p] || 0) + x.pt); cum[x.p].push([i + 1, t[x.p]]); }));
     chartJobs.push(['#ch', ids.filter(p => cum[p].length > 1).slice(0, 8).map(p => ({ name: name(p), c: col[p], pts: cum[p] }))]);
   }
-  return `<div class="board"><div class="w">
-  <div class="row sp"><div><h2>${esc(s.memo || tn(s))}</h2><p class="sub">${esc(s.date)}　${S.count || !s.sum ? S.count + '半荘' : '合計のみ'}　${ruleText(r)}</p>${jt ? `<p class="sub">${open ? '集計中。まだ戦績には入っていません' : '戦績に入っています'}</p>` : ''}</div></div>
-  <div style="margin-top:8px">${S.list.map((x, i) => `<div class="pl">${tile(i)}<b>${esc(name(x.p))}</b><span class="v ${cls(x.pt)}">${pt(x.pt)}<small>${x.games ? `平均${x.avg.toFixed(2)}位` : s.sum ? '着順なし' : '未対局'}${jt ? '' : `　チップ${chipOf(x)}`}${money ? '　収支' + yk(x.yen) : ''}</small></span></div>`).join('')}</div></div></div>
+  return `<div class="board ${jt ? 'jtx' : ''}"><div class="w">
+  <div class="row" style="gap:14px;flex-wrap:nowrap">${pin(jt ? 4 : s.table)}<div><h2 class="disp">${esc(s.memo || (jt ? '雀魂コーナー' : tn(s)))}</h2><p class="sub">${esc(s.date)}　${S.count || !s.sum ? S.count + '半荘' : '合計のみ'}　${ruleText(r)}</p>${jt ? `<p class="sub">${open ? '集計中。まだ戦績には入っていません' : '戦績に入っています'}</p>` : ''}</div></div>
+  <div style="margin-top:20px">${S.list.map((x, i) => plRow(x, i, pt(x.pt), `${x.games ? `平均${x.avg.toFixed(2)}位` : s.sum ? '着順なし' : '未対局'}${jt ? '' : `　チップ${chipOf(x)}`}${money ? '　収支' + yk(x.yen) : ''}`, x.pt < 0, '', false, !i && !!(S.count || s.sum))).join('')}</div></div></div>
   <div class="w">${s.sum ? (S.games.length ? `<p class="msg">半荘ごとの結果が分からない分は、着順に入れず収支だけに足しています:${Object.entries(s.sum).filter(([, v]) => v).map(([p, v]) => esc(name(p)) + pt(v.pt)).join('、')}</p>` : '<p class="msg">以前のサイトから取り込んだ記録です。半荘ごとの点数はなく、合計だけが入っています。</p>') : ''}<div class="row" style="margin-top:16px">
-  ${open && jt ? jtBtn : ''}${open ? `<button ${jt ? '' : 'class="main" style="flex:1 1 100%;min-height:54px;font-size:18px"'} data-a="score" data-s="${s.id}">${jt ? 'ptで入力' : '半荘の結果を入力'}</button>` : ''}
-  <button data-a="mem2" data-s="${s.id}">メンバー</button><button data-a="shot" data-s="${s.id}" ${S.games.length || s.sum ? '' : 'disabled'}>画像にする</button><button data-a="edit" data-s="${s.id}">${jt ? 'レート変更' : 'レート・チップ変更'}</button>${jt && !window.sanma ? '<button data-a="nicks">ニックネームの照合</button>' : ''}
-  ${open ? `<button data-a="close" data-s="${s.id}" ${jt && !S.games.length ? 'disabled' : ''}>${jt ? '戦績に入れる' : '終了する'}</button>` : s.sum ? '' : `<button data-a="reopen" data-s="${s.id}">${jt ? '集計に戻す' : '再開する'}</button>`}${jt ? '' : `<button data-a="yakuN" data-s="${s.id}">役満を記録</button>`}${window.sanma ? `<button data-a="log" data-s="${s.id}">変更の履歴</button>` : ''}<button data-a="delS" data-s="${s.id}">削除</button></div>
+  ${open && jt ? jtBtn : ''}${open && (!jt || s.draft) ? `<button ${jt ? '' : 'class="main" style="flex:1 1 100%;min-height:54px;font-size:18px"'} data-a="score" data-s="${s.id}">${s.draft ? '仮保存の続きを入力' : jt ? 'ptで入力' : '半荘の結果を入力'}</button>${s.draft ? `<p class="msg" style="flex:1 1 100%;margin:0"><b>仮保存</b>　${draftText(s)}${players[s.draft.who] ? `<br><span class="sub">${esc(name(s.draft.who))}　${when(s.draft.at)}</span>` : ''}</p>` : ''}` : ''}
+  </div><div class="acts"><button data-a="shot" data-s="${s.id}" ${S.games.length || s.sum ? '' : 'disabled'}>画像にする</button>
+  ${open ? `<button data-a="close" data-s="${s.id}" ${jt && !S.games.length ? 'disabled' : ''}>${jt ? '戦績に入れる' : '終了する'}</button>` : s.sum ? '' : `<button data-a="reopen" data-s="${s.id}">${jt ? '集計に戻す' : '再開する'}</button>`}<button data-a="tgl" data-v="etc" aria-expanded="${!!ui.etc}">その他 ${ui.etc ? '▴' : '▾'}</button></div>
+  ${ui.etc ? `<section style="margin-top:12px"><div class="row"><button data-a="mem2" data-s="${s.id}">メンバー</button><button data-a="edit" data-s="${s.id}">${jt ? 'レート変更' : 'レート・チップ変更'}</button>${jt ? `${open ? `<button data-a="score" data-s="${s.id}">ptで入力</button>` : ''}<button data-a="nicks">ニックネーム</button>` : `<button data-a="yakuN" data-s="${s.id}">役満を記録</button>`}${window.sanma ? `<button data-a="log" data-s="${s.id}">変更の履歴</button>` : ''}</div><button data-a="delS" data-s="${s.id}" style="margin-top:14px;color:var(--red);border-color:currentColor">この対局を削除</button></section>` : ''}
   ${S.games.length ? `<section><h3>半荘ごとの結果</h3><p class="sub">行をタップすると修正できます</p><div class="scroll"><table class="sc"><thead><tr><th>回</th>${ids.map(p => `<th style="--p:var(--s${col[p]})">${esc(name(p))}</th>`).join('')}</tr></thead><tbody>
   ${S.games.map((g, i) => `<tr data-a="score" data-s="${s.id}" data-g="${g.id}" tabindex="0"><td>${i + 1}</td>${ids.map(p => { const x = g.res.rows.find(y => y.p === p); return x ? `<td style="--p:var(--c${col[p]})" class="${cls(x.pt)}"><b>${pt(x.pt)}</b><br><span class="sub">${x.idx + 1}着${g.sc?.find(y => y[0] === p) ? `<br>${g.sc.find(y => y[0] === p)[1].toLocaleString()}` : ''}${g.sc && g.tb?.some(y => y[0] === p) ? '<br>飛び −10' : ''}${g.sc && g.tb?.some(y => y[1] === p) ? `<br>飛ばし +${10 * g.tb.filter(y => y[1] === p).length}` : ''}</span></td>` : `<td style="--p:var(--c${col[p]})" class="sub">休み</td>`; }).join('')}</tr>`).join('')}</tbody><tfoot><tr><td>計</td>${ids.map(p => `<td style="--p:var(--c${col[p]})" class="${cls(tot[p])}">${pt(tot[p])}</td>`).join('')}</tr><tr><td></td>${ids.map(p => `<td style="--p:var(--s${col[p]})">${esc(name(p))}</td>`).join('')}</tr></tfoot></table></div></section>` : ''}
   ${jt ? '' : `<section><div class="row sp"><div><h3>チップ</h3><p class="sub">いつでも、1人分だけでも入力できます。1枚${r.chip}</p></div><button data-a="chips" data-s="${s.id}">${S.chipAny ? '修正する' : '入力する'}</button></div>${S.chipAny ? `<table><tbody>${S.list.map(x => `<tr><td style="white-space:normal">${esc(name(x.p))}</td><td class="${cls(x.chips)}"><b>${chipOf(x)}</b></td><td class="${cls(x.chips)}">${x.chipIn ? yen(x.chips * r.chip) : '<span class="sub">未入力</span>'}</td></tr>`).join('')}</tbody></table>${chipWarn(S)}` : ''}</section>`}
@@ -782,7 +829,8 @@ function picked() {
   return sessions.filter(s => counted(s) && (ui.kind === 'all' || isJt(s) === (ui.kind === 'jt')) && (ui.period === 'all' || String(s.date).startsWith(ui.period === 'month' ? d.slice(0, 7) : ui.period === 'year' ? y : String(y - 1))));
 }
 const KINDS = [['all', 'すべて'], ['real', 'リアル'], ['jt', '雀魂']];
-const filters = () => `<div class="seg">${KINDS.map(([k, l]) => `<button data-a="kind" data-v="${k}" aria-pressed="${ui.kind === k}">${l}</button>`).join('')}</div><div class="seg">${PER.map(([k, l]) => `<button data-a="per" data-v="${k}" aria-pressed="${ui.period === k}">${l}</button>`).join('')}</div><div class="seg">${[[0, '4人・3人すべて'], [4, '4人打ち'], [3, '3人打ち']].map(([k, l]) => `<button data-a="mode" data-v="${k}" aria-pressed="${ui.mode === k}">${l}</button>`).join('')}</div>`;
+const filters = () => `<button class="filt" data-a="tgl" data-v="filt" aria-expanded="${!!ui.filt}"><span>${KINDS.find(x => x[0] === ui.kind)[1]}　${PER.find(x => x[0] === ui.period)[1]}　${ui.mode ? ui.mode + '人打ち' : '4人・3人'}</span><span>しぼり込み ${ui.filt ? '▴' : '▾'}</span></button>${ui.filt ? segs() : ''}`;
+const segs = () => `<div class="seg">${KINDS.map(([k, l]) => `<button data-a="kind" data-v="${k}" aria-pressed="${ui.kind === k}">${l}</button>`).join('')}</div><div class="seg">${PER.map(([k, l]) => `<button data-a="per" data-v="${k}" aria-pressed="${ui.period === k}">${l}</button>`).join('')}</div><div class="seg">${[[0, '4人・3人すべて'], [4, '4人打ち'], [3, '3人打ち']].map(([k, l]) => `<button data-a="mode" data-v="${k}" aria-pressed="${ui.mode === k}">${l}</button>`).join('')}</div>`;
 const SORTS = [['pt', '合計pt'], ['yen', '収支'], ['avgRank', '平均着順'], ['rating', '強さ']];
 const ranked = list => { const key = ui.sort || 'pt'; return list.sort((a, b) => key === 'avgRank' ? byRank(a, b) : b[key] - a[key]); };
 function vRank() {
@@ -791,9 +839,9 @@ function vRank() {
   if (!L.length) return `<div class="w"><section><h2>ランキング</h2>${filters()}<p class="sub" style="margin-top:12px">この条件の記録はまだありません。</p></section>${vYaku()}</div>`;
   const col = colors(L.map(x => x.p)), money = L.some(x => x.yen), ch = L.some(x => x.chips);
   chartJobs.push(['#ch', [...L].sort((a, b) => b.pt - a.pt).slice(0, 8).map(x => ({ name: name(x.p), c: col[x.p], pts: [[0, 0], ...x.path.map(g => [g[0], g[1]])] }))]);
-  return `<div class="w"><section><div class="row sp"><h2>ランキング</h2><span class="row"><button data-a="monthD">月のまとめ</button><button data-a="shotRank">画像にする</button></span></div>${filters()}<p class="sub">${st.count}半荘${money ? '　収支は千単位' : ''}</p></section></div>
-  <div class="board" style="margin-top:10px"><div class="w"><div class="row">${SORTS.map(([k, l]) => `<button data-a="sort" data-v="${k}" aria-pressed="${key === k}" style="background:${key === k ? '#fff' : 'transparent'};color:${key === k ? '#12211c' : '#fff'};border-color:#ffffff66">${l}</button>`).join('')}</div>
-  ${L.map((x, i) => `<div class="pl" data-a="who" data-v="${x.p}" tabindex="0" style="cursor:pointer">${tile(i)}<b>${esc(name(x.p))}</b><span class="v ${key === 'pt' || key === 'yen' ? cls(x[key]) : ''}">${key === 'pt' ? pt(x.pt) : key === 'yen' ? yk(x.yen) : key === 'avgRank' ? rk2(x) : Math.round(x.rating)}<small>${[x.n + '半荘', key !== 'avgRank' && `平均${rk2(x)}位`, key !== 'pt' && pt(x.pt) + 'pt', key !== 'yen' && '収支' + yk(x.yen)].filter(Boolean).join('　')}</small></span></div>`).join('')}</div></div>
+  return `<div class="w" style="padding-top:18px"><div class="row sp"><h2 class="disp">ランキング</h2><span class="row"><button data-a="monthD" class="bare">月のまとめ</button><button data-a="shotRank" class="bare">画像にする</button></span></div><div style="margin-top:12px">${filters()}</div><p class="sub" style="margin-top:8px">${st.count}半荘${money ? '　収支は千単位' : ''}</p></div>
+  <div class="board" style="padding-top:10px"><div class="w"><div class="row" style="margin-bottom:20px;flex-wrap:nowrap;gap:6px">${SORTS.map(([k, l]) => `<button data-a="sort" data-v="${k}" aria-pressed="${key === k}" class="${key === k ? 'gold' : 'bare'}" style="flex:1 1 auto;padding-inline:4px;font-size:15px;white-space:nowrap">${l}</button>`).join('')}</div>
+  ${L.map((x, i) => plRow(x, i, key === 'pt' ? pt(x.pt) : key === 'yen' ? yk(x.yen) : key === 'avgRank' ? rk2(x) : Math.round(x.rating), [x.n + '半荘', key !== 'avgRank' && `平均${rk2(x)}位`, key !== 'pt' && pt(x.pt) + 'pt', key !== 'yen' && '収支' + yk(x.yen)].filter(Boolean).join('　'), (key === 'pt' || key === 'yen') && x[key] < 0)).join('')}</div></div>
   <div class="w">${key === 'rating' ? `<details open><summary>強さの基準</summary>${STRONG}</details>` : ''}<section><h3>累計ポイントの推移</h3>${L.length > 8 ? '<p class="sub">上位8人</p>' : ''}<svg id="ch" role="img" aria-label="累計ポイントの推移"></svg></section>
   <section><h3>くわしい成績</h3><div class="scroll"><table><thead><tr><th>名前</th><th>平均着順</th><th>トップ率</th><th>ラス率</th><th>平均pt</th><th>最高pt</th>${ch ? '<th>チップ</th>' : ''}${money ? '<th>収支(千)</th>' : ''}</tr></thead><tbody>${L.map(x => `<tr data-a="who" data-v="${x.p}"><td><i class="dot" style="--p:var(--c${col[x.p]})"></i><b>${esc(name(x.p))}</b></td><td>${rk2(x)}</td><td>${pct(x.top)}</td><td>${pct(x.last)}</td><td class="${cls(x.avgPt)}">${pt(x.avgPt)}</td><td>${x.log.length ? pt(x.max) : '－'}</td>${ch ? `<td class="${cls(x.chips)}">${chip(x.chips)}</td>` : ''}${money ? `<td class="${cls(x.yen)}">${yk(x.yen)}</td>` : ''}</tr>`).join('')}</tbody></table></div>${ui.mode && money ? '<p class="sub">人数でしぼったときの収支にチップは入りません。</p>' : ''}</section>${vRecords(st.list)}${vYaku()}</div>`;
 }
@@ -816,16 +864,16 @@ function vPlayer() {
   if (!ids.includes(ui.who)) ui.who = ids[0];
   const x = L.find(y => y.p === ui.who);
   const head = `<div class="w"><section><h2>個人成績</h2>${ids.length ? `<select id="who" aria-label="選手" style="margin-block:10px 4px">${ids.map(p => `<option value="${p}" ${p === ui.who ? 'selected' : ''}>${esc(players[p].name)}${alive(p) ? '' : '(削除済み)'}</option>`).join('')}</select>` : ''}${filters()}</section>`;
-  if (!x) return head + '<p class="sub" style="margin-top:12px">この条件の記録はまだありません。</p></div>';
+  if (!x) return head + '<p class="sub" style="margin-top:16px">この条件の記録はまだありません。</p></div>';
   const e = x.eval;
-  if (!e) return head + `<div class="stats"><div><span class="sub">合計pt</span><b>${pt(x.pt)}</b></div><div><span class="sub">収支(千)</span><b>${yk(x.yen)}</b></div></div><p class="sub" style="margin-top:12px">1日の合計だけの記録なので、着順や評価は出せません。</p></section></div>`;
+  if (!e) return head + `<section><div class="stats"><div><span class="sub">合計pt</span><b>${pt(x.pt)}</b></div><div><span class="sub">収支(千)</span><b>${yk(x.yen)}</b></div></div><p class="sub" style="margin-top:12px">1日の合計だけの記録なので、着順や評価は出せません。</p></section></div>`;
   chartJobs.push(['#ch', [{ name: '', pts: [[0, 0], ...x.path.map(g => [g[2], g[1]])] }]]);
   const rec = x.log.slice(-20);
   if (rec.length) chartJobs.push(['#ch2', [{ name: '', pts: rec.map((g, i) => [x.log.length - rec.length + i + 1, g.rank]) }], { rank: 1 }]);
-  return head + `<section class="grade"><span class="tile" aria-label="評価${e.grade}">${e.grade}</span><div><h2>${e.type}</h2><p class="sub">総合 ${e.total}点${e.few ? '　20半荘未満なので参考値' : ''}</p><p style="margin-top:4px">${e.notes.join('')}</p></div></section>
+  return head + `<section><div class="grade"><span class="tile" aria-label="評価${e.grade}">${e.grade}</span><div><h2>${e.type}</h2><p class="sub">総合 ${e.total}点${e.few ? '　20半荘未満なので参考値' : ''}</p><p style="margin-top:4px">${e.notes.join('')}</p></div></div>
   ${e.parts.map(p => `<div class="bar"><span>${p[0]}</span><i><i style="width:${p[1]}%"></i></i><span>${p[1]}</span></div>`).join('')}${RULES}
   <div class="stats">${[['平均着順', rk2(x)], ['合計pt', pt(x.pt)], ['半荘数', x.n], ['強さ', Math.round(x.rating)], ['トップ率', pct(x.top)], ['ラス率', pct(x.last)], ['最高pt', x.log.length ? pt(x.max) : '－'], ...(x.chips ? [['チップ', chip(x.chips)]] : []), ...(x.yen ? [['収支(千)', yk(x.yen)]] : [])].map(([l, v]) => `<div><span class="sub">${l}</span><b>${v}</b></div>`).join('')}</div>
-  <button data-a="shotMe" style="margin-top:16px">画像にする</button>
+  <button data-a="shotMe" style="margin-top:16px">画像にする</button></section>
   <section><h3>累計ポイントの推移</h3><svg id="ch" role="img" aria-label="累計ポイント"></svg></section>
   ${rec.length ? '' : '<!--'}<section><h3>直近${rec.length}半荘の着順</h3><svg id="ch2" role="img" aria-label="着順の推移" style="height:190px"></svg></section>${rec.length ? '' : '-->'}
   <section><h3>着順の割合</h3>${dist(x.c4, '4人打ち')}${dist(x.c3, '3人打ち')}${dist(x.pl, '以前のサイトの記録')}</section>
@@ -836,7 +884,7 @@ function vPlayer() {
 const goneList = (ids, back) => ids.length ? `<details><summary>削除した人(${ids.length}人)</summary>${ids.map(p => `<div class="row sp" style="flex-wrap:nowrap;padding:8px 0"><span style="overflow-wrap:anywhere">${esc(name(p))}</span><button data-a="undelP" ${back ? 'data-back="1"' : ''} data-p="${p}" style="flex:none">元に戻す</button></div>`).join('')}</details>` : '';
 function vSettings() {
   const cnt = plays(), ids = often(Object.keys(players).filter(alive));
-  return `<div class="w"><section><div class="row sp"><h2>メンバー</h2><button class="main" data-a="addP">追加する</button></div>${ids.length ? `<table><tbody>${ids.map(p => `<tr><td style="white-space:normal"><b>${esc(name(p))}</b><br><span class="sub">${cnt[p] || 0}半荘${players[p].jt?.length ? '　雀魂:' + esc(players[p].jt.join('、')) : ''}${players[p].hidden ? '　非表示' : ''}</span></td><td><button data-a="editP" data-p="${p}">編集</button></td></tr>`).join('')}</tbody></table>` : '<p class="sub">よく遊ぶ人の名前を登録しておくと、対局を始めるときにタップで選べます。人数に上限はありません。</p>'}${goneList(Object.keys(players).filter(p => !alive(p)))}</section>
+  return `<div class="w"><section><div class="row sp"><h2>メンバー</h2><span class="row"><button data-a="tgl" data-v="mems" aria-expanded="${!!ui.mems}">${ids.length}人 ${ui.mems ? '▴' : '▾'}</button><button class="main" data-a="addP">追加</button></span></div>${ids.length && ui.mems ? `<table><tbody>${ids.map(p => `<tr><td style="white-space:normal"><b>${esc(name(p))}</b><br><span class="sub">${cnt[p] || 0}半荘${players[p].jt?.length ? '　雀魂:' + esc(players[p].jt.join('、')) : ''}${players[p].hidden ? '　非表示' : ''}</span></td><td><button data-a="editP" data-p="${p}">編集</button></td></tr>`).join('')}</tbody></table>` : '<p class="sub">よく遊ぶ人の名前を登録しておくと、対局を始めるときにタップで選べます。人数に上限はありません。</p>'}${goneList(Object.keys(players).filter(p => !alive(p)))}</section>
   <section><h2>基本セット</h2><p class="sub">対局画面のボタンひとつで始まる組み合わせです。</p><p style="margin-top:8px">${esc(setNames().join('・'))}</p><button data-a="setD" style="margin-top:10px">変更する</button></section>
   <section><h2>標準ルール</h2><p class="sub">新しい対局を始めるときの初期値です。対局ごとに変えられます。</p><p style="margin-top:8px">${ruleText(rule0())}</p><button data-a="ruleD" style="margin-top:10px">変更する</button></section>
   ${window.sanma && !window.sanma.home.done ? '<section class="row sp"><h2>ホーム画面に追加</h2><button data-a="home">やり方</button></section>' : ''}
@@ -873,6 +921,7 @@ function words({ path, before: a, after: b }) {
       if (!same(a.rule, b.rule)) out.push(`レート・チップを変更:${ruleText(a.rule)} → ${ruleText(b.rule)}`);
       if (a.date !== b.date) out.push(`日付を変更:${esc(a.date)} → ${esc(b.date)}`);
       if ((a.memo || '') !== (b.memo || '')) out.push(`メモを変更:${esc(b.memo || 'なし')}`);
+      if (!same(a.draft, b.draft) && !out.length) out.push(b.draft ? `入力の途中を仮保存:${draftText(b)}` : '仮保存を消した');
       if (!out.length) out.push('対局の内容を変更');
     }
     return [head, out];
@@ -1022,9 +1071,19 @@ async function addPlayer(n) {
   const id = uid(); return await write('players/' + id, 'set', { name: n, createdAt: Date.now() }) ? (players[id] ||= { name: n }, id) : null;
 }
 
+// 入力の途中を、この端末にも自動で控えておく(閉じてしまったとき用)
+const typing = {
+  get() { try { return JSON.parse(localStorage.getItem('sanma-in')); } catch { return null; } },
+  put() { const d = ui.dlg; if (d?.k !== 'score' || d.gid) return; try { Object.values(d.v).some(x => String(x).trim()) ? localStorage.setItem('sanma-in', JSON.stringify({ sid: d.sid, seats: d.seats, v: d.v, at: Date.now() })) : localStorage.removeItem('sanma-in'); } catch { } },
+  clear() { try { localStorage.removeItem('sanma-in'); } catch { } },
+};
+const draftText = s => s.draft.v.filter(([p, v]) => String(v).trim()).map(([p, v]) => `${esc(name(p))} ${esc(String(v).replace('-', '−'))}`).join('、');
 function dScore(sid, gid) {
   const s = byId(sid), games = Calc.gamesOf(s), g = games.find(x => x.id === gid), last = games.at(-1);
   const seats = g ? g.s.map(x => x[0]) : last ? last.s.map(x => x[0]).filter(p => s.members.includes(p)) : s.members.slice(0, 4);
+  // 新しい半荘なら、仮保存か、閉じてしまった入力の続きから始める
+  const mine = !g && typing.get(), D = g ? null : s.draft && !(mine?.sid === sid && mine.at > s.draft.at) ? { ...s.draft, v: Object.fromEntries(s.draft.v) } : mine?.sid === sid ? mine : null;
+  if (D) { const ok = p => s.members.includes(p); ui.dlg = { k: 'score', sid, seats: D.seats.filter(ok), v: Object.fromEntries(Object.entries(D.v).filter(([p]) => ok(p))), from: s.draft && D.at === s.draft.at ? s.draft : null, cont: true }; return drawScore(); }
   ui.dlg = { k: 'score', sid, gid, seats, v: g ? Object.fromEntries(Calc.game(g, s.rule).rows.map(x => [x.p, String(x.pt)])) : {} };
   drawScore();
 }
@@ -1032,9 +1091,9 @@ function drawScore() {
   const d = ui.dlg, s = byId(d.sid), r = { ...Calc.RULE, ...s.rule }, n = d.seats.length, ids = order(s, Calc.session(s));
   d.col = colors(ids); d.seats.sort((a, b) => ids.indexOf(a) - ids.indexOf(b));
   const no = d.gid ? Calc.gamesOf(s).findIndex(x => x.id === d.gid) + 1 : Calc.gamesOf(s).length + 1;
-  show(`<h2>${no}回目の半荘</h2><p class="sub">ウマまで足した数字。1着は空けておけば自動で入ります。打たなかった人は「休み」に。</p>
+  show(`<h2>${no}回目の半荘</h2><p class="sub">ウマまで足した数字。1着は空けておけば自動で入ります。打たなかった人は「休み」に。</p>${d.cont ? `<p class="msg row sp" style="flex-wrap:nowrap"><span>${d.from ? `${players[d.from.who] ? esc(name(d.from.who)) + 'さんが' : ''}仮保存した続きです` : '前に閉じたときの続きです'}</span><button data-a="blank" style="flex:none">空にする</button></p>` : ''}
   ${ids.map(p => seatRow(p, d.seats.includes(p), d.v[p] ?? '')).join('')}<div id="prev" aria-live="polite"></div>
-  ${pad(`<div class="foot">${d.gid ? '<button data-a="delG">削除</button>' : ''}<button data-a="shut">やめる</button><button class="main" id="saveG" data-a="saveG" disabled>${d.gid ? '修正を保存' : '記録する'}</button></div>`)}`);
+  ${pad(`<div class="foot">${d.gid ? '<button data-a="delG">削除</button>' : ''}<button data-a="quitG">やめる</button>${d.gid ? '' : '<button id="holdG" data-a="holdG" disabled>仮保存</button>'}<button class="main" id="saveG" data-a="saveG" disabled>${d.gid ? '修正を保存' : '記録する'}</button></div>`)}`);
   preview(); aim(fields().find(x => !x.value) || fields()[0]);
 }
 // 入力中の点数を確かめる
@@ -1050,7 +1109,7 @@ function readScore() {
   return { s: d.seats.map((p, i) => [p, v[i]]), diff: Calc.r1(Calc.sum(v)), auto, r };
 }
 function preview() {
-  const d = ui.dlg, el = $('#prev'), b = $('#saveG'); b.disabled = true;
+  const d = ui.dlg, el = $('#prev'), b = $('#saveG'); b.disabled = true; if ($('#holdG')) $('#holdG').disabled = !d.seats.some(p => /\d/.test($('#s_' + p).value));
   if (d.seats.length < 3) { d.seats.forEach(p => { $('#n_s_' + p).textContent = ''; $('#s_' + p).placeholder = ''; }); el.innerHTML = '<p class="msg">打つ人は3人か4人です。「休み」を減らしてください。</p>'; return; }
   const x = readScore();
   d.seats.forEach((p, i) => $('#s_' + p).placeholder = x.auto === i ? String(x.s[i][1]) : '');
@@ -1205,6 +1264,7 @@ async function swapP(s, from, to) {
   const nick = isJt(s) && players[from]?.jt; // 雀魂の名前も引き継ぐ
   if (nick?.length) { await write('players/' + to, 'update', { jt: [...new Set([...(players[to]?.jt || []), ...nick])] }); await write('players/' + from, 'update', { jt: [] }); }
   const m = p => p === from ? to : p, chips = {}, games = {}, more = {};
+  if (s.draft) more.draft = { ...s.draft, seats: s.draft.seats.map(m), v: s.draft.v.map(([p, v]) => [m(p), v]) };
   for (const k of ['sum', 'pl']) if (s[k]?.[from]) more[k] = { [from]: null, [to]: s[k][from] };
   if (typeof s.chips?.[from] === 'number') { chips[from] = null; chips[to] = s.chips[from]; }
   for (const { id, ...g } of Calc.gamesOf(s)) if (g.s.some(x => x[0] === from)) games[id] = { ...g, s: g.s.map(([p, v]) => [m(p), v]), sc: g.sc ? g.sc.map(([p, v]) => [m(p), v]) : null, tb: g.tb ? g.tb.map(x => x.map(m)) : null };
@@ -1224,14 +1284,17 @@ async function image({ title, sub, cards, cols, rows, foot, file, note, tint, la
   const k = H > 5000 ? 1 : 1.5, c = document.createElement('canvas'); c.width = W * k; c.height = H * k;
   const g = c.getContext('2d'); g.scale(k, k);
   const t = (s, x, y, font, col, al = 'left', mw) => { g.font = `${font} ${F}`; g.fillStyle = col; g.textAlign = al; g.textBaseline = 'middle'; g.fillText(s, x, y, mw); };
-  g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); g.fillStyle = '#0e5141'; g.fillRect(0, 0, W, top + cards.length * cH + 14);
-  t(title, P, 68, '900 50px', '#fff', 'left', W - P * 2); t(sub, P, 126, '500 27px', '#cfe3db', 'left', W - P * 2);
+  g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); const bg = g.createLinearGradient(0, 0, 0, top + cards.length * cH); bg.addColorStop(0, '#08342a'); bg.addColorStop(.35, '#176a55'); bg.addColorStop(1, '#0c4838'); g.fillStyle = bg; g.fillRect(0, 0, W, top + cards.length * cH + 14); g.fillStyle = '#e2a52b'; g.fillRect(0, top + cards.length * cH + 10, W, 4);
+  g.fillStyle = '#f2c94c'; g.save(); g.translate(P, 44); g.scale(1.35, 1.35); g.fill(new Path2D('M5 23 2 8l10 7 8-13 8 13 10-7-3 15zM6 25h28v4H6z')); g.restore();
+  t(title, P + 72, 68, '900 50px', '#ffe9a8', 'left', W - P * 2 - 72); t(sub, P, 126, '500 27px', '#cfe3db', 'left', W - P * 2);
   cards.forEach((x, i) => {
     const y = top + i * cH;
-    g.fillStyle = '#e2a52b'; g.beginPath(); g.roundRect(P, y + 6, 58, 82, 9); g.fill(); g.fillStyle = '#fffdf4'; g.beginPath(); g.roundRect(P, y, 58, 78, 9); g.fill();
+    const gold = !i && !x.mark && cards.length > 1, ink = gold ? '#241600' : '#fff', dim = gold ? '#4a3408' : '#cfe3db';
+    if (gold) { const q = g.createLinearGradient(P, 0, W - P, 0); q.addColorStop(0, '#c08420'); q.addColorStop(.45, '#f0c550'); q.addColorStop(.62, '#ffeaa6'); q.addColorStop(1, '#e0a631'); g.fillStyle = q; g.beginPath(); g.roundRect(P - 22, y - 12, W - P * 2 + 44, cH - 2, 16); g.fill(); }
+    g.fillStyle = '#1a7a5e'; g.beginPath(); g.roundRect(P, y + 6, 58, 80, 9); g.fill(); g.fillStyle = '#fffdf4'; g.beginPath(); g.roundRect(P, y, 58, 78, 9); g.fill();
     t(x.mark || KAN[i] || String(i + 1), P + 29, y + (x.mark || i > 8 ? 40 : 25), `900 ${x.mark ? 42 : 30}px`, '#15241f', 'center'); if (!x.mark && i < 9) t('萬', P + 29, y + 56, '900 25px', '#c81e2c', 'center');
-    t(x.name, P + 84, y + 40, '900 38px', '#fff', 'left', W * .36);
-    t(x.value, W - P, y + 24, '900 46px', x.neg ? '#ffb0b0' : '#fff', 'right'); t(x.small, W - P, y + 68, '500 25px', '#cfe3db', 'right', W * .52);
+    t(x.name, P + 84, y + 40, '900 38px', ink, 'left', W * .36);
+    t(x.value, W - P, y + 24, '900 46px', x.neg ? (gold ? '#8f0f1b' : '#ffb0b0') : ink, 'right'); t(x.small, W - P, y + 68, (gold ? '700' : '500') + ' 25px', dim, 'right', W * .52);
   });
   let y = top + cards.length * cH + 14;
   if (R.length) {
@@ -1271,12 +1334,13 @@ async function save(filename, data) {
 // ---- 操作 ----
 const act = {
   go(b) { ui.view = b.dataset.v; ui.open = null; history.replaceState(null, '', '#' + ui.view); scrollTo(0, 0); render(); },
-  table(b) { ui.table = +b.dataset.v; scrollTo(0, 0); render(); },
+  table(b) { ui.etc = false; ui.table = +b.dataset.v; scrollTo(0, 0); render(); },
   lobby() { ui.view = 'play'; ui.table = 0; ui.open = null; history.replaceState(null, '', '#play'); scrollTo(0, 0); render(); },
+  tgl(b) { ui[b.dataset.v] = !ui[b.dataset.v]; render(); },
   kind(b) { ui.kind = b.dataset.v; render(); },
   per(b) { ui.period = b.dataset.v; render(); }, mode(b) { ui.mode = +b.dataset.v; render(); }, sort(b) { ui.sort = b.dataset.v; render(); },
   who(b) { if (b.dataset.k) ui.kind = b.dataset.k; ui.who = b.dataset.v; ui.view = 'player'; scrollTo(0, 0); render(); },
-  open(b) { ui.open = b.dataset.s; scrollTo(0, 0); render(); }, back() { ui.open = null; render(); }, more() { ui.more += 30; render(); },
+  open(b) { ui.etc = false; ui.open = b.dataset.s; scrollTo(0, 0); render(); }, back() { ui.open = null; render(); }, more() { ui.more += 30; render(); },
   shut, shutI() { $('#img').close(); }, new(b) { if (b.dataset.t) { ui.table = free()[0]; render(); } dStart(); }, edit(b) { dStart(b.dataset.s); },
   score(b) { if (b.dataset.g && byId(b.dataset.s).games[b.dataset.g]?.sc) return dJtEdit(b.dataset.s, b.dataset.g); dScore(b.dataset.s, b.dataset.g); }, chips(b) { dChips(b.dataset.s); },
   mem(b) { const m = ui.dlg.members, p = b.dataset.p, i = m.indexOf(p); i < 0 ? m.push(p) : m.splice(i, 1); b.setAttribute('aria-pressed', i < 0); },
@@ -1384,8 +1448,8 @@ const act = {
   jtRank() { ui.kind = 'jt'; ui.view = 'rank'; scrollTo(0, 0); render(); },
   jtRev() { keepJt(); ui.dlg.rows.reverse(); drawJt(); },
   jtSkip(b) { keepJt(); const x = ui.dlg.rows[b.dataset.v]; x.skip = !x.skip; x.auto = false; const y = dlg.scrollTop; drawJt(); dlg.scrollTop = y; },
-  jtDel() { const { sid, gid } = ui.dlg.edit; ask('この半荘を削除しますか?', '元には戻せません。', '削除する', 'delG2', `data-s="${sid}" data-g="${gid}"`); },
-  async jtSave(b) { b.disabled = true; const ed = ui.dlg.edit, n = ui.dlg.rows.filter(x => !x.skip).length; if (await jtSave()) { shut(); toast(ed ? '修正しました' : `${n}半荘を記録しました`); } else b.disabled = false; },
+  jtDel() { const { sid, gid } = ui.dlg.edit; ask('この半荘を削除しますか?', window.sanma ? '間違えたときは「変更の履歴」から戻せます。' : '元には戻せません。', '削除する', 'delG2', `data-s="${sid}" data-g="${gid}"`); },
+  async jtSave(b) { b.disabled = true; const ed = ui.dlg.edit, n = ui.dlg.rows.filter(x => !x.skip).length; if (await jtSave()) { if (!ed) { ui.view = 'play'; ui.table = 4; ui.open = null; } shut(); render(); toast(ed ? '修正しました' : `${n}半荘を記録しました`); } else b.disabled = false; },
   seat(b) { const d = ui.dlg, p = b.dataset.p, i = d.seats.indexOf(p); keep(); if (i >= 0) d.seats.splice(i, 1); else if (d.seats.length < 4) d.seats.push(p); else return toast('打てるのは4人までです。先に誰かを「休み」にしてください'); drawScore(); },
   key(b) {
     const d = ui.dlg, F = fields(), i = F.find(x => x.id === d.cur) || F[0], k = b.dataset.v; if (!i) return; let v = i.value;
@@ -1399,13 +1463,19 @@ const act = {
   fit() { const x = readScore(), t = x.s.reduce((a, b) => b[1] > a[1] ? b : a); $('#s_' + t[0]).value = Calc.r1(t[1] - x.diff); keep(); preview(); },
   async saveG(b) {
     const d = ui.dlg, g = d.gid && byId(d.sid).games[d.gid]; b.disabled = true;
-    if (await write('sessions/' + d.sid, 'update', { games: { [d.gid || uid()]: { at: g?.at || Date.now(), ...d.out, sc: null, tb: null } } })) { shut(); toast('記録しました'); } else b.disabled = false;
+    if (await write('sessions/' + d.sid, 'update', { games: { [d.gid || uid()]: { at: g?.at || Date.now(), ...d.out, sc: null, tb: null } }, ...(!g && byId(d.sid).draft ? { draft: null } : {}) })) { if (!g) typing.clear(); shut(); toast('記録しました'); } else b.disabled = false;
   },
-  delG() { const d = ui.dlg; ask('この半荘を削除しますか?', '元には戻せません。', '削除する', 'delG2', `data-s="${d.sid}" data-g="${d.gid}"`); },
+  async holdG(b) {
+    const d = ui.dlg; keep(); b.disabled = true;
+    if (await write('sessions/' + d.sid, 'update', { draft: { seats: [...d.seats], v: d.seats.map(p => [p, d.v[p] ?? '']), who: meId(), at: Date.now() } })) { typing.clear(); shut(); toast('仮保存しました。まだ成績には入っていません'); } else b.disabled = false;
+  },
+  quitG() { if (!ui.dlg.gid) typing.clear(); shut(); },
+  async blank() { const d = ui.dlg, s = byId(d.sid); typing.clear(); if (s.draft && !await write('sessions/' + d.sid, 'update', { draft: null })) return; dScore(d.sid); },
+  delG() { const d = ui.dlg; ask('この半荘を削除しますか?', window.sanma ? '間違えたときは「変更の履歴」から戻せます。' : '元には戻せません。', '削除する', 'delG2', `data-s="${d.sid}" data-g="${d.gid}"`); },
   async delG2(b) { if (await write('sessions/' + b.dataset.s, 'update', { games: { [b.dataset.g]: null } })) shut(); },
   async saveC() { const d = ui.dlg; if (d.out && await write('sessions/' + d.sid, 'update', { chips: d.out })) shut(); },
   async chip0() { const d = ui.dlg; if (await write('sessions/' + d.sid, 'update', { chips: Object.fromEntries(d.ids.map(p => [p, null])) })) shut(); },
-  close(b) { if (isJt(byId(b.dataset.s))) return ask('戦績に入れますか?', 'ここまでの集計を締めて、ランキングと個人成績に加えます。次に読み込む写真からは、新しい集計になります。後から履歴で修正もできます。', '戦績に入れる', 'close2', `data-s="${b.dataset.s}"`); ask('この対局を終了しますか?', (c => c ? `入力済みのチップ合計が${chip(c)}です。全員分そろうと0枚になります。終了後も履歴から入力できます。` : '終了後も履歴から修正できます。')(Calc.session(byId(b.dataset.s)).chipSum), '終了する', 'close2', `data-s="${b.dataset.s}"`); },
+  close(b) { if (byId(b.dataset.s).draft) return ask('仮保存した入力が残っています', '続きを入れて記録するか、入力画面の「空にする」で消してから終了してください。', '続きを入力', 'score', `data-s="${b.dataset.s}"`); if (isJt(byId(b.dataset.s))) return ask('戦績に入れますか?', 'ここまでの集計を締めて、ランキングと個人成績に加えます。次に読み込む写真からは、新しい集計になります。後から履歴で修正もできます。', '戦績に入れる', 'close2', `data-s="${b.dataset.s}"`); ask('この対局を終了しますか?', (c => c ? `入力済みのチップ合計が${chip(c)}です。全員分そろうと0枚になります。終了後も履歴から入力できます。` : '終了後も履歴から修正できます。')(Calc.session(byId(b.dataset.s)).chipSum), '終了する', 'close2', `data-s="${b.dataset.s}"`); },
   async close2(b) { if (await write('sessions/' + b.dataset.s, 'update', { status: 'closed', closedAt: Date.now() })) { shut(); ui.view = 'history'; ui.open = b.dataset.s; scrollTo(0, 0); render(); } },
   async reopen(b) { const s = byId(b.dataset.s), t = (isJt(s) ? [4] : [s.table, 1, 2, 3]).find(x => !openAt(x)); if (!t) return toast(isJt(s) ? '雀魂で集計中のものがあります。先に終了してください' : '3卓とも使用中です。どれかを終了してください'); if (await write('sessions/' + s.id, 'update', { status: 'open', table: t })) { ui.view = 'play'; ui.table = t; ui.open = null; render(); } },
   delS(b) { ask('この開催をまるごと削除しますか?', '全半荘の点数とチップが消え、成績からも除かれます。' + (window.sanma ? '間違えたときは、設定の「変更の履歴」から戻せます。' : '元には戻せません。'), '削除する', 'delS2', `data-s="${b.dataset.s}"`); },
@@ -1498,7 +1568,7 @@ const keep = () => { const d = ui.dlg; if (d?.k === 'score') for (const p of d.s
 document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b && !b.disabled) act[b.dataset.a]?.(b); });
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('tr[data-a],.pl[data-a]')) e.target.click(); if (e.key === 'Enter' && e.target.matches('.num input')) { e.preventDefault(); const F = fields(); aim(F[(F.indexOf(e.target) + 1) % F.length]); } if (e.key === 'Enter' && e.target.id === 'newname') { e.preventDefault(); act.quick(); } if (e.key === 'Enter' && e.target.id === 'mename') { e.preventDefault(); $('[data-a=meAdd]').click(); } });
 document.addEventListener('input', e => { const t = e.target; if (t.id === 'rate0') { ui.rate = t.value; $('#rate0h').textContent = rateHint(t.value); } if (t.id === 'chip0') ui.chip = t.value; if (t.id === 'rate') $('#rateh').textContent = rateHint(t.value); });
-dlg.addEventListener('input', () => { if (ui.dlg) ui.dlg.fresh = false; if (ui.dlg?.k === 'score' && $('#prev')) { keep(); preview(); } if (ui.dlg?.k === 'chips') chipSum(); if (ui.dlg?.k === 'jt') checkJt(); });
+dlg.addEventListener('input', () => { if (ui.dlg) ui.dlg.fresh = false; if (ui.dlg?.k === 'score' && $('#prev')) { keep(); typing.put(); preview(); } if (ui.dlg?.k === 'chips') chipSum(); if (ui.dlg?.k === 'jt') checkJt(); });
 document.addEventListener('change', e => {
   const t = e.target;
   if (t.dataset.tj) { const [i, j] = t.dataset.tj.split('-'); ui.dlg.rows[i].tb[j] = t.value; checkJt(); }
