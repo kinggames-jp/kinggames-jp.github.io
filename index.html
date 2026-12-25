@@ -853,7 +853,8 @@ let asked = false;
 function askMe() { if (asked || !window.sanma || !unlocked || ui.dlg || meId()) return; asked = true; dMe(true); }
 function dMe(first) {
   ui.dlg = { k: 'me' };
-  show(`<h2>この端末を使うのは誰ですか?</h2><p class="sub">誰が入力したかを、変更の履歴に残します。</p><div class="pick">${picks(Object.keys(players).filter(p => alive(p) && !players[p].hidden), p => `<button data-a="meS" data-p="${p}" aria-pressed="${p === meId()}">${esc(name(p))}</button>`)}</div><div class="foot"><button data-a="${first ? 'meNo' : 'shut'}">${first ? '選ばない' : 'やめる'}</button></div>`);
+  show(`<h2>この端末を使うのは誰ですか?</h2><p class="sub">誰が入力したかを、変更の履歴に残します。</p><div class="pick">${picks(Object.keys(players).filter(p => alive(p) && !players[p].hidden), p => `<button data-a="meS" data-p="${p}" aria-pressed="${p === meId()}">${esc(name(p))}</button>`)}</div>
+  <h3 style="margin-top:18px">名前がない人</h3><p class="sub">名字を入れると、メンバーに登録されます。</p><div class="row" style="margin-top:8px;flex-wrap:nowrap"><input id="mename" maxlength="20" autocomplete="off" placeholder="名字" aria-label="自分の名字"><button class="main" data-a="meAdd" style="flex:none">登録する</button></div><p class="msg" id="err" hidden></p><div class="foot"><button data-a="${first ? 'meNo' : 'shut'}">${first ? '選ばない' : 'やめる'}</button></div>`);
 }
 const same = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
 const seats = g => g.s.map(([p, v]) => esc(name(p)) + pt(v)).join('、');
@@ -1424,6 +1425,14 @@ const act = {
     try { await window.sanma.undo(+b.dataset.v); toast('元に戻しました'); loadLog(sid); }
     catch (e) { b.disabled = false; toast(e.code === 'moved' ? 'あとから別の変更が入っているので戻せません。新しい変更から順に戻してください' : '戻せませんでした。通信を確認してもう一度お試しください'); }
   },
+  async meAdd(b) {
+    const n = $('#mename').value.trim(); if (!n) return err('名字を入れてください');
+    const hid = Object.keys(players).find(p => alive(p) && players[p].hidden && players[p].name === n); // 非表示の人は、その人として使う
+    if (hid) return act.meS({ dataset: { p: hid } });
+    if (!freeName(n) && !goneBy(n)) return err(`「${n}」はもう登録されています。自分なら上から選んでください。同じ名字の別の人なら、下の名前も付けてください`);
+    b.disabled = true; const id = await addPlayer(n); b.disabled = false;
+    if (id) { window.sanma.me.set(id); shut(); render(); toast(`${name(id)}さんを登録しました`); }
+  },
   meD() { dMe(); }, meS(b) { window.sanma.me.set(b.dataset.p); shut(); render(); toast(`${name(b.dataset.p)}さんの端末として覚えました`); }, meNo() { window.sanma.me.set('-'); shut(); },
   yakuN(b) { const s = b.dataset.s && byId(b.dataset.s); dYaku(null, s ? { m: order(s, Calc.session(s)), date: s.date, k: isJt(s) ? 'jt' : 'real' } : { p: b.dataset.p, k: ui.kind === 'jt' ? 'jt' : 'real' }); },
   yakuE(b) { dYaku(b.dataset.v); }, yakuAll() { ui.yk = true; render(); },
@@ -1487,7 +1496,7 @@ const done = () => ui.dlg?.back ? act.plist() : shut();
 const keepJt = () => ui.dlg.rows.forEach((x, i) => x.ps.forEach((y, j) => { const v = val(`j_${i}_${j}`); if (v !== null) y.score = v; }));
 const keep = () => { const d = ui.dlg; if (d?.k === 'score') for (const p of d.seats) { const i = $('#s_' + p); if (i) d.v[p] = i.value; } };
 document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b && !b.disabled) act[b.dataset.a]?.(b); });
-document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('tr[data-a],.pl[data-a]')) e.target.click(); if (e.key === 'Enter' && e.target.matches('.num input')) { e.preventDefault(); const F = fields(); aim(F[(F.indexOf(e.target) + 1) % F.length]); } if (e.key === 'Enter' && e.target.id === 'newname') { e.preventDefault(); act.quick(); } });
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('tr[data-a],.pl[data-a]')) e.target.click(); if (e.key === 'Enter' && e.target.matches('.num input')) { e.preventDefault(); const F = fields(); aim(F[(F.indexOf(e.target) + 1) % F.length]); } if (e.key === 'Enter' && e.target.id === 'newname') { e.preventDefault(); act.quick(); } if (e.key === 'Enter' && e.target.id === 'mename') { e.preventDefault(); $('[data-a=meAdd]').click(); } });
 document.addEventListener('input', e => { const t = e.target; if (t.id === 'rate0') { ui.rate = t.value; $('#rate0h').textContent = rateHint(t.value); } if (t.id === 'chip0') ui.chip = t.value; if (t.id === 'rate') $('#rateh').textContent = rateHint(t.value); });
 dlg.addEventListener('input', () => { if (ui.dlg) ui.dlg.fresh = false; if (ui.dlg?.k === 'score' && $('#prev')) { keep(); preview(); } if (ui.dlg?.k === 'chips') chipSum(); if (ui.dlg?.k === 'jt') checkJt(); });
 document.addEventListener('change', e => {
