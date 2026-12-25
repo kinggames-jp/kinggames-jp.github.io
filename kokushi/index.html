@@ -242,9 +242,8 @@ sp.addEventListener('click',hide);setTimeout(hide,1400)})();</script>
 <p class="src" style="margin:6px 0 0">名前を入れると、下の「みんなの進捗」（このページを見た誰でも見られる一覧）に、名前と解答数・正答率が載ります。名前を入れなくても問題は解けます。</p><p style="margin:6px 0 0"><button class="btn" id="me-off" hidden>名前を消して一覧から外す</button></p></div>
 <p class="src" id="me-msg" style="margin:4px 0 0"></p>
 <div id="sy-box" class="sybox"><div class="lab">パソコンとスマホで記録を合わせる</div><p class="src" id="sy-st" style="margin:0 0 8px"></p>
-<div class="row" id="sy-btns"><button class="btn" id="sy-new">この端末の記録をほかの端末でも使う</button><button class="btn" id="sy-join">ほかの端末の記録をここで使う</button></div>
-<div class="row" id="sy-on" hidden><button class="btn" id="sy-now">今すぐ合わせる</button><button class="btn" id="sy-pin">暗証番号を変える</button><button class="btn" id="sy-off">この端末の同期をやめる</button></div>
-<form id="sy-f" hidden style="margin-top:8px"><p class="src" id="sy-fh" style="margin:0 0 6px"></p><div class="row"><input id="sy-nm" maxlength="10" placeholder="名前" aria-label="名前" autocomplete="username"><input id="sy-pw" type="password" inputmode="numeric" maxlength="12" placeholder="暗証番号（6〜12桁の数字）" aria-label="暗証番号" autocomplete="current-password"><button class="btn pri" id="sy-go">OK</button><button class="btn" type="button" id="sy-x">やめる</button></div></form>
+<form id="sy-f" class="row"><input id="sy-nm" maxlength="10" placeholder="名前" aria-label="名前" autocomplete="username"><input id="sy-pw" type="password" inputmode="numeric" maxlength="12" placeholder="暗証番号（6〜12桁の数字）" aria-label="暗証番号" autocomplete="current-password"><button class="btn pri" id="sy-go">同期する</button></form>
+<div class="row" id="sy-on" hidden><button class="btn pri" id="sy-now">今すぐ合わせる</button><button class="btn" id="sy-off">この端末の同期をやめる</button></div>
 <p class="src" id="sy-msg" role="status" style="margin:6px 0 0"></p></div>
 <div class="lab">あなたの進捗（第117〜120回）</div>
 <div class="mest"><div><b id="me-n">0</b><small> / <span id="me-tot">1595</span>問</small><span>解答</span></div><div><b id="me-r">—</b><span>正答率</span></div><div><b id="me-w" style="color:var(--ng)">0</b><span>要復習</span></div></div>
@@ -638,25 +637,41 @@ function sdApply(sd){const rt=Math.max(sd.rt||0,Number(kqGet('kq-rt'))||0),R={};
   const B={};for(const k in t)if(Math.abs(t[k])>rt||t[k]===1&&!rt)if(t[k]>0)B[k]=1;
   rec=R;bm=B;try{localStorage.setItem('kq-bmt',JSON.stringify(t));if(rt)localStorage.setItem('kq-rt',String(rt))}catch(e){}save();try{localStorage.setItem('kq-sync-t',String(Date.now()))}catch(e){}
   if(!$('lobby').hidden)lobby()}
-let syMode='';
 function syUi(){const box=$('sy-box');if(!box)return;box.hidden=!PUB;if(!PUB)return;const on=!!kqGet('kq-sync'),nm=kqGet('kq-name');
-  $('sy-btns').hidden=on;$('sy-on').hidden=!on;
+  $('sy-f').hidden=on;$('sy-on').hidden=!on;if(!on&&!$('sy-nm').value&&nm)$('sy-nm').value=nm;
   const t=Number(kqGet('kq-sync-t'));
-  $('sy-st').textContent=on?'同期中です。同じ名前の端末どうしで、解いた問題・正誤・★が自動で合わさります。'+(t?'（最後に合わせた時刻 '+new Date(t).toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'})+'）':''):'1台目の端末で暗証番号を決め、2台目で同じ名前と暗証番号を入れると、記録が同じになります。メール登録はいりません。';
-  $('sy-new').disabled=!nm;$('sy-new').title=nm?'':'先に上で名前を入れてください'}
-function syOpen(m){syMode=m;$('sy-f').hidden=false;$('sy-msg').textContent='';$('sy-pw').value='';$('sy-nm').hidden=m!=='join';$('sy-nm').value=m==='join'?(kqGet('kq-name')||''):'';
-  $('sy-fh').textContent=m==='join'?'1台目の端末で決めた名前と暗証番号を入れてください。この端末の記録も合わせて残ります。':'暗証番号を決めてください（6〜12桁の数字）。2台目の端末で、名前「'+kqGet('kq-name')+'」とこの暗証番号を入れます。名前は全員に見えるので、誕生日など推測されやすい数字は避けてください。';
-  (m==='join'?$('sy-nm'):$('sy-pw')).focus()}
+  $('sy-st').textContent=on?'同期中（'+nm+'）。この名前の端末どうしで、解いた問題・正誤・★が自動で合わさります。'+(t?'最後に合わせた時刻 '+new Date(t).toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'})+'。':''):'どの端末でも、同じ名前と暗証番号を入れて「同期する」を押すと、記録が同じになります。'}
 async function syCall(body){const{r,d}=await kqPost(Object.assign({token:kqTok()},body));return{r,d}}
-const syErr=d=>({nomatch:'名前か暗証番号がちがいます。',locked:'まちがいが続いたため、'+(d.until?new Date(d.until).toLocaleString('ja-JP',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})+'まで':'しばらく')+'試せません。',ipmany:'今日はこれ以上試せません。また明日お願いします。',pinlen:'暗証番号は6〜12桁の数字にしてください。',weak:'同じ数字の並びや 123456 のような番号は使えません。',value:'名前と、6〜12桁の数字の暗証番号を入れてください。',self:'この端末が、その名前の1台目の端末です。',noname:'名前がまだ一覧に届いていません。1分ほど待ってからもう一度押してください。',notowner:'暗証番号は、最初に決めた端末で変えられます。'}[d.error]||'今は同期できませんでした。時間をおいてもう一度試してください。');
-$('sy-new').onclick=()=>syOpen('set');$('sy-join').onclick=()=>syOpen('join');$('sy-pin').onclick=()=>syOpen('set');$('sy-x').onclick=()=>{$('sy-f').hidden=true};
-$('sy-f').onsubmit=async e=>{e.preventDefault();const pin=($('sy-pw').value||'').trim(),msg=$('sy-msg');if(!/^\d{6,12}$/.test(pin)){msg.textContent='暗証番号は6〜12桁の数字にしてください。';return}
+const syErr=d=>({locked:'まちがいが続いたため、'+(d.until?new Date(d.until).toLocaleString('ja-JP',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})+'まで':'しばらく')+'試せません。',ipmany:'今日はこれ以上試せません。また明日お願いします。',pinlen:'暗証番号は6〜12桁の数字にしてください。',weak:'同じ数字の並びや 123456 のような番号は使えません。'}[d.error]||'今は同期できませんでした。時間をおいてもう一度試してください。');
+function syDone(name,sd,msg){const old=kqGet('kq-name');if(old&&old!==name)kqGone(old);if(old!==name){try{localStorage.removeItem('kq-mine')}catch(e){}}kqSet('kq-name',name);kqSet('kq-sync','1');if(sd)sdApply(sd);kqUi();$('sy-msg').textContent=msg;KQD.n=null;if(TAB==='home')kqLoad()}
+// この端末をその名前の持ち主にして、暗証番号を決める
+async function syClaimSet(name,pin){const cb=chBest();const body=Object.assign({name,token:kqTok(),s:cb.s||0,ta:cb.t||0,rename:true},kqSum());
+  let{r,d}=await kqPost(body);if(r.status===429)r={ok:true};if(!r.ok)return{r,d};
+  if(d&&d.row){try{localStorage.setItem('kq-mine',JSON.stringify(Object.assign({},d.row,{t:Date.now()})))}catch(e){}}kqLast=Date.now();
+  return syCall({sync:'set',pin,sd:sdLocal()})}
+$('sy-f').onsubmit=async e=>{e.preventDefault();const name=($('sy-nm').value||'').trim(),pin=($('sy-pw').value||'').trim(),msg=$('sy-msg');
+  if(!name){msg.textContent='名前を入れてください。';$('sy-nm').focus();return}
+  if(!/^\d{6,12}$/.test(pin)){msg.textContent='暗証番号は6〜12桁の数字にしてください。';$('sy-pw').focus();return}
+  if(/^(\d)\1+$/.test(pin)||'0123456789012'.includes(pin)||'9876543210987'.includes(pin)){msg.textContent='同じ数字の並びや 123456 のような番号は使えません。';return}
   if(!ALLREADY){msg.textContent='問題を読み込んでいます。少し待ってからもう一度押してください。';return}
   $('sy-go').disabled=true;msg.textContent='つないでいます…';
-  try{if(syMode==='join'){const nm=($('sy-nm').value||'').trim();if(!nm){msg.textContent='名前を入れてください。';$('sy-go').disabled=false;return}
-      const old=kqGet('kq-name');const{r,d}=await syCall({sync:'join',name:nm,pin,sd:sdLocal()});
-      if(r.ok){if(old&&old!==d.name)kqGone(old);try{localStorage.removeItem('kq-mine')}catch(e){}kqSet('kq-name',d.name);kqSet('kq-sync','1');sdApply(d.sd);$('sy-f').hidden=true;kqUi();msg.textContent='つながりました。記録を合わせました。';KQD.n=null;kqLoad()}else msg.textContent=syErr(d)}
-    else{const{r,d}=await syCall({sync:'set',pin,sd:sdLocal()});if(r.ok){kqSet('kq-sync','1');sdApply(d.sd);$('sy-f').hidden=true;syUi();msg.textContent='暗証番号を決めました。2台目の端末で「ほかの端末の記録をここで使う」を押し、名前「'+d.name+'」とこの暗証番号を入れてください。'}else{msg.textContent=syErr(d);if(d.error==='noname'){kqLast=0;kqSync()}}}}
+  try{
+    const mine=kqGet('kq-name')===name;
+    if(mine){ // この端末がすでにこの名前：暗証番号を決める（2台目としてつながっている端末なら、そのまま同期）
+      const{r,d}=await syClaimSet(name,pin);
+      if(r.ok)syDone(d.name||name,d.sd,'同期を始めました。ほかの端末でも、名前「'+(d.name||name)+'」とこの暗証番号を入れて「同期する」を押してください。');
+      else if(d&&d.error==='notowner'){syDone(name,null,'同期を始めました。');kqLast=0;kqSend(false)}
+      else if(r.status===409){kqSet('kq-name','');kqUi();msg.textContent='この名前は別の端末で使われています。名前を最初に入れた端末で「同期する」を押してから、ここでもう一度押してください。'}
+      else msg.textContent=syErr(d||{})}
+    else{ // ほかの端末の記録につなぐ。だめなら、空いている名前ならこの端末で新しく始める
+      const{r,d}=await syCall({sync:'join',name,pin,sd:sdLocal()});
+      if(r.ok)syDone(d.name,d.sd,'つながりました。記録を合わせました。');
+      else if(d&&d.error==='self')syDone(name,null,'同期中です。');
+      else if(r.status===401){const c=await syClaimSet(name,pin);
+        if(c.r.ok)syDone(c.d.name||name,c.d.sd,'同期を始めました。ほかの端末でも、名前「'+name+'」とこの暗証番号を入れて「同期する」を押してください。');
+        else if(c.r.status===409)msg.textContent='つなげませんでした。暗証番号がちがうか、この名前を最初に入れた端末でまだ同期していません。先にその端末で、同じ名前と暗証番号で「同期する」を押してください。';
+        else msg.textContent=syErr(c.d||{})}
+      else msg.textContent=syErr(d||{})}}
   catch(e){msg.textContent='通信できませんでした。電波のよいところでもう一度試してください。'}
   $('sy-pw').value='';$('sy-go').disabled=false};
 $('sy-now').onclick=()=>{$('sy-msg').textContent='合わせています…';kqLast=0;kqSend(false).then(()=>{syUi();$('sy-msg').textContent='合わせました。'})};
