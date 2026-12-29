@@ -508,6 +508,8 @@ const Calc = (() => {
     // sum: 半荘ごとの点数がなく、合計だけ残っている記録。n=打った半荘数、rk=着順の合計
     for (const [p, v] of Object.entries(s.sum || {})) if (v) { const y = get(p); y.pt = r1(y.pt + v.pt); y.games += v.n; y.rk = v.rk; }
     for (const [p, c] of Object.entries(s.chips || {})) if (typeof c === 'number') { get(p).chips = c; get(p).chipIn = true; } // 未入力はnull
+    // 花三麻の半荘は、チップも半荘ごとに持っている
+    for (const g of games) for (const [p, n] of g.ch || []) { const y = get(p); y.chips += n; y.chipIn = true; }
     const list = Object.values(t);
     for (const y of list) { y.yen = Math.round(y.pt * r.rate + y.chips * r.chip); y.avg = y.games ? (sum(y.ranks) + (y.rk || 0)) / y.games : 0; }
     list.sort((a, b) => b.pt - a.pt);
@@ -659,7 +661,7 @@ const tile = i => `<span class="tile ${i > 8 ? 'n' : ''}" aria-label="${i + 1}�
 // 筒子の絵(卓1〜3の印)と、雀魂の印
 const dotP = (x, y, k, a, b) => `<circle cx="${x}" cy="${y}" r="${k}" fill="${a}"/><circle cx="${x}" cy="${y}" r="${k * .68}" fill="#fffdf4"/><circle cx="${x}" cy="${y}" r="${k * .48}" fill="${b}"/><circle cx="${x}" cy="${y}" r="${k * .16}" fill="#fffdf4"/>`;
 const PIN = ['', dotP(19, 26, 16, '#0b7d5a', '#c81e2c'), dotP(19, 14, 10.5, '#0b7d5a', '#0b7d5a') + dotP(19, 38, 10.5, '#1b4fa8', '#1b4fa8'), dotP(9.5, 10, 8.5, '#1b4fa8', '#1b4fa8') + dotP(19, 26, 8.5, '#c81e2c', '#c81e2c') + dotP(28.5, 42, 8.5, '#0b7d5a', '#0b7d5a')];
-const pin = (t, big) => t === 4 ? `<span class="tile kon ${big ? 'big' : ''}" aria-hidden="true">魂</span>` : `<span class="tile ${big ? 'big' : ''}" aria-hidden="true"><svg viewBox="0 0 38 52">${PIN[t]}</svg></span>`;
+const pin = (t, big) => t >= 4 ? `<span class="tile kon ${big ? 'big' : ''}" aria-hidden="true">${t === 4 ? '魂' : '花'}</span>` : `<span class="tile ${big ? 'big' : ''}" aria-hidden="true"><svg viewBox="0 0 38 52">${PIN[t]}</svg></span>`;
 const ic = d => `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const ICON = { play: '<rect x="3.5" y="5" width="7.5" height="14" rx="1.6"/><rect x="13" y="5" width="7.5" height="14" rx="1.6"/><circle cx="7.25" cy="12" r="1.7"/><path d="M15.3 9.5h3M15.3 12h3M15.3 14.5h3"/>', history: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>', rank: '<path d="M4.5 17 3 7l5 3.8L12 4l4 6.8L21 7l-1.5 10zM5 20h14"/>', player: '<circle cx="12" cy="8" r="3.8"/><path d="M4.5 20c.8-4 3.7-6 7.5-6s6.7 2 7.5 6"/>', settings: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>' };
 const CROWN = '<svg class="ic crown" viewBox="0 0 40 30" aria-hidden="true"><path fill="currentColor" d="M5 23 2 8l10 7 8-13 8 13 10-7-3 15zM6 25h28v4H6z"/></svg>';
@@ -700,7 +702,7 @@ async function connect() {
   const sub = (name, fn) => db.collection(name).onSnapshot(s => {
     fn(s.docs); if (!s.metadata.fromCache || s.docs.length) got[name] = 1;
     if (got.players && got.sessions && got.settings) { ready = true; failed = ''; clearTimeout(slow); }
-    render(); if (ready) askMe();
+    render(); if (ready) { askMe(); openHn(); }
   }, () => { failed = '接続が切れました。ページを開き直してください'; ready = false; render(); });
   sub('players', d => players = Object.fromEntries(d.map(x => [x.id, x.data()])));
   sub('sessions', d => sessions = d.map(x => ({ id: x.id, ...x.data() })).sort((a, b) => b.createdAt - a.createdAt));
@@ -708,7 +710,8 @@ async function connect() {
 }
 
 // ---- 表示 ----
-const name = p => players[p]?.name ?? '(削除済み)';
+const CPUS = ['キツネ', 'タヌキ', 'ネコ', 'コブタ'], cpuName = p => /^cpu-\d$/.test(p) ? `${CPUS[p[4] - 1] || 'CPU'}(CPU)` : null;
+const name = p => players[p]?.name ?? cpuName(p) ?? '(削除済み)';
 // 最近打った人から順に並べる
 const plays = () => { const c = {}; for (const s of sessions) for (const [p, v] of Object.entries(s.sum || {})) c[p] = (c[p] || 0) + (v?.n || 0); for (const s of sessions) for (const g of Calc.gamesOf(s)) for (const [p] of g.s) c[p] = (c[p] || 0) + 1; return c; };
 const lastAt = () => { const t = {}; for (const s of sessions) for (const p of Object.keys(s.sum || {})) t[p] = Math.max(t[p] || 0, s.createdAt); for (const s of sessions) for (const g of Calc.gamesOf(s)) for (const [p] of g.s) t[p] = Math.max(t[p] || 0, g.at || s.createdAt); return t; };
@@ -727,11 +730,12 @@ const alive = p => !!players[p] && !players[p].deleted;
 const setIds = () => { const m = (baseSet || []).filter(alive); return m.length >= 3 ? m : AD.map(x => x[0]); };
 const setNames = () => setIds().map(p => players[p]?.name || AD.find(x => x[0] === p)?.[1]);
 const lastSet = () => {
-  const s = sessions.find(s => !isJt(s) && Calc.gamesOf(s).length && s.members.length >= 3 && s.members.every(alive)), k = m => [...m].sort().join();
+  const s = sessions.find(s => !s.kind && Calc.gamesOf(s).length && s.members.length >= 3 && s.members.every(alive)), k = m => [...m].sort().join();
   return s && ![setIds(), ...setList().map(x => x.members)].some(m => k(m) === k(s.members)) ? s.members : null;
 };
-const counted = s => !isJt(s) || s.status === 'closed'; // 雀魂は「戦績に入れる」まで成績に数えない
-const isJt = s => s?.kind === 'jt', tn = s => isJt(s) ? '雀魂' : `卓${s.table}`;
+const counted = s => !s.cpu && (!isJt(s) || s.status === 'closed'); // 雀魂は「戦績に入れる」まで成績に数えない。花三麻のCPU戦は、いつも別にする
+const isJt = s => s?.kind === 'jt', isHn = s => s?.kind === 'hn', tn = s => isJt(s) ? '雀魂' : isHn(s) ? (s.cpu ? '花三麻(CPU戦)' : '花三麻') : `卓${s.table}`;
+const kindOf = s => s.cpu ? 'cpu' : s.kind || 'real';
 const setList = () => Object.entries(sets).filter(([, x]) => x?.members).map(([id, x]) => ({ id, name: x.name, members: x.members.filter(alive) })).filter(x => x.members.length >= 3);
 const byId = id => sessions.find(s => s.id === id);
 
@@ -790,7 +794,7 @@ function vLobby() {
   const j = openAt(4), J = j && Calc.session(j);
   return `<div class="w" style="padding-block:18px"><h2 class="disp">ロビー</h2><div class="tbls">${[1, 2, 3].map(card).join('')}</div>
   <div class="jtc">${pin(4, true)}<div><h3>雀魂コーナー</h3><p>${j ? `集計中 ${J.count}半荘${J.count ? `　1位 ${esc(name(J.list[0].p))} ${pt(J.list[0].pt)}` : ''}` : '終局画面のスクショを選ぶだけで集計'}</p></div><div class="row"><button class="gold" data-a="jtPick">写真を読み込む</button><button class="bare" data-a="table" data-v="4">コーナーに入る</button></div></div>
-  <a class="hana" href="https://hana-sanma.shindanjon-game.workers.dev/" target="_blank" rel="noopener"><span class="tile big kon" aria-hidden="true">花</span><span><b class="disp">花三麻で遊ぶ</b><small>スマホで打てる三人麻雀。1人でも、友だちとでも</small></span><i aria-hidden="true">›</i></a>
+  <a class="hana" href="https://hana-sanma.shindanjon-game.workers.dev/" target="_blank" rel="noopener"><span class="tile big kon" aria-hidden="true">花</span><span><b class="disp">花三麻で遊ぶ</b><small>スマホで打てる三人麻雀。終局画面の「スコア帳に入れる」で、結果がここに入ります</small></span><i aria-hidden="true">›</i></a>${['hn', 'cpu'].some(k => sessions.some(s => kindOf(s) === k)) ? `<div class="row" style="margin-top:10px">${[['hn', '花三麻の成績'], ['cpu', 'CPU戦の成績']].filter(([k]) => sessions.some(s => kindOf(s) === k)).map(([k, l]) => `<button class="bare" style="flex:1" data-a="hnRank" data-v="${k}">${l}</button>`).join('')}</div>` : ''}
   ${vYakuLobby()}
   ${free().length ? `<section>${lobbySets()}<p class="sub" style="margin-top:12px">「始める」を押すと、選んだセットとこのレートで始まります。</p>${rateRow()}<button data-a="new" data-t="1" style="margin-top:18px;width:100%">1人ずつ選んで始める</button></section>` : ''}
   <button data-a="plist" class="bare" style="width:100%;margin-top:18px">登録メンバーの追加・変更・削除</button></div>`;
@@ -821,7 +825,7 @@ function vJt() {
 const plRow = (x, i, v, small, neg, more = '', link = true, top = !i) => `<div class="pl ${top ? 'top' : ''}" ${link ? `data-a="who" ${more} data-v="${x.p}" tabindex="0" style="cursor:pointer"` : ''}>${top ? CROWN : ''}${tile(i)}<b>${esc(name(x.p))}</b><span class="v ${neg ? 'neg' : ''}">${v}<small>${small}</small></span></div>`;
 let chartJobs = [];
 function vSession(s) {
-  const S = Calc.session(s), r = S.rule, money = r.rate || r.chip, open = s.status === 'open', jt = isJt(s);
+  const S = Calc.session(s), r = S.rule, money = r.rate || r.chip, open = s.status === 'open', jt = isJt(s), hn = isHn(s);
   const ids = order(s, S), col = colors(ids), tot = Object.fromEntries(S.list.map(x => [x.p, x.pt]));
   if (S.games.length > 1) {
     const cum = Object.fromEntries(ids.map(p => [p, [[0, 0]]])), t = {};
@@ -829,18 +833,18 @@ function vSession(s) {
     chartJobs.push(['#ch', ids.filter(p => cum[p].length > 1).slice(0, 8).map(p => ({ name: name(p), c: col[p], pts: cum[p] }))]);
   }
   return `<div class="board ${jt ? 'jtx' : ''}"><div class="w">
-  <div class="row" style="gap:14px;flex-wrap:nowrap">${pin(jt ? 4 : s.table)}<div><h2 class="disp">${esc(s.memo || (jt ? '雀魂コーナー' : tn(s)))}</h2><p class="sub">${esc(s.date)}　${S.count || !s.sum ? S.count + '半荘' : '合計のみ'}　${ruleText(r)}</p>${jt ? `<p class="sub">${open ? '集計中。まだ戦績には入っていません' : '戦績に入っています'}</p>` : ''}</div></div>
+  <div class="row" style="gap:14px;flex-wrap:nowrap">${pin(jt ? 4 : hn ? 5 : s.table)}<div><h2 class="disp">${esc(s.memo || (jt ? '雀魂コーナー' : tn(s)))}</h2><p class="sub">${esc(s.date)}　${S.count || !s.sum ? S.count + '半荘' : '合計のみ'}　${ruleText(r)}</p>${jt ? `<p class="sub">${open ? '集計中。まだ戦績には入っていません' : '戦績に入っています'}</p>` : hn ? `<p class="sub">${s.cpu ? 'CPUがいる対局です。ランキングや通算には入りません' : '友だちとの対局です。戦績に入っています'}</p>` : ''}</div></div>
   <div style="margin-top:20px">${S.list.map((x, i) => plRow(x, i, pt(x.pt), `${x.games ? `平均${x.avg.toFixed(2)}位` : s.sum ? '着順なし' : '未対局'}${jt ? '' : `　チップ${chipOf(x)}`}${money ? '　収支' + yk(x.yen) : ''}`, x.pt < 0, '', false, !i && !!(S.count || s.sum))).join('')}</div></div></div>
   <div class="w">${s.sum ? (S.games.length ? `<p class="msg">半荘ごとの結果が分からない分は、着順に入れず収支だけに足しています:${Object.entries(s.sum).filter(([, v]) => v).map(([p, v]) => esc(name(p)) + pt(v.pt)).join('、')}</p>` : '<p class="msg">以前のサイトから取り込んだ記録です。半荘ごとの点数はなく、合計だけが入っています。</p>') : ''}<div class="row" style="margin-top:16px">
   ${open && jt ? jtBtn : ''}${open && (!jt || s.draft) ? `<button ${jt ? '' : 'class="main" style="flex:1 1 100%;min-height:54px;font-size:18px"'} data-a="score" data-s="${s.id}">${s.draft ? '仮保存の続きを入力' : jt ? 'ptで入力' : '半荘の結果を入力'}</button>${s.draft ? `<p class="msg" style="flex:1 1 100%;margin:0"><b>仮保存</b>　${draftText(s)}${players[s.draft.who] ? `<br><span class="sub">${esc(name(s.draft.who))}　${when(s.draft.at)}</span>` : ''}</p>` : ''}` : ''}
   </div><div class="acts"><button data-a="shot" data-s="${s.id}" ${S.games.length || s.sum ? '' : 'disabled'}>画像にする</button>
-  ${open ? `<button data-a="close" data-s="${s.id}" ${jt && !S.games.length ? 'disabled' : ''}>${jt ? '戦績に入れる' : '終了する'}</button>` : s.sum ? '' : `<button data-a="reopen" data-s="${s.id}">${jt ? '集計に戻す' : '再開する'}</button>`}<button data-a="tgl" data-v="etc" aria-expanded="${!!ui.etc}">その他 ${ui.etc ? '▴' : '▾'}</button></div>
-  ${ui.etc ? `<section style="margin-top:12px"><div class="row"><button data-a="mem2" data-s="${s.id}">メンバー</button><button data-a="edit" data-s="${s.id}">${jt ? 'レート変更' : 'レート・チップ変更'}</button>${jt ? `${open ? `<button data-a="score" data-s="${s.id}">ptで入力</button>` : ''}<button data-a="nicks">ニックネーム</button>` : `<button data-a="yakuN" data-s="${s.id}">役満を記録</button>`}${window.sanma ? `<button data-a="log" data-s="${s.id}">変更の履歴</button>` : ''}</div><button data-a="delS" data-s="${s.id}" style="margin-top:14px;color:var(--red);border-color:currentColor">この対局を削除</button></section>` : ''}
-  ${S.games.length ? `<section><h3>半荘ごとの結果</h3><p class="sub">行をタップすると修正できます</p><div class="scroll"><table class="sc"><thead><tr><th>回</th>${ids.map(p => `<th style="--p:var(--s${col[p]})">${esc(name(p))}</th>`).join('')}</tr></thead><tbody>
-  ${S.games.map((g, i) => `<tr data-a="score" data-s="${s.id}" data-g="${g.id}" tabindex="0"><td>${i + 1}</td>${ids.map(p => { const x = g.res.rows.find(y => y.p === p); return x ? `<td style="--p:var(--c${col[p]})" class="${cls(x.pt)}"><b>${pt(x.pt)}</b><br><span class="sub">${x.idx + 1}着${g.sc?.find(y => y[0] === p) ? `<br>${g.sc.find(y => y[0] === p)[1].toLocaleString()}` : ''}${g.sc && g.tb?.some(y => y[0] === p) ? '<br>飛び −10' : ''}${g.sc && g.tb?.some(y => y[1] === p) ? `<br>飛ばし +${10 * g.tb.filter(y => y[1] === p).length}` : ''}</span></td>` : `<td style="--p:var(--c${col[p]})" class="sub">休み</td>`; }).join('')}</tr>`).join('')}</tbody><tfoot><tr><td>計</td>${ids.map(p => `<td style="--p:var(--c${col[p]})" class="${cls(tot[p])}">${pt(tot[p])}</td>`).join('')}</tr><tr><td></td>${ids.map(p => `<td style="--p:var(--s${col[p]})">${esc(name(p))}</td>`).join('')}</tr></tfoot></table></div></section>` : ''}
-  ${jt ? '' : `<section><div class="row sp"><div><h3>チップ</h3><p class="sub">いつでも、1人分だけでも入力できます。1枚${r.chip}</p></div><button data-a="chips" data-s="${s.id}">${S.chipAny ? '修正する' : '入力する'}</button></div>${S.chipAny ? `<table><tbody>${S.list.map(x => `<tr><td style="white-space:normal">${esc(name(x.p))}</td><td class="${cls(x.chips)}"><b>${chipOf(x)}</b></td><td class="${cls(x.chips)}">${x.chipIn ? yen(x.chips * r.chip) : '<span class="sub">未入力</span>'}</td></tr>`).join('')}</tbody></table>${chipWarn(S)}` : ''}</section>`}
+  ${open ? `<button data-a="close" data-s="${s.id}" ${jt && !S.games.length ? 'disabled' : ''}>${jt ? '戦績に入れる' : '終了する'}</button>` : s.sum || hn ? '' : `<button data-a="reopen" data-s="${s.id}">${jt ? '集計に戻す' : '再開する'}</button>`}<button data-a="tgl" data-v="etc" aria-expanded="${!!ui.etc}">その他 ${ui.etc ? '▴' : '▾'}</button></div>
+  ${ui.etc ? `<section style="margin-top:12px"><div class="row">${hn ? '' : `<button data-a="mem2" data-s="${s.id}">メンバー</button><button data-a="edit" data-s="${s.id}">${jt ? 'レート変更' : 'レート・チップ変更'}</button>${jt ? `${open ? `<button data-a="score" data-s="${s.id}">ptで入力</button>` : ''}<button data-a="nicks">ニックネーム</button>` : `<button data-a="yakuN" data-s="${s.id}">役満を記録</button>`}`}${window.sanma ? `<button data-a="log" data-s="${s.id}">変更の履歴</button>` : ''}</div><button data-a="delS" data-s="${s.id}" style="margin-top:14px;color:var(--red);border-color:currentColor">この対局を削除</button></section>` : ''}
+  ${S.games.length ? `<section><h3>半荘ごとの結果</h3><p class="sub">${hn ? '間違えて入れたときは、行をタップすると消せます' : '行をタップすると修正できます'}</p><div class="scroll"><table class="sc"><thead><tr><th>回</th>${ids.map(p => `<th style="--p:var(--s${col[p]})">${esc(name(p))}</th>`).join('')}</tr></thead><tbody>
+  ${S.games.map((g, i) => `<tr data-a="${hn ? 'hnG' : 'score'}" data-s="${s.id}" data-g="${g.id}" tabindex="0"><td>${i + 1}</td>${ids.map(p => { const x = g.res.rows.find(y => y.p === p); return x ? `<td style="--p:var(--c${col[p]})" class="${cls(x.pt)}"><b>${pt(x.pt)}</b><br><span class="sub">${x.idx + 1}着${g.sc?.find(y => y[0] === p) ? `<br>${g.sc.find(y => y[0] === p)[1].toLocaleString()}` : ''}${g.sc && g.tb?.some(y => y[0] === p) ? '<br>飛び −10' : ''}${g.sc && g.tb?.some(y => y[1] === p) ? `<br>飛ばし +${10 * g.tb.filter(y => y[1] === p).length}` : ''}</span></td>` : `<td style="--p:var(--c${col[p]})" class="sub">休み</td>`; }).join('')}</tr>`).join('')}</tbody><tfoot><tr><td>計</td>${ids.map(p => `<td style="--p:var(--c${col[p]})" class="${cls(tot[p])}">${pt(tot[p])}</td>`).join('')}</tr><tr><td></td>${ids.map(p => `<td style="--p:var(--s${col[p]})">${esc(name(p))}</td>`).join('')}</tr></tfoot></table></div></section>` : ''}
+  ${jt ? '' : `<section><div class="row sp"><div><h3>チップ</h3><p class="sub">${hn ? '花三麻の結果から自動で入ります。' : 'いつでも、1人分だけでも入力できます。'}1枚${r.chip}</p></div>${hn ? '' : `<button data-a="chips" data-s="${s.id}">${S.chipAny ? '修正する' : '入力する'}</button>`}</div>${S.chipAny ? `<table><tbody>${S.list.map(x => `<tr><td style="white-space:normal">${esc(name(x.p))}</td><td class="${cls(x.chips)}"><b>${chipOf(x)}</b></td><td class="${cls(x.chips)}">${x.chipIn ? yen(x.chips * r.chip) : '<span class="sub">未入力</span>'}</td></tr>`).join('')}</tbody></table>${chipWarn(S)}` : ''}</section>`}
   ${S.games.length > 1 ? '<section><h3>ポイントの推移</h3><svg id="ch" role="img" aria-label="ポイントの推移グラフ"></svg></section>' : ''}
-  ${money && (S.games.length || s.sum) ? `<section><h3>精算</h3><table><thead><tr><th>名前</th>${jt ? '' : '<th>対局</th><th>チップ</th>'}<th>合計</th></tr></thead><tbody>${S.list.map(x => { const c = x.chips * r.chip; return `<tr><td style="white-space:normal">${esc(name(x.p))}</td>${(jt ? [x.yen] : [x.yen - c, c, x.yen]).map(v => `<td class="${cls(v)}">${yen(v)}</td>`).join('')}</tr>`; }).join('')}</tbody></table><h3 style="margin-top:18px">支払い</h3>${S.chipSum ? '<p class="sub">チップが全員分そろうと、誰が誰に払うかを出します。先に帰る人の収支は、上の「合計」を見てください。</p>' : Calc.settle(S.list).map(x => `<div class="row sp" style="padding:10px 0;border-bottom:1px solid var(--line)"><span>${esc(name(x.from))} → ${esc(name(x.to))}</span><b>${x.v.toLocaleString()}</b></div>`).join('') || '<p class="sub">精算はありません</p>'}</section>` : ''}</div>`;
+  ${money && (S.games.length || s.sum) ? `<section><h3>精算</h3><table><thead><tr><th>名前</th>${jt ? '' : '<th>対局</th><th>チップ</th>'}<th>合計</th></tr></thead><tbody>${S.list.map(x => { const c = x.chips * r.chip; return `<tr><td style="white-space:normal">${esc(name(x.p))}</td>${(jt ? [x.yen] : [x.yen - c, c, x.yen]).map(v => `<td class="${cls(v)}">${yen(v)}</td>`).join('')}</tr>`; }).join('')}</tbody></table>${s.cpu ? '' : '<h3 style="margin-top:18px">支払い</h3>'}${s.cpu ? '' : S.chipSum ? '<p class="sub">チップが全員分そろうと、誰が誰に払うかを出します。先に帰る人の収支は、上の「合計」を見てください。</p>' : Calc.settle(S.list).map(x => `<div class="row sp" style="padding:10px 0;border-bottom:1px solid var(--line)"><span>${esc(name(x.from))} → ${esc(name(x.to))}</span><b>${x.v.toLocaleString()}</b></div>`).join('') || '<p class="sub">精算はありません</p>'}</section>` : ''}</div>`;
 }
 const chipWarn = S => S.chipSum ? `<p class="msg">入力済みの合計は${chip(S.chipSum)}。全員分がそろうと0枚になります。</p>` : '';
 const chipOf = x => x?.chipIn ? chip(x.chips) : '－';
@@ -863,11 +867,11 @@ function vHistory() {
 const PER = [['all', '全期間'], ['month', '今月'], ['year', '今年'], ['last', '去年']];
 function picked() {
   const d = day(), y = d.slice(0, 4);
-  return sessions.filter(s => counted(s) && (ui.kind === 'all' || isJt(s) === (ui.kind === 'jt')) && (ui.period === 'all' || String(s.date).startsWith(ui.period === 'month' ? d.slice(0, 7) : ui.period === 'year' ? y : String(y - 1))));
+  return sessions.filter(s => (ui.kind === 'cpu' ? s.cpu : counted(s) && (ui.kind === 'all' || kindOf(s) === ui.kind)) && (ui.period === 'all' || String(s.date).startsWith(ui.period === 'month' ? d.slice(0, 7) : ui.period === 'year' ? y : String(y - 1))));
 }
-const KINDS = [['all', 'すべて'], ['real', 'リアル'], ['jt', '雀魂']];
+const KINDS = [['all', 'すべて'], ['real', 'リアル'], ['jt', '雀魂'], ['hn', '花三麻'], ['cpu', 'CPU戦']];
 const filters = () => `<button class="filt" data-a="tgl" data-v="filt" aria-expanded="${!!ui.filt}"><span>${KINDS.find(x => x[0] === ui.kind)[1]}　${PER.find(x => x[0] === ui.period)[1]}　${ui.mode ? ui.mode + '人打ち' : '4人・3人'}</span><span>しぼり込み ${ui.filt ? '▴' : '▾'}</span></button>${ui.filt ? segs() : ''}`;
-const segs = () => `<div class="seg">${KINDS.map(([k, l]) => `<button data-a="kind" data-v="${k}" aria-pressed="${ui.kind === k}">${l}</button>`).join('')}</div><div class="seg">${PER.map(([k, l]) => `<button data-a="per" data-v="${k}" aria-pressed="${ui.period === k}">${l}</button>`).join('')}</div><div class="seg">${[[0, '4人・3人すべて'], [4, '4人打ち'], [3, '3人打ち']].map(([k, l]) => `<button data-a="mode" data-v="${k}" aria-pressed="${ui.mode === k}">${l}</button>`).join('')}</div>`;
+const segs = () => `<div class="seg">${KINDS.filter(([k]) => !['hn', 'cpu'].includes(k) || ui.kind === k || sessions.some(s => kindOf(s) === k)).map(([k, l]) => `<button data-a="kind" data-v="${k}" aria-pressed="${ui.kind === k}">${l}</button>`).join('')}</div><div class="seg">${PER.map(([k, l]) => `<button data-a="per" data-v="${k}" aria-pressed="${ui.period === k}">${l}</button>`).join('')}</div><div class="seg">${[[0, '4人・3人すべて'], [4, '4人打ち'], [3, '3人打ち']].map(([k, l]) => `<button data-a="mode" data-v="${k}" aria-pressed="${ui.mode === k}">${l}</button>`).join('')}</div>`;
 const SORTS = [['pt', '合計pt'], ['yen', '収支'], ['avgRank', '平均着順'], ['rating', '強さ']];
 const ranked = list => { const key = ui.sort || 'pt'; return list.sort((a, b) => key === 'avgRank' ? byRank(a, b) : b[key] - a[key]); };
 function vRank() {
@@ -1033,11 +1037,11 @@ async function loadLog(sid, more) {
 
 // ---- 役満 ----
 const YAKU = ['国士無双', '四暗刻', '大三元', '字一色', '緑一色', '清老頭', '小四喜', '大四喜', '四槓子', '九蓮宝燈', '天和', '地和', '人和', '花役満', '数え役満', '国士無双十三面', '四暗刻単騎', '純正九蓮宝燈'];
-const yakuList = (p, every) => Object.entries(yaku).filter(([, x]) => x && x.y?.length && (!p || x.p === p) && (every || ui.kind === 'all' || (x.k === 'jt') === (ui.kind === 'jt'))).map(([id, x]) => ({ id, ...x })).sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : b.at - a.at);
+const yakuList = (p, every) => Object.entries(yaku).filter(([, x]) => x && x.y?.length && (!p || x.p === p) && (every || ui.kind === 'all' || (['jt', 'hn'].includes(x.k) ? x.k : 'real') === ui.kind)).map(([id, x]) => ({ id, ...x })).sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : b.at - a.at);
 // ロビーの役満の札。いちばん新しいものを金色で大きく出す(ランキングのしぼり込みとは関係なく全部)
 function vYakuLobby() {
   const L = yakuList('', true), c = {}; L.forEach(x => c[x.p] = (c[x.p] || 0) + 1);
-  const how = x => `${esc(x.date)}　${x.k === 'jt' ? '雀魂　' : ''}${x.from ? `${esc(name(x.from))}から` : 'ツモ'}`, [a, ...R] = L, more = ui.yl ? R : R.slice(0, 2);
+  const how = x => `${esc(x.date)}　${{ jt: '雀魂　', hn: '花三麻　' }[x.k] || ''}${x.from ? `${esc(name(x.from))}から` : 'ツモ'}`, [a, ...R] = L, more = ui.yl ? R : R.slice(0, 2);
   return `<div class="ykb"><div class="row sp" style="flex-wrap:nowrap"><h3>役満の記録${L.length ? `<small>${L.length}回</small>` : ''}</h3><button class="bare" data-a="yakuN" style="flex:none">記録する</button></div>
   ${a ? `<div class="yk1" data-a="yakuE" data-v="${a.id}" tabindex="0"><span class="tile big kon" aria-hidden="true">役</span><div><b class="y">${a.y.map(esc).join('・')}</b><span><b>${esc(name(a.p))}</b>　${how(a)}</span></div></div>
   ${more.map(x => `<div class="yk2" data-a="yakuE" data-v="${x.id}" tabindex="0"><span><b>${esc(x.y.join('・'))}</b><small>${how(x)}</small></span><b>${esc(name(x.p))}</b></div>`).join('')}
@@ -1046,7 +1050,7 @@ function vYakuLobby() {
 function vYaku(p) {
   const L = yakuList(p), c = {}; L.forEach(x => c[x.p] = (c[x.p] || 0) + 1);
   return `<section><div class="row sp"><h3>役満${L.length ? `　${L.length}回` : ''}</h3><button data-a="yakuN" ${p ? `data-p="${p}"` : ''}>記録する</button></div>${!p && L.length > 1 ? `<p class="sub">${Object.entries(c).sort((a, b) => b[1] - a[1]).map(([q, n]) => `${esc(name(q))} ${n}回`).join('　')}</p>` : ''}
-  ${L.length ? `<table><tbody>${L.slice(0, ui.yk ? 999 : 5).map(x => `<tr data-a="yakuE" data-v="${x.id}" tabindex="0"><td style="white-space:normal"><b>${esc(x.y.join('・'))}</b><br><span class="sub">${esc(x.date)}　${x.k === 'jt' ? '雀魂　' : ''}${x.from ? `${esc(name(x.from))}から` : 'ツモ'}</span></td><td>${p ? '' : esc(name(x.p))}</td></tr>`).join('')}</tbody></table>${L.length > 5 && !ui.yk ? '<button data-a="yakuAll" style="margin-top:10px">全部見る</button>' : ''}` : '<p class="sub" style="margin-top:6px">まだ記録がありません。</p>'}</section>`;
+  ${L.length ? `<table><tbody>${L.slice(0, ui.yk ? 999 : 5).map(x => `<tr data-a="yakuE" data-v="${x.id}" tabindex="0"><td style="white-space:normal"><b>${esc(x.y.join('・'))}</b><br><span class="sub">${esc(x.date)}　${{ jt: '雀魂　', hn: '花三麻　' }[x.k] || ''}${x.from ? `${esc(name(x.from))}から` : 'ツモ'}</span></td><td>${p ? '' : esc(name(x.p))}</td></tr>`).join('')}</tbody></table>${L.length > 5 && !ui.yk ? '<button data-a="yakuAll" style="margin-top:10px">全部見る</button>' : ''}` : '<p class="sub" style="margin-top:6px">まだ記録がありません。</p>'}</section>`;
 }
 function dYaku(id, pre = {}) {
   const x = id ? yaku[id] : { y: [], date: day(), k: 'real', ...pre }, in_ = pre.m || [], all = often(Object.keys(players).filter(p => (alive(p) && !p.startsWith('base-')) || p === x.p || p === x.from || in_.includes(p))), ids = [...in_, ...all.filter(p => !in_.includes(p))];
@@ -1055,7 +1059,7 @@ function dYaku(id, pre = {}) {
   show(`<h2>${id ? '役満を修正' : '役満を記録'}</h2><label>あがった人<select id="yp"><option value="">選んでください</option>${opt(x.p)}</select></label><h3 style="margin-top:16px">役</h3><p class="sub">重なったときは複数選べます</p><div class="pick">${YAKU.map(y => `<button data-a="yakuT" data-v="${y}" aria-pressed="${x.y.includes(y)}">${y === '人和' ? '人和(れんほう)' : y}</button>`).join('')}</div>
   <label>ほかの役満<input id="yo" maxlength="30" autocomplete="off" placeholder="上にないときだけ書く" value="${esc(x.y.filter(y => !YAKU.includes(y)).join('、'))}"></label>
   <label>あがり方<select id="yf"><option value="">ツモ</option>${ids.map(p => `<option value="${p}" ${x.from === p ? 'selected' : ''}>ロン(${esc(name(p))}から)</option>`).join('')}</select></label>
-  <div class="two"><label>日付<input id="yd" type="date" value="${/^\d{4}/.test(x.date) ? x.date : ''}"></label><label>場所<select id="yk"><option value="real">リアル</option><option value="jt" ${x.k === 'jt' ? 'selected' : ''}>雀魂</option></select></label></div>
+  <div class="two"><label>日付<input id="yd" type="date" value="${/^\d{4}/.test(x.date) ? x.date : ''}"></label><label>場所<select id="yk"><option value="real">リアル</option><option value="jt" ${x.k === 'jt' ? 'selected' : ''}>雀魂</option><option value="hn" ${x.k === 'hn' ? 'selected' : ''}>花三麻</option></select></label></div>
   <p class="msg" id="err" hidden></p><div class="foot">${id ? '<button data-a="yakuX">削除</button>' : ''}<button data-a="shut">やめる</button><button class="main" data-a="yakuS">${id ? '保存する' : '記録する'}</button></div>`);
 }
 const putYaku = (id, x) => write('settings/yaku', yakuDoc ? 'update' : 'set', { list: { [id]: x } });
@@ -1110,7 +1114,7 @@ function draw(el, series, o = {}) {
 const dlg = $('#dlg');
 function show(html) { dlg.innerHTML = html; if (!dlg.open) dlg.showModal(); dlg.scrollTop = 0; }
 function shut() { dlg.close(); }
-dlg.addEventListener('close', () => { jtStop?.abort(); ui.dlg?.rows?.forEach(x => x.url && URL.revokeObjectURL(x.url)); ui.dlg = null; });
+dlg.addEventListener('close', () => { jtStop?.abort(); ui.dlg?.rows?.forEach(x => x.url && URL.revokeObjectURL(x.url)); if (ui.dlg?.k === 'hn') keepHn(null); ui.dlg = null; setTimeout(openHn); });
 const num = (id, p, v) => `<div class="num" style="--p:var(--c${ui.dlg.col[p]})"><label for="${id}">${esc(name(p))}</label><input id="${id}" inputmode="none" autocomplete="off" value="${esc(v)}"><span id="n_${id}"></span></div>`;
 const seatRow = (p, on, v) => { const b = `<button type="button" class="off" data-a="seat" data-p="${p}" aria-pressed="${!on}" aria-label="${esc(name(p))}を休みにする">休み</button>`, c = `style="--p:var(--c${ui.dlg.col[p]})"`;
   return on ? `<div class="num s" ${c}><label for="s_${p}">${esc(name(p))}</label>${b}<input id="s_${p}" inputmode="none" autocomplete="off" value="${esc(v)}"><span id="n_s_${p}"></span></div>`
@@ -1124,7 +1128,7 @@ dlg.addEventListener('focusin', e => { if (!e.target.matches('.num input')) retu
 const val = id => { const t = ($('#' + id)?.value || '').normalize('NFKC').replace(/[−ー―]/g, '-').trim(); return /^-?\d+(\.\d+)?$/.test(t) ? +t : null; };
 
 function dStart(sid) {
-  const s = sid && byId(sid), d = ui.dlg = { k: 'start', jt: isJt(s), sid, members: s ? [...s.members] : [...(sessions[0]?.members || [])].filter(p => players[p] && !players[p].hidden) };
+  const s = sid && byId(sid), d = ui.dlg = { k: 'start', jt: isJt(s), sid, members: s ? [...s.members] : [...(sessions.find(x => !x.kind)?.members || [])].filter(p => players[p] && !players[p].hidden) };
   const r = s ? { ...Calc.RULE, ...s.rule } : ruleNow();
   show(`<h2>${s ? 'レート・チップ・日付' : `卓${ui.table}で対局を始める`}</h2>${s ? '<p class="sub">この開催の全半荘に反映されます。</p>' : ''}<div ${s ? 'hidden' : ''}><h3>メンバー</h3><p class="sub">3人以上。5人以上なら半荘ごとに打つ人を選べます。</p><div class="pick" id="pick"></div>
   <div class="row" style="margin-top:10px;flex-wrap:nowrap"><input id="newname" placeholder="新しいメンバーの名前" maxlength="20" aria-label="新しいメンバーの名前"><button type="button" data-a="quick" style="flex:none">追加</button></div></div>
@@ -1314,6 +1318,61 @@ async function jtSave() {
 }
 $('#jtf').addEventListener('change', e => { const f = [...e.target.files]; e.target.value = ''; if (f.length) jtRead(f); });
 
+// ---- 花三麻の結果を受け取る ----
+// 花三麻の終局画面のリンク(#hn=…)で届く。端末の中だけで受け渡し、確かめてから記録する
+let hnD = null;
+function keepHn(d) { try { d ? sessionStorage.setItem('sanma-hn', JSON.stringify(d)) : sessionStorage.removeItem('sanma-hn'); } catch { } }
+function readHn(d) {
+  const n = (x, m) => typeof x === 'number' && isFinite(x) && Math.abs(x) <= m;
+  if (!d || !/^[a-z0-9]{1,20}(-\d{1,5})?$/.test(d.i) || !n(d.t, 9e15) || !n(d.r, 1000) || d.r < 0 || !n(d.c, 1e6) || d.c < 0 || !Array.isArray(d.p) || ![3, 4].includes(d.p.length)) return null;
+  const p = d.p.map(x => Array.isArray(x) && n(x[2], 1e7) && n(x[3], 1e5) && n(x[4], 1e5) ? { nick: String(x[0] ?? '').trim().slice(0, 20), me: x[1] === 1, cpu: x[1] === 2, score: x[2], pt: Calc.r1(x[3]), chip: Math.round(x[4]), as: String(x[5] ?? '').slice(0, 10) } : null);
+  return p.includes(null) || !p.some(x => !x.cpu) ? null : { i: d.i, t: Math.min(d.t, Date.now()), l: d.l === 2 ? 2 : 1, r: d.r, c: Math.round(d.c), p };
+}
+function takeHn() {
+  const m = /^#hn=(.+)/.exec(location.hash); let d = null;
+  if (m) { history.replaceState(null, '', location.pathname + location.search); try { d = JSON.parse(decodeURIComponent(m[1])); } catch { } if (!readHn(d)) { d = null; toast('花三麻の結果を読めませんでした'); } else keepHn(d); }
+  else try { d = JSON.parse(sessionStorage.getItem('sanma-hn')); } catch { }
+  hnD = readHn(d) || hnD;
+}
+function openHn() {
+  if (!hnD || !ready || !unlocked || ui.dlg) return;
+  const d = hnD, all = Object.keys(players).filter(alive), used = new Set(); hnD = null;
+  const g = 'g' + d.i.replace('-', 'x'), was = sessions.find(s => s.games?.[g]);
+  ui.dlg = { k: 'hn', d, g };
+  if (was) return show(`<h2>この対局はもう入っています</h2><p>${esc(was.date)}　${tn(was)}に記録済みです。二重には入りません。</p><div class="foot"><button data-a="shut">閉じる</button><button class="main" data-a="hnOpen" data-s="${was.id}">記録を見る</button></div>`);
+  ui.dlg.map = d.p.map(x => { if (x.cpu) return null; const p = (x.me && alive(meId()) && meId()) || (x.nick && (all.find(q => players[q].jt?.includes(x.nick)) || all.find(q => players[q].name === x.nick))) || ''; if (used.has(p)) return ''; used.add(p); return p; });
+  drawHn();
+}
+function drawHn() {
+  const { d, map } = ui.dlg, cpu = d.p.some(x => x.cpu), ids = often(Object.keys(players).filter(p => alive(p) && !p.startsWith('base-')));
+  show(`<h2>花三麻の結果を入れる</h2><p class="sub">${day(new Date(d.t))}　${d.l === 2 ? '半荘戦' : '東風戦'}　点${d.r}　チップ${d.c}</p>${cpu ? '<p class="msg">CPUがいる対局なので、「CPU戦」として別に残します。ランキングや収支の通算には入りません。</p>' : ''}
+  ${d.p.map((x, i) => `<div class="jt" style="margin-top:12px"><div class="row sp" style="flex-wrap:nowrap"><b style="overflow-wrap:anywhere">${i + 1}着　${x.cpu ? esc(x.as || 'CPU') + '(CPU)' : esc(x.nick || (x.me ? 'あなた' : 'ゲスト'))}</b><b class="${cls(x.pt)}" style="font-size:21px;white-space:nowrap">${pt(x.pt)}</b></div><p class="sub">${x.score.toLocaleString()}点　チップ${chip(x.chip)}</p>
+  ${x.cpu ? '' : `<label>だれ?<select data-hn="${i}"><option value="">選んでください</option>${ids.map(p => `<option value="${p}" ${map[i] === p ? 'selected' : ''}>${esc(name(p))}</option>`).join('')}<option value="new" ${map[i] === 'new' ? 'selected' : ''}>＋ 新しく登録する</option></select></label><input id="hn_${i}" maxlength="20" autocomplete="off" placeholder="名字" aria-label="${i + 1}着の人の名字" ${map[i] === 'new' ? '' : 'hidden'} style="margin-top:8px">`}</div>`).join('')}
+  <p class="msg" id="err" hidden></p><div class="foot"><button data-a="shut">入れない</button><button class="main" data-a="hnSave">記録する</button></div>`);
+}
+async function hnSave(b) {
+  const { d, g, map } = ui.dlg, hu = d.p.map((x, i) => i).filter(i => !d.p[i].cpu), nn = i => $('#hn_' + i).value.trim();
+  if (hu.some(i => !map[i])) return err('だれなのかを選んでください');
+  const ne = hu.filter(i => map[i] === 'new'), old = hu.filter(i => map[i] !== 'new').map(i => map[i]);
+  if (ne.some(i => !nn(i))) return err('名字を入れてください');
+  if (new Set(old).size < old.length || new Set(ne.map(nn)).size < ne.length) return err('同じ人が2回選ばれています');
+  const dup = ne.map(nn).find(n => !freeName(n) && !goneBy(n)); if (dup) return err(`「${dup}」さんはもう登録されています。同じ人なら一覧から選んでください`);
+  b.disabled = true; const stop = () => { b.disabled = false; };
+  for (const i of ne) { const p = await addPlayer(nn(i)); if (!p) return stop(); map[i] = p; }
+  // 花三麻の名前を覚えて、次から自動で選ぶ
+  for (const i of hu) {
+    const n = d.p[i].nick, p = map[i]; if (!n || n === 'ゲスト' || players[p]?.name === n || players[p]?.jt?.includes(n)) continue;
+    for (const q of Object.keys(players)) if (q !== p && players[q].jt?.includes(n)) await write('players/' + q, 'update', { jt: players[q].jt.filter(y => y !== n) });
+    if (!await write('players/' + p, 'update', { jt: [...(players[p]?.jt || []), n] })) return stop();
+  }
+  const cpu = hu.length < d.p.length, date = day(new Date(d.t)), rate = Math.round(d.r * 10), free = ['cpu-1', 'cpu-2', 'cpu-3', 'cpu-4'];
+  const take = x => { const k = 'cpu-' + (CPUS.indexOf(x.as) + 1), i = Math.max(0, free.indexOf(k)); return free.splice(i, 1)[0]; }, id = d.p.map((x, i) => x.cpu ? take(x) : map[i]);
+  const me = d.p.findIndex(x => x.me), sid = 'hn-' + (d.i.includes('-') ? d.i.split('-')[0] : `c-${id[me < 0 ? hu[0] : me]}-${date}`) + `-${rate}-${d.c}` + (cpu ? 'c' : ''), was = byId(sid);
+  const games = { [g]: { at: d.t, u: 'pt', s: d.p.map((x, i) => [id[i], x.pt]), sc: d.p.map((x, i) => [id[i], x.score]), ch: d.p.map((x, i) => [id[i], x.chip]) } }, members = [...new Set([...(was?.members || []), ...id])];
+  if (!await (was ? write('sessions/' + sid, 'update', { members, games }) : write('sessions/' + sid, 'set', { kind: 'hn', ...(cpu ? { cpu: 1 } : {}), table: 5, status: 'closed', members, memo: '', date, rule: { ...rule0(), rate, chip: d.c }, chips: {}, games, createdAt: d.t, closedAt: Date.now() }))) return stop();
+  shut(); ui.view = 'history'; ui.open = sid; scrollTo(0, 0); render(); toast('花三麻の結果を記録しました');
+}
+
 function dChips(sid) {
   const s = byId(sid), ids = Calc.session(s).list.map(x => x.p); ui.dlg = { k: 'chips', sid, ids, col: colors(ids) };
   const has = ids.some(p => typeof s.chips?.[p] === 'number');
@@ -1422,7 +1481,7 @@ const act = {
   tgl(b) { ui[b.dataset.v] = !ui[b.dataset.v]; render(); },
   kind(b) { ui.kind = b.dataset.v; render(); },
   per(b) { ui.period = b.dataset.v; render(); }, mode(b) { ui.mode = +b.dataset.v; render(); }, sort(b) { ui.sort = b.dataset.v; render(); },
-  who(b) { if (b.dataset.k) ui.kind = b.dataset.k; ui.who = b.dataset.v; ui.view = 'player'; scrollTo(0, 0); render(); },
+  who(b) { if (cpuName(b.dataset.v)) return; if (b.dataset.k) ui.kind = b.dataset.k; ui.who = b.dataset.v; ui.view = 'player'; scrollTo(0, 0); render(); },
   open(b) { ui.etc = false; ui.open = b.dataset.s; scrollTo(0, 0); render(); }, back() { ui.open = null; render(); }, more() { ui.more += 30; render(); },
   shut, shutI() { $('#img').close(); }, new(b) { if (b.dataset.t) { ui.table = free()[0]; render(); } dStart(); }, edit(b) { dStart(b.dataset.s); },
   score(b) { if (b.dataset.g && byId(b.dataset.s).games[b.dataset.g]?.sc) return dJtEdit(b.dataset.s, b.dataset.g); dScore(b.dataset.s, b.dataset.g); }, chips(b) { dChips(b.dataset.s); },
@@ -1528,6 +1587,10 @@ const act = {
     shut(); toast('照合を保存しました');
   },
   jtCancel() { jtStop?.abort(); shut(); },
+  hnRank(b) { ui.kind = b.dataset.v; ui.view = 'rank'; scrollTo(0, 0); render(); },
+  hnG(b) { ask('この半荘を削除しますか?', '花三麻の「戦歴」から、もう一度入れることもできます。', '削除する', 'delG2', `data-s="${b.dataset.s}" data-g="${b.dataset.g}"`); },
+  hnSave(b) { hnSave(b); },
+  hnOpen(b) { shut(); ui.view = 'history'; ui.open = b.dataset.s; scrollTo(0, 0); render(); },
   jtRank() { ui.kind = 'jt'; ui.view = 'rank'; scrollTo(0, 0); render(); },
   jtNew(b) {
     keepJt(); const i = b.dataset.v; ui.dlg.map[Object.keys(ui.dlg.map)[i]] = b.dataset.off ? '' : 'new'; markDup(); const y = dlg.scrollTop; drawJt(); dlg.scrollTop = y; $('#nn_' + i)?.focus();
@@ -1602,7 +1665,7 @@ const act = {
     if (id) { window.sanma.me.set(id); shut(); render(); toast(`${name(id)}さんを登録しました`); }
   },
   meD() { dMe(); }, meS(b) { window.sanma.me.set(b.dataset.p); shut(); render(); toast(`${name(b.dataset.p)}さんの端末として覚えました`); }, meNo() { window.sanma.me.set('-'); shut(); },
-  yakuN(b) { const s = b.dataset.s && byId(b.dataset.s); dYaku(null, s ? { m: order(s, Calc.session(s)), date: s.date, k: isJt(s) ? 'jt' : 'real' } : { p: b.dataset.p, k: ui.kind === 'jt' ? 'jt' : 'real' }); },
+  yakuN(b) { const s = b.dataset.s && byId(b.dataset.s); dYaku(null, s ? { m: order(s, Calc.session(s)), date: s.date, k: s.kind || 'real' } : { p: b.dataset.p, k: ['jt', 'hn'].includes(ui.kind) ? ui.kind : 'real' }); },
   yakuE(b) { dYaku(b.dataset.v); }, yakuAll() { ui.yk = true; render(); },
   yakuT(b) { const m = ui.dlg.y, v = b.dataset.v, i = m.indexOf(v); i < 0 ? m.push(v) : m.splice(i, 1); b.setAttribute('aria-pressed', i < 0); },
   async yakuS() {
@@ -1672,10 +1735,12 @@ document.addEventListener('change', e => {
   const t = e.target;
   if (t.dataset.tj) { const [i, j] = t.dataset.tj.split('-'); ui.dlg.rows[i].tb[j] = t.value; checkJt(); }
   if (t.dataset.nick) { keepJt(); ui.dlg.map[Object.keys(ui.dlg.map)[t.dataset.nick]] = t.value; markDup(); const y = dlg.scrollTop; drawJt(); dlg.scrollTop = y; }
+  if (t.dataset.hn) { ui.dlg.map[t.dataset.hn] = t.value; const i = $('#hn_' + t.dataset.hn); i.hidden = t.value !== 'new'; if (!i.hidden) i.focus(); err(''); }
   if (t.id === 'who') { ui.who = t.value; render(); }
 });
 const route = () => { const h = location.hash.slice(1); if (VIEWS.some(v => v[0] === h)) ui.view = h; };
-addEventListener('hashchange', () => { route(); render(); });
+addEventListener('hashchange', () => { takeHn(); route(); render(); openHn(); });
+takeHn();
 
 // 更新で開き直されたとき、入力中の点数を戻す
 const hot = window.claude?.hot;
