@@ -10,7 +10,7 @@
 <title>三麻スコア帳</title>
 <meta name="claude:search" content="三人麻雀(サンマ)の点数と成績を記録するアプリ。3つの卓を同時に開き、半荘ごとのウマ込みのptを入れるとチップとレートで精算し、平均着順やグラフ、個人評価を見て、結果を画像にでき、雀魂の終局画面の写真からも集計できる。緑の卓と牌の見た目。麻雀スコア表、成績管理、mahjong score tracker。">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yuji+Boku&text=%E4%B8%80%E4%BA%8C%E4%B8%89%E5%9B%9B%E4%BA%94%E5%85%AD%E4%B8%83%E5%85%AB%E4%B9%9D%E8%90%AC%E9%AD%82%E5%BD%B9&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yuji+Boku&text=%E4%B8%80%E4%BA%8C%E4%B8%89%E5%9B%9B%E4%BA%94%E5%85%AD%E4%B8%83%E5%85%AB%E4%B9%9D%E8%90%AC%E9%AD%82%E5%BD%B9%E8%8A%B1&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&text=KINGAMES%20&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0b1f1a);--ink:light-dark(#12211c,#eef5f1);--sub:light-dark(#52635c,#a5b8b0);--line:light-dark(#d9e0dc,#28443b);--felt:light-dark(#0e5141,#0a3a2f);--soft:light-dark(#eff3f1,#143029);--red:light-dark(#c81e2c,#ff7a80);--btn:#c81e2c;
@@ -131,6 +131,8 @@ header{background:linear-gradient(#0a3d30,#08342a);color:#fff;border-bottom:1px 
 .jtc h3{font:400 22px/1.25 var(--disp)}.jtc p{font-size:14px;color:#f3dcea}.jtc .row{grid-column:1/-1;margin-top:10px;position:relative;z-index:1}.jtc .row button{flex:1}
 main .jtc .sub,main .jtx .sub,.board.jtx .pl .v small{color:#f3dcea}
 .crown{color:var(--gold)}
+.hana{display:flex;gap:14px;align-items:center;margin-top:18px;padding:14px;border-radius:14px;border:2px solid var(--gold);box-shadow:0 5px 0 #0b1322,0 10px 16px #0006;color:#fff;text-decoration:none;background:radial-gradient(circle at 100% 0,#9c1b2e 0 26%,transparent 27%),linear-gradient(120deg,#182840,#2c4566)}
+.hana>span:nth-child(2){flex:1}.hana b{display:block;font-size:21px;line-height:1.3}.hana small{display:block;font-size:14px;line-height:1.45;color:#dfe7f3}.hana i{font:900 30px/1 sans-serif;color:var(--gold)}.hana:active{transform:translateY(2px)}.hana:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .ykb{margin-top:18px;border-radius:14px;padding:14px;background:linear-gradient(160deg,#3a0d12,#6d1420 60%,#3a0d12);border:2px solid var(--gold);box-shadow:0 5px 0 #2c070b,0 10px 16px #0006;color:#fff}
 .ykb h3{font:400 20px/1.25 var(--disp);color:#ffe391}.ykb h3 small{font:700 14px/1 "Zen Kaku Gothic New",sans-serif;margin-left:10px;color:#fff}main .ykb .sub{color:#f6d9d3}
 .ykb [tabindex]{cursor:pointer}.yk1{display:flex;gap:14px;align-items:center;margin-top:12px;padding:12px 12px 14px;border-radius:12px;background:linear-gradient(105deg,#b77d17,#f0c550 45%,#ffeaa6 62%,#e0a631);color:#241600}
@@ -545,7 +547,7 @@ const Calc = (() => {
           const y = get(x.p);
           y.rating += delta[i]; y.pt = r1(y.pt + x.pt);
           y.cnt++; y.path.push([k, y.pt, y.cnt]);
-          y.log.push({ k, n, idx: x.idx, rank: x.rank, pt: x.pt, cum: y.pt, date: s.date });
+          y.log.push({ k, n, idx: x.idx, rank: x.rank, pt: x.pt, cum: y.pt, date: s.date, sid: s.id });
           (n === 3 ? y.c3 : y.c4)[x.idx]++;
           y.max = Math.max(y.max, x.pt);
           if (mode) y.yen += x.pt * S.rule.rate;
@@ -580,6 +582,33 @@ const Calc = (() => {
     return { list, count: k };
   }
 
+  // くわしい分析。list は同じ条件の全員(平均と比べるため)。半荘ごとの結果が10未満なら出さない
+  function analyze(y, list) {
+    const L = y.log, N = L.length; if (N < 10) return null;
+    const all = list.flatMap(x => x.log), isT = g => g.idx === 0, isL = g => g.idx === g.n - 1, pts = a => avg(a.map(g => g.pt)), rk = a => avg(a.map(g => g.rank));
+    // みんなの平均は、本人の4人打ち・3人打ちの割合に合わせる
+    const base = f => { const mine = L.filter(f); if (!mine.length) return null; return avg(mine.map(g => pts(all.filter(h => f(h) && h.n === g.n)))); };
+    const T = L.filter(isT), Z = L.filter(isL), exp = avg(L.map(g => 1 / g.n)), top = T.length / N, last = Z.length / N;
+    const tp = T.length ? pts(T) : null, zp = Z.length ? pts(Z) : null, tb = base(isT), zb = base(isL), rest = f => pts(L.filter(g => !f(g)));
+    const F = [];
+    if (tp !== null && T.length < N) F.push({ k: 'トップの回数', you: top, std: exp, pct: true, v: (top - exp) * (tp - rest(isT)) });
+    if (zp !== null && Z.length < N) F.push({ k: 'ラスの回数', you: last, std: exp, pct: true, v: (last - exp) * (zp - rest(isL)) });
+    if (T.length >= 3) F.push({ k: 'トップの大きさ', you: tp, std: tb, v: (tp - tb) * top });
+    if (Z.length >= 3) F.push({ k: 'ラスの大きさ', you: zp, std: zb, v: (zp - zb) * last });
+    // 2つの集まりの平均着順の差。偶然で出る幅(se)と比べて、はっきりした差かを決める
+    const sd = Math.sqrt(avg(L.map(g => (g.rank - rk(L)) ** 2))) || 1;
+    const comp = (a, b, min = 8) => { if (a.length < min || b.length < min) return null; const d = rk(a) - rk(b), z = Math.abs(d) / (sd * Math.sqrt(1 / a.length + 1 / b.length)); return { a: rk(a), b: rk(b), na: a.length, nb: b.length, better: d < 0, sure: z >= 2 ? 2 : z >= 1 ? 1 : 0 }; };
+    const by = {}; L.forEach(g => (by[g.sid] ||= []).push(g)); const days = Object.values(by);
+    const after = days.flatMap(d => d.slice(1).filter((g, i) => isL(d[i]))), other = days.flatMap(d => d.slice(1).filter((g, i) => !isL(d[i])));
+    return {
+      n: N, exp, top, last, factors: F,
+      recent: N >= 30 ? comp(L.slice(-20), L.slice(0, -20), 10) : null,
+      late: comp(days.flatMap(d => d.slice(5)), days.flatMap(d => d.slice(0, 5))),
+      after: comp(after, other), three: comp(L.filter(g => g.n === 3), L.filter(g => g.n === 4)),
+      big: L.filter(g => g.pt <= -60).length / N, bigAll: all.filter(g => g.pt <= -60).length / all.length,
+    };
+  }
+
   function evaluate(y) {
     const c = x => Math.max(0, Math.min(100, Math.round(x)));
     const parts = [
@@ -606,7 +635,7 @@ const Calc = (() => {
     if (w[1] < 50) notes.push(tip[w[0]]);
     return { parts, total, grade, type, notes, few: y.n < 20 };
   }
-  return { RULE, jantama, r1, sum, startOf, game, gamesOf, session, settle, stats };
+  return { RULE, jantama, r1, sum, startOf, game, gamesOf, session, settle, stats, analyze };
 })();
 if (typeof module !== 'undefined') module.exports = Calc;
 </script>
@@ -761,6 +790,7 @@ function vLobby() {
   const j = openAt(4), J = j && Calc.session(j);
   return `<div class="w" style="padding-block:18px"><h2 class="disp">ロビー</h2><div class="tbls">${[1, 2, 3].map(card).join('')}</div>
   <div class="jtc">${pin(4, true)}<div><h3>雀魂コーナー</h3><p>${j ? `集計中 ${J.count}半荘${J.count ? `　1位 ${esc(name(J.list[0].p))} ${pt(J.list[0].pt)}` : ''}` : '終局画面のスクショを選ぶだけで集計'}</p></div><div class="row"><button class="gold" data-a="jtPick">写真を読み込む</button><button class="bare" data-a="table" data-v="4">コーナーに入る</button></div></div>
+  <a class="hana" href="https://hana-sanma.shindanjon-game.workers.dev/" target="_blank" rel="noopener"><span class="tile big kon" aria-hidden="true">花</span><span><b class="disp">花三麻で遊ぶ</b><small>スマホで打てる三人麻雀。1人でも、友だちとでも</small></span><i aria-hidden="true">›</i></a>
   ${vYakuLobby()}
   ${free().length ? `<section>${lobbySets()}<p class="sub" style="margin-top:12px">「始める」を押すと、選んだセットとこのレートで始まります。</p>${rateRow()}<button data-a="new" data-t="1" style="margin-top:18px;width:100%">1人ずつ選んで始める</button></section>` : ''}
   <button data-a="plist" class="bare" style="width:100%;margin-top:18px">登録メンバーの追加・変更・削除</button></div>`;
@@ -870,6 +900,32 @@ function vsHelp(x) {
   <p><b>例:${you}さんの行</b><br>${v.n}半荘を一緒に打って、${v.win}回は${me}さんが上の着順でした(${pct(r)})。${r > .5 ? '勝ち越しです。' : r < .5 ? '負け越しです。' : '五分です。'}その${v.n}半荘での${me}さんの合計は${pt(v.pt)}です。</p>
   <p><b>気をつけること</b><br>勝った割合が高いのにptがマイナスのときは、その相手には勝っていても、卓全体では負けています。同卓が10回より少ない相手は、たまたまの差が大きいので目安です。まとめて入れた分は、半荘ごとの着順がないので入っていません。</p></details>`;
 }
+// くわしい分析。記録から計算した数字だけで書く
+function vAnalysis(x, list) {
+  const A = Calc.analyze(x, list); if (!A) return x.log.length ? '<section><h3>くわしい分析</h3><p class="sub" style="margin-top:6px">半荘ごとの結果が10回たまると出ます。</p></section>' : '';
+  const S = [...A.factors].sort((a, b) => b.v - a.v), good = S[0]?.v >= 1 ? S[0] : null, bad = S.at(-1)?.v <= -1 ? S.at(-1) : null, p1 = v => pt(Calc.r1(v)), val = (f, v) => f.pct ? pct(v) : p1(v);
+  const G = { 'トップの回数': 'トップを取る回数が多い', 'ラスの回数': 'ラスを引く回数が少ない', 'トップの大きさ': 'トップのときに大きく勝てている', 'ラスの大きさ': 'ラスでも傷が浅い' };
+  const W = { 'トップの回数': ['トップが少ない', '2着で終わった半荘に、トップを狙える局がなかったかを見直すのが近道です。'], 'ラスの回数': ['ラスを引く回数が多い', 'トップを増やすより先に、ラスを3着に変えるほうが効きます。点が減った局ほど、押すか降りるかを早めに決めたいところです。'], 'トップの大きさ': ['トップでも伸びが小さい', 'リードしたあとに守りすぎていないか、もう1回あがれる局がなかったかを見直したいところです。'], 'ラスの大きさ': ['ラスのときの負けが大きい', '負けが決まりかけた半荘で、飛びや大きな放銃を減らすだけで変わります。'] };
+  const row = (t, b) => `<p style="margin-top:12px"><b>${t}</b><br>${b}</p>`, out = [];
+  const cmp = (c, a, b) => c && `${a}は平均${c.a.toFixed(2)}位(${c.na}半荘)、${b}は${c.b.toFixed(2)}位(${c.nb}半荘)。`;
+  const how = (c, g, w) => !c.sure ? 'はっきりした差はありません。' : `${c.better ? g : w}${c.sure === 1 ? 'ただし、まだ偶然でも出るくらいの差です。' : '偶然とは言いにくい、はっきりした差です。'}`;
+  if (A.recent) out.push(row('最近の調子', cmp(A.recent, '直近20半荘', 'その前') + how(A.recent, '上り調子です。', '下り調子です。')));
+  if (A.late) out.push(row('長く打ったとき', cmp(A.late, '1日の6半荘目から', '5半荘目まで') + how(A.late, '後半に強いタイプです。', '後半に着順が落ちています。長く打つ日は、途中で休みを入れるのも手です。')));
+  if (A.after) out.push(row('ラスを引いた次の半荘', cmp(A.after, 'ラスの次', 'それ以外の次') + how(A.after, '引きずらずに立て直せています。', 'ラスのあとに崩れやすくなっています。')));
+  if (A.three) out.push(row('3人打ちと4人打ち', cmp(A.three, '3人打ち', '4人打ち') + '3人打ちの2着は2.5位で数えています。' + how(A.three, '3人打ちのほうが得意です。', '4人打ちのほうが得意です。')));
+  out.push(row('大負けの割合', `−60以下で終わったのは${pct(A.big)}(みんなの平均は${pct(A.bigAll)})。${Math.abs(A.big - A.bigAll) < 0.03 ? '平均と同じくらいです。' : A.big < A.bigAll ? '大負けは少なめです。' : '大負けが多めです。'}`));
+  const V = Object.values(x.vs).filter(v => v.n >= 10).map(v => ({ ...v, r: v.win / v.n, z: (v.win / v.n - 0.5) * 2 * Math.sqrt(v.n) })).sort((a, b) => b.z - a.z), vt = v => `${esc(name(v.p))}さん(${v.n}半荘で${v.win}回上、${pct(v.r)})`;
+  if (V.length) { const b = V[0], w = V.at(-1), t = []; if (b.z >= 1) t.push(`得意な相手は${vt(b)}。`); if (w.z <= -1) t.push(`苦手な相手は${vt(w)}。`); out.push(row('相手との相性', (t.join('') || '10半荘以上打った相手とは、だいたい五分です。') + (t.length && Math.max(b.z, -w.z) < 2 ? 'まだ偶然でも出るくらいの差です。' : ''))); }
+  const m = 20, tl = Math.floor(A.exp * m), g = (l, n) => `<b>${l}${n}回</b>`;
+  const goal = bad?.k === 'ラスの回数' || (!bad && A.last > A.exp) ? `次の${m}半荘で、${g('ラスを', tl)}以内に。今のペースだと約${Math.round(A.last * m)}回です。` : A.top < A.exp || bad?.k === 'トップの回数' ? `次の${m}半荘で、${g('トップを', Math.ceil(A.exp * m))}以上に。今のペースだと約${Math.round(A.top * m)}回です。` : bad ? `次の${m}半荘で、−60以下の大負けを<b>${Math.max(0, Math.round(A.big * m) - 1)}回</b>以内に。今のペースだと約${Math.round(A.big * m)}回です。` : `今のペース(${m}半荘でトップ約${Math.round(A.top * m)}回、ラス約${Math.round(A.last * m)}回)を続けることです。`;
+  return `<section><h3>くわしい分析</h3><p class="sub" style="margin-top:4px">半荘ごとの結果がある${A.n}半荘から計算</p>
+  ${good ? `<p class="msg" style="margin-top:12px"><b>いちばんの強み:${G[good.k]}</b><br>${val(good, good.you)}(標準は${val(good, good.std)})。これだけで1半荘あたり約${p1(good.v)}、10半荘で約${p1(good.v * 10)}の得になっています。</p>` : ''}
+  ${bad ? `<p class="msg" style="margin-top:10px"><b>いちばんの課題:${W[bad.k][0]}</b><br>${val(bad, bad.you)}(標準は${val(bad, bad.std)})。1半荘あたり約${p1(bad.v)}、10半荘で約${p1(bad.v * 10)}の損です。${W[bad.k][1]}</p>` : '<p class="msg" style="margin-top:10px"><b>大きな課題は見当たりません</b></p>'}
+  <p class="msg" style="margin-top:10px"><b>次の目標</b><br>${goal}</p>
+  <h3 style="margin-top:18px">ptの内訳</h3><table><thead><tr><th>項目</th><th>自分</th><th>標準</th><th>1半荘の損得</th></tr></thead><tbody>${A.factors.map(f => `<tr><td style="white-space:normal">${f.k}</td><td>${val(f, f.you)}</td><td>${val(f, f.std)}</td><td class="${cls(Calc.r1(f.v))}"><b>${p1(f.v)}</b></td></tr>`).join('')}</tbody></table>
+  <p class="sub" style="margin-top:6px">回数の標準は、4人打ち25%・3人打ち33%。大きさの標準は、みんなの平均ptです。損得は1項目ずつ見た目安なので、足しても平均ptとは一致しません。</p>
+  ${out.join('')}<p class="sub" style="margin-top:14px">着順とptだけから計算しています。放銃やリーチの回数は記録していないので、打ち方そのものは分かりません。</p></section>`;
+}
 const RULES = `<details><summary>評価の基準を見る</summary><p>5つの項目を0〜100点で出し、割合をかけて合計します。どれも50点が標準です。</p>
 <table class="stack2"><thead><tr><th>項目</th><th>割合</th><th>点の付け方</th></tr></thead><tbody>${[['着順', '35%', '平均2.50位で50点。0.1位良いごとに+10点'], ['トップ力', '20%', 'トップ率が標準なら50点。4%高いごとに+10点'], ['ラス回避', '20%', 'ラス率が標準なら50点。4%低いごとに+10点'], ['得点力', '20%', '1半荘の平均が±0ptで50点。1ptごとに+3点'], ['安定感', '5%', 'ptのばらつきが45で50点。小さいほど高い']].map(x => `<tr><td><b>${x[0]}</b></td><td>${x[1]}</td><td style="white-space:normal;text-align:left">${x[2]}</td></tr>`).join('')}</tbody></table>
 <p class="sub" style="margin-top:8px">トップ率・ラス率の標準は、4人打ち25%、3人打ち33%。打った割合に合わせて決まります。</p>
@@ -888,10 +944,11 @@ function vPlayer() {
   chartJobs.push(['#ch', [{ name: '', pts: [[0, 0], ...x.path.map(g => [g[2], g[1]])] }]]);
   const rec = x.log.slice(-20);
   if (rec.length) chartJobs.push(['#ch2', [{ name: '', pts: rec.map((g, i) => [x.log.length - rec.length + i + 1, g.rank]) }], { rank: 1 }]);
-  return head + `<section><div class="grade"><span class="tile" aria-label="評価${e.grade}">${e.grade}</span><div><h2>${e.type}</h2><p class="sub">総合 ${e.total}点${e.few ? '　20半荘未満なので参考値' : ''}</p><p style="margin-top:4px">${e.notes.join('')}</p></div></div>
+  return head + `<section><div class="grade"><span class="tile" aria-label="評価${e.grade}">${e.grade}</span><div><h2>${e.type}</h2><p class="sub">総合 ${e.total}点${e.few ? '　20半荘未満なので参考値' : ''}</p>${x.log.length < 10 ? `<p style="margin-top:4px">${e.notes.join('')}</p>` : ''}</div></div>
   ${e.parts.map(p => `<div class="bar"><span>${p[0]}</span><i><i style="width:${p[1]}%"></i></i><span>${p[1]}</span></div>`).join('')}${RULES}
   <div class="stats">${[['平均着順', rk2(x)], ['合計pt', pt(x.pt)], ['半荘数', x.n], ['強さ', Math.round(x.rating)], ['トップ率', pct(x.top)], ['ラス率', pct(x.last)], ['最高pt', x.log.length ? pt(x.max) : '－'], ...(x.chips ? [['チップ', chip(x.chips)]] : []), ...(x.yen ? [['収支', yk(x.yen)]] : [])].map(([l, v]) => `<div><span class="sub">${l}</span><b>${v}</b></div>`).join('')}</div>
   <button data-a="shotMe" style="margin-top:16px">画像にする</button></section>
+  ${vAnalysis(x, L)}
   <section><h3>累計ポイントの推移</h3><svg id="ch" role="img" aria-label="累計ポイント"></svg></section>
   ${rec.length ? '' : '<!--'}<section><h3>直近${rec.length}半荘の着順</h3><svg id="ch2" role="img" aria-label="着順の推移" style="height:190px"></svg></section>${rec.length ? '' : '-->'}
   <section><h3>着順の割合</h3>${dist(x.c4, '4人打ち')}${dist(x.c3, '3人打ち')}${dist(x.pl, '以前のサイトの記録')}</section>
