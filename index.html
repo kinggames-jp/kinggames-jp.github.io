@@ -975,7 +975,7 @@ async function loadLog(sid, more) {
 }
 
 // ---- 役満 ----
-const YAKU = ['国士無双', '四暗刻', '大三元', '字一色', '緑一色', '清老頭', '小四喜', '大四喜', '四槓子', '九蓮宝燈', '天和', '地和', '数え役満', '国士無双十三面', '四暗刻単騎', '純正九蓮宝燈'];
+const YAKU = ['国士無双', '四暗刻', '大三元', '字一色', '緑一色', '清老頭', '小四喜', '大四喜', '四槓子', '九蓮宝燈', '天和', '地和', '人和', '花役満', '数え役満', '国士無双十三面', '四暗刻単騎', '純正九蓮宝燈'];
 const yakuList = (p, every) => Object.entries(yaku).filter(([, x]) => x && x.y?.length && (!p || x.p === p) && (every || ui.kind === 'all' || (x.k === 'jt') === (ui.kind === 'jt'))).map(([id, x]) => ({ id, ...x })).sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : b.at - a.at);
 // ロビーの役満の札。いちばん新しいものを金色で大きく出す(ランキングのしぼり込みとは関係なく全部)
 function vYakuLobby() {
@@ -994,8 +994,9 @@ function vYaku(p) {
 function dYaku(id, pre = {}) {
   const x = id ? yaku[id] : { y: [], date: day(), k: 'real', ...pre }, in_ = pre.m || [], all = often(Object.keys(players).filter(p => (alive(p) && !p.startsWith('base-')) || p === x.p || p === x.from || in_.includes(p))), ids = [...in_, ...all.filter(p => !in_.includes(p))];
   const opt = v => ids.map(p => `<option value="${p}" ${v === p ? 'selected' : ''}>${esc(name(p))}</option>`).join('');
-  ui.dlg = { k: 'yaku', id, y: [...x.y] };
-  show(`<h2>${id ? '役満を修正' : '役満を記録'}</h2><label>あがった人<select id="yp"><option value="">選んでください</option>${opt(x.p)}</select></label><h3 style="margin-top:16px">役</h3><p class="sub">重なったときは複数選べます</p><div class="pick">${YAKU.map(y => `<button data-a="yakuT" data-v="${y}" aria-pressed="${x.y.includes(y)}">${y}</button>`).join('')}</div>
+  ui.dlg = { k: 'yaku', id, y: x.y.filter(y => YAKU.includes(y)) };
+  show(`<h2>${id ? '役満を修正' : '役満を記録'}</h2><label>あがった人<select id="yp"><option value="">選んでください</option>${opt(x.p)}</select></label><h3 style="margin-top:16px">役</h3><p class="sub">重なったときは複数選べます</p><div class="pick">${YAKU.map(y => `<button data-a="yakuT" data-v="${y}" aria-pressed="${x.y.includes(y)}">${y === '人和' ? '人和(れんほう)' : y}</button>`).join('')}</div>
+  <label>ほかの役満<input id="yo" maxlength="30" autocomplete="off" placeholder="上にないときだけ書く" value="${esc(x.y.filter(y => !YAKU.includes(y)).join('、'))}"></label>
   <label>あがり方<select id="yf"><option value="">ツモ</option>${ids.map(p => `<option value="${p}" ${x.from === p ? 'selected' : ''}>ロン(${esc(name(p))}から)</option>`).join('')}</select></label>
   <div class="two"><label>日付<input id="yd" type="date" value="${/^\d{4}/.test(x.date) ? x.date : ''}"></label><label>場所<select id="yk"><option value="real">リアル</option><option value="jt" ${x.k === 'jt' ? 'selected' : ''}>雀魂</option></select></label></div>
   <p class="msg" id="err" hidden></p><div class="foot">${id ? '<button data-a="yakuX">削除</button>' : ''}<button data-a="shut">やめる</button><button class="main" data-a="yakuS">${id ? '保存する' : '記録する'}</button></div>`);
@@ -1549,8 +1550,9 @@ const act = {
   yakuT(b) { const m = ui.dlg.y, v = b.dataset.v, i = m.indexOf(v); i < 0 ? m.push(v) : m.splice(i, 1); b.setAttribute('aria-pressed', i < 0); },
   async yakuS() {
     const d = ui.dlg, p = $('#yp').value, from = $('#yf').value, old = d.id && yaku[d.id];
-    if (!p) return err('あがった人を選んでください'); if (!d.y.length) return err('役を選んでください'); if (from === p) return err('あがった人と、振り込んだ人が同じです');
-    if (await putYaku(d.id || uid(), { p, y: YAKU.filter(y => d.y.includes(y)), from: from || null, date: $('#yd').value || (old ? old.date : day()), k: $('#yk').value, at: old ? old.at : Date.now() })) { shut(); toast(old ? '修正しました' : `${name(p)}さんの役満を記録しました`); }
+    if (!p) return err('あがった人を選んでください'); const Y = [...new Set([...YAKU.filter(y => d.y.includes(y)), ...$('#yo').value.split(/[、,・]/).map(y => y.trim()).filter(Boolean)])];
+    if (!Y.length) return err('役を選んでください'); if (from === p) return err('あがった人と、振り込んだ人が同じです');
+    if (await putYaku(d.id || uid(), { p, y: Y, from: from || null, date: $('#yd').value || (old ? old.date : day()), k: $('#yk').value, at: old ? old.at : Date.now() })) { shut(); toast(old ? '修正しました' : `${name(p)}さんの役満を記録しました`); }
   },
   async yakuX() { if (await putYaku(ui.dlg.id, null)) { shut(); toast('役満の記録を削除しました'); } },
   monthD() {
