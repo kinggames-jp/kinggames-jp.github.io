@@ -10,7 +10,7 @@
 <title>三麻スコア帳</title>
 <meta name="claude:search" content="三人麻雀(サンマ)の点数と成績を記録するアプリ。3つの卓を同時に開き、半荘ごとのウマ込みのptを入れるとチップとレートで精算し、平均着順やグラフ、個人評価を見て、結果を画像にでき、雀魂の終局画面の写真からも集計できる。緑の卓と牌の見た目。麻雀スコア表、成績管理、mahjong score tracker。">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yuji+Boku&text=%E4%B8%80%E4%BA%8C%E4%B8%89%E5%9B%9B%E4%BA%94%E5%85%AD%E4%B8%83%E5%85%AB%E4%B9%9D%E8%90%AC%E9%AD%82&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yuji+Boku&text=%E4%B8%80%E4%BA%8C%E4%B8%89%E5%9B%9B%E4%BA%94%E5%85%AD%E4%B8%83%E5%85%AB%E4%B9%9D%E8%90%AC%E9%AD%82%E5%BD%B9&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&text=KINGAMES%20&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0b1f1a);--ink:light-dark(#12211c,#eef5f1);--sub:light-dark(#52635c,#a5b8b0);--line:light-dark(#d9e0dc,#28443b);--felt:light-dark(#0e5141,#0a3a2f);--soft:light-dark(#eff3f1,#143029);--red:light-dark(#c81e2c,#ff7a80);--btn:#c81e2c;
@@ -131,6 +131,11 @@ header{background:linear-gradient(#0a3d30,#08342a);color:#fff;border-bottom:1px 
 .jtc h3{font:400 22px/1.25 var(--disp)}.jtc p{font-size:14px;color:#f3dcea}.jtc .row{grid-column:1/-1;margin-top:10px;position:relative;z-index:1}.jtc .row button{flex:1}
 main .jtc .sub,main .jtx .sub,.board.jtx .pl .v small{color:#f3dcea}
 .crown{color:var(--gold)}
+.ykb{margin-top:18px;border-radius:14px;padding:14px;background:linear-gradient(160deg,#3a0d12,#6d1420 60%,#3a0d12);border:2px solid var(--gold);box-shadow:0 5px 0 #2c070b,0 10px 16px #0006;color:#fff}
+.ykb h3{font:400 20px/1.25 var(--disp);color:#ffe391}.ykb h3 small{font:700 14px/1 "Zen Kaku Gothic New",sans-serif;margin-left:10px;color:#fff}main .ykb .sub{color:#f6d9d3}
+.ykb [tabindex]{cursor:pointer}.yk1{display:flex;gap:14px;align-items:center;margin-top:12px;padding:12px 12px 14px;border-radius:12px;background:linear-gradient(105deg,#b77d17,#f0c550 45%,#ffeaa6 62%,#e0a631);color:#241600}
+.yk1 .y{display:block;font-size:22px;line-height:1.3;font-weight:900}.yk1 div>span{font-size:14px;font-weight:700}
+.yk2{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:9px 2px;border-bottom:1px solid #ffffff2e}.yk2 small{display:block;font-size:13px;color:#f6d9d3}.yk2>b{flex:none}
 .tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:14px}
 .tabs button.jtab{background:#7a2a63}.tabs button.jtab[aria-selected=true]{background:var(--jt);color:#fff}
 .tabs button{border:0;border-radius:10px 10px 0 0;background:#ffffff1f;color:#fff;padding:8px 6px;line-height:1.3}
@@ -756,6 +761,7 @@ function vLobby() {
   const j = openAt(4), J = j && Calc.session(j);
   return `<div class="w" style="padding-block:18px"><h2 class="disp">ロビー</h2><div class="tbls">${[1, 2, 3].map(card).join('')}</div>
   <div class="jtc">${pin(4, true)}<div><h3>雀魂コーナー</h3><p>${j ? `集計中 ${J.count}半荘${J.count ? `　1位 ${esc(name(J.list[0].p))} ${pt(J.list[0].pt)}` : ''}` : '終局画面のスクショを選ぶだけで集計'}</p></div><div class="row"><button class="gold" data-a="jtPick">写真を読み込む</button><button class="bare" data-a="table" data-v="4">コーナーに入る</button></div></div>
+  ${vYakuLobby()}
   ${free().length ? `<section>${lobbySets()}<p class="sub" style="margin-top:12px">「始める」を押すと、選んだセットとこのレートで始まります。</p>${rateRow()}<button data-a="new" data-t="1" style="margin-top:18px;width:100%">1人ずつ選んで始める</button></section>` : ''}
   <button data-a="plist" class="bare" style="width:100%;margin-top:18px">登録メンバーの追加・変更・削除</button></div>`;
 }
@@ -970,7 +976,16 @@ async function loadLog(sid, more) {
 
 // ---- 役満 ----
 const YAKU = ['国士無双', '四暗刻', '大三元', '字一色', '緑一色', '清老頭', '小四喜', '大四喜', '四槓子', '九蓮宝燈', '天和', '地和', '数え役満', '国士無双十三面', '四暗刻単騎', '純正九蓮宝燈'];
-const yakuList = p => Object.entries(yaku).filter(([, x]) => x && x.y?.length && (!p || x.p === p) && (ui.kind === 'all' || (x.k === 'jt') === (ui.kind === 'jt'))).map(([id, x]) => ({ id, ...x })).sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : b.at - a.at);
+const yakuList = (p, every) => Object.entries(yaku).filter(([, x]) => x && x.y?.length && (!p || x.p === p) && (every || ui.kind === 'all' || (x.k === 'jt') === (ui.kind === 'jt'))).map(([id, x]) => ({ id, ...x })).sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : b.at - a.at);
+// ロビーの役満の札。いちばん新しいものを金色で大きく出す(ランキングのしぼり込みとは関係なく全部)
+function vYakuLobby() {
+  const L = yakuList('', true), c = {}; L.forEach(x => c[x.p] = (c[x.p] || 0) + 1);
+  const how = x => `${esc(x.date)}　${x.k === 'jt' ? '雀魂　' : ''}${x.from ? `${esc(name(x.from))}から` : 'ツモ'}`, [a, ...R] = L, more = ui.yl ? R : R.slice(0, 2);
+  return `<div class="ykb"><div class="row sp" style="flex-wrap:nowrap"><h3>役満の記録${L.length ? `<small>${L.length}回</small>` : ''}</h3><button class="bare" data-a="yakuN" style="flex:none">記録する</button></div>
+  ${a ? `<div class="yk1" data-a="yakuE" data-v="${a.id}" tabindex="0"><span class="tile big kon" aria-hidden="true">役</span><div><b class="y">${a.y.map(esc).join('・')}</b><span><b>${esc(name(a.p))}</b>　${how(a)}</span></div></div>
+  ${more.map(x => `<div class="yk2" data-a="yakuE" data-v="${x.id}" tabindex="0"><span><b>${esc(x.y.join('・'))}</b><small>${how(x)}</small></span><b>${esc(name(x.p))}</b></div>`).join('')}
+  ${L.length > 1 ? `<p class="sub" style="margin-top:10px">${Object.entries(c).sort((a, b) => b[1] - a[1]).map(([q, n]) => `${esc(name(q))} ${n}回`).join('　')}</p>` : ''}${R.length > 2 ? `<button class="bare" data-a="tgl" data-v="yl" aria-expanded="${!!ui.yl}" style="width:100%;margin-top:10px">${ui.yl ? '閉じる ▴' : `ほか${R.length - 2}件を見る ▾`}</button>` : ''}` : '<p class="sub" style="margin-top:6px">まだ記録がありません。</p>'}</div>`;
+}
 function vYaku(p) {
   const L = yakuList(p), c = {}; L.forEach(x => c[x.p] = (c[x.p] || 0) + 1);
   return `<section><div class="row sp"><h3>役満${L.length ? `　${L.length}回` : ''}</h3><button data-a="yakuN" ${p ? `data-p="${p}"` : ''}>記録する</button></div>${!p && L.length > 1 ? `<p class="sub">${Object.entries(c).sort((a, b) => b[1] - a[1]).map(([q, n]) => `${esc(name(q))} ${n}回`).join('　')}</p>` : ''}
@@ -1591,7 +1606,7 @@ const done = () => ui.dlg?.back ? act.plist() : shut();
 const keepJt = () => { document.querySelectorAll('[data-reg]').forEach(x => (ui.dlg.nn ||= {})[Object.keys(ui.dlg.map)[x.dataset.reg]] = x.value); ui.dlg.rows.forEach((x, i) => x.ps.forEach((y, j) => { const v = val(`j_${i}_${j}`); if (v !== null) y.score = v; })); };
 const keep = () => { const d = ui.dlg; if (d?.k === 'score') for (const p of d.seats) { const i = $('#s_' + p); if (i) d.v[p] = i.value; } };
 document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b && !b.disabled) act[b.dataset.a]?.(b); });
-document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('tr[data-a],.pl[data-a]')) e.target.click(); if (e.key === 'Enter' && e.target.matches('.num input')) { e.preventDefault(); const F = fields(); aim(F[(F.indexOf(e.target) + 1) % F.length]); } if (e.key === 'Enter' && e.target.id === 'newname') { e.preventDefault(); act.quick(); } if (e.key === 'Enter' && e.target.dataset?.reg) { e.preventDefault(); $(`[data-a=jtReg][data-v="${e.target.dataset.reg}"]`).click(); } if (e.key === 'Enter' && e.target.id === 'mename') { e.preventDefault(); $('[data-a=meAdd]').click(); } });
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('tr[data-a],.pl[data-a],.ykb [tabindex]')) e.target.click(); if (e.key === 'Enter' && e.target.matches('.num input')) { e.preventDefault(); const F = fields(); aim(F[(F.indexOf(e.target) + 1) % F.length]); } if (e.key === 'Enter' && e.target.id === 'newname') { e.preventDefault(); act.quick(); } if (e.key === 'Enter' && e.target.dataset?.reg) { e.preventDefault(); $(`[data-a=jtReg][data-v="${e.target.dataset.reg}"]`).click(); } if (e.key === 'Enter' && e.target.id === 'mename') { e.preventDefault(); $('[data-a=meAdd]').click(); } });
 document.addEventListener('input', e => { const t = e.target; if (t.id === 'rate0') { ui.rate = t.value; $('#rate0h').textContent = rateHint(t.value); } if (t.id === 'chip0') ui.chip = t.value; if (t.id === 'rate') $('#rateh').textContent = rateHint(t.value); });
 dlg.addEventListener('input', () => { if (ui.dlg) ui.dlg.fresh = false; if (ui.dlg?.k === 'score' && $('#prev')) { keep(); typing.put(); preview(); } if (ui.dlg?.k === 'chips') chipSum(); if (ui.dlg?.k === 'jt') checkJt(); });
 document.addEventListener('change', e => {
